@@ -1,0 +1,149 @@
+"""Data model for Shoresh.
+
+These classes describe the content that comes from the Excel file:
+forms (the verbs in the questions), rules, end-of-exam messages,
+and the exam blueprint of each topic.
+
+The classes only hold data. The logic that uses them (matching rules,
+checking answers, building cards) lives in other modules.
+"""
+
+from dataclasses import dataclass
+from enum import Enum
+
+# ---------------------------------------------------------------------------
+# Fixed vocabularies. Every value in the Excel file must come from these lists.
+# ---------------------------------------------------------------------------
+
+BINYANIM = ("קל", "נפעל", "פיעל", "פועל", "התפעל", "הפעיל", "הופעל")
+
+TENSES = ("עבר", "הווה", "עתיד", "ציווי", "שם הפועל")
+
+PERSONS = (
+    "מדבר/ת", "נוכח", "נוכחת", "נסתר", "נסתרת",
+    "מדברים/ות", "נוכחים", "נוכחות", "נוכחים/ות", "נסתרים/ות",
+    "יחיד", "יחידה", "רבים", "רבות",
+    "אין גוף",
+)
+
+ROOT_POSITIONS = ("פ'", "ע'", "ל'")
+
+# The five parts of a word, in reading order (right to left).
+PARTS = ("תחילית", "פ'", "ע'", "ל'", "סופית")
+
+
+class RuleKind(Enum):
+    """Where a rule comes from. Regular rules come first in a cell, then gizra, then phenomena."""
+    REGULAR = "regular"        # tab "כללים_רגילים"
+    GIZRA = "gizra"            # one tab per gizra (from stage 4)
+    PHENOMENON = "phenomenon"  # tab "תופעות"
+
+
+@dataclass(frozen=True)
+class Rule:
+    """One rule from the rules tabs."""
+    id: str                      # "R12", "T3"
+    text: str                    # the sentence shown to the student
+    kind: RuleKind
+    part: str                    # one of PARTS: where the rule is shown
+    binyanim: tuple[str, ...] = ()   # empty = valid for every binyan
+    tenses: tuple[str, ...] = ()     # empty = valid for every tense
+    persons: tuple[str, ...] = ()    # empty = valid for every person
+    replaces: tuple[str, ...] = ()   # ids of rules this rule hides
+    star: bool = False               # shown with ★
+    # Only for phenomena: extra conditions. A phenomenon has at least one of them:
+    # a letter condition, a pattern condition, or a list of specific roots.
+    root_position: str | None = None     # one of ROOT_POSITIONS
+    letters: tuple[str, ...] = ()        # the letters that trigger the rule
+    pattern: str | None = None           # applies only to forms with this pattern, e.g. "פָּעוּל"
+    roots: tuple[tuple[str, ...], ...] = ()  # applies only to these roots, e.g. (("י", "כ", "ל"),)
+    # Only for gizra rules: the gizra tab the rule came from.
+    gizra: str | None = None
+
+
+@dataclass(frozen=True)
+class Analysis:
+    """A full grammatical analysis of a verb: the four fields the student answers."""
+    root: tuple[str, ...]        # ("ש", "מ", "ר")
+    binyan: str
+    tense: str
+    person: str
+
+
+@dataclass(frozen=True)
+class Form:
+    """One verb form from the tab "צורות"."""
+    id: str                      # "V12"
+    topic: str                   # the exam topic, e.g. "שלמים"
+    voweled: str                 # the form with nikud, e.g. "שָׁמַרְתִּי"
+    analysis: Analysis           # root, binyan, tense, person
+    context: str                 # the context sentence
+    # The five breakdown columns. An empty string means "—" in the Excel file.
+    prefix: str
+    pe: str
+    ayin: str
+    lamed: str
+    suffix: str
+    gizrot: tuple[str, ...]              # never empty: defaults to the topic
+    spellings: tuple[str, ...]           # never empty: defaults to the form without nikud
+    extra_analyses: tuple[Analysis, ...] = ()  # other analyses accepted as correct
+    alt_nikud: tuple[str, ...] = ()            # other correct nikud (not used as distractors)
+    distractors: tuple[str, ...] = ()          # wrong nikud options for generation questions
+    special_note: str | None = None            # shown under the breakdown table
+    pattern: str | None = None                 # a special pattern, e.g. "פָּעוּל" or "פָּעֵל"; usually empty
+
+    @property
+    def root(self) -> tuple[str, ...]:
+        return self.analysis.root
+
+    @property
+    def binyan(self) -> str:
+        return self.analysis.binyan
+
+    @property
+    def tense(self) -> str:
+        return self.analysis.tense
+
+    @property
+    def person(self) -> str:
+        return self.analysis.person
+
+    @property
+    def parts(self) -> dict[str, str]:
+        """The five breakdown columns, keyed by part name, in reading order."""
+        return {
+            "תחילית": self.prefix,
+            "פ'": self.pe,
+            "ע'": self.ayin,
+            "ל'": self.lamed,
+            "סופית": self.suffix,
+        }
+
+    @property
+    def can_be_generation_question(self) -> bool:
+        """A form can appear as a generation question only if it has three distractors."""
+        return len(self.distractors) == 3
+
+
+@dataclass(frozen=True)
+class EndMessage:
+    """One end-of-exam message. It applies from `from_score` up to the next message."""
+    from_score: float
+    text: str
+
+
+@dataclass(frozen=True)
+class Blueprint:
+    """How to build an exam for one topic (a JSON file in config/)."""
+    topic: str
+    analysis_questions: int = 10
+    generation_questions: int = 0
+    min_per_binyan: int = 1
+    max_per_binyan: int = 2
+    max_per_root: int = 1
+    min_star_forms: int = 0
+    max_star_forms: int = 2
+
+    @property
+    def total_questions(self) -> int:
+        return self.analysis_questions + self.generation_questions
