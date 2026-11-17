@@ -1,0 +1,3224 @@
+[
+  {
+    "id": "R0",
+    "text": "בעתיד יש תמיד תחילית (מוספיות אית\"נ)",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R1",
+    "text": "בעתיד מדבר/ת התחילית היא תמיד א'",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R2",
+    "text": "בעתיד בגוף שני ובנסתרת התחילית היא תמיד ת'",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "נוכח",
+      "נוכחת",
+      "נסתרת",
+      "נוכחים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R3",
+    "text": "בעתיד בנסתר ובנסתרים/ות התחילית היא תמיד י'",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "נסתר",
+      "נסתרים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R4",
+    "text": "בעתיד מדברים/ות התחילית היא תמיד נ'",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדברים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R5",
+    "text": "בבניין קל אין תחילית בכל הזמנים פרט לעתיד",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "עבר",
+      "הווה",
+      "ציווי"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R6",
+    "text": "בנפעל תחילית נִ בעבר ובהווה",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "נפעל"
+    ],
+    "tenses": [
+      "עבר",
+      "הווה"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R7",
+    "text": "בנפעל תחילית הִ בציווי",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "נפעל"
+    ],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R8",
+    "text": "בפיעל אין תחילית בעבר ובציווי",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "פיעל"
+    ],
+    "tenses": [
+      "עבר",
+      "ציווי"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R9",
+    "text": "בפיעל תחילית מְ בהווה",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "פיעל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R10",
+    "text": "בפועל אין תחילית בעבר",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "פועל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R11",
+    "text": "בפועל תחילית מְ בהווה",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "פועל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R12",
+    "text": "בהתפעל תחילית  ִתְ בכל הנטייה (יש חריג בעתיד מדבר)",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R13",
+    "text": "בהתפעל עבר וציווי תחילית ראשונה ב-ה'",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [
+      "עבר",
+      "ציווי"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R14",
+    "text": "בהתפעל הווה תחילית ראשונה ב-מ'",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R15",
+    "text": "בהפעיל יש אות תחילית בכל הנטייה",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R16",
+    "text": "בהפעיל עבר התחילית היא הִ",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R17",
+    "text": "בהפעיל בהווה ובציווי התחילית בפתח",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [
+      "הווה",
+      "ציווי"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R18",
+    "text": "בהפעיל עתיד התחילית של הבניין נעלמת ומוספית הזמן מנוקדת בפתח",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R19",
+    "text": "בהפעיל הווה התחילית היא ב-מ'",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R20",
+    "text": "בהפעיל ציווי התחילית היא ב-ה'",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R21",
+    "text": "בהופעל יש תחילית בקובוץ בכל הנטייה",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "הופעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R22",
+    "text": "בהופעל עתיד תחילית הבניין נעלמת ובתמורה מוספית הזמן מקבלת קובוץ",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "הופעל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R23",
+    "text": "בהופעל עבר התחילית ב-ה'",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "הופעל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R24",
+    "text": "בהופעל הווה התחילית ב-מ'",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "הופעל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R25",
+    "text": "בבניין קל בעתיד התחילית בחיריק פרט למדבר/ת",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R26",
+    "text": "בבניין קל עתיד מדבר/ת התחילית א' בסגול (כתוצאה מ\"הנמכת תנועה\" בגרונית)",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R27",
+    "text": "בנפעל עתיד התחילית בחיריק פרט למדבר/ת",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "נפעל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R28",
+    "text": "בנפעל עתיד מדבר/ת התחילית א' בסגול (כתוצאה מ\"הנמכת תנועה\" בגרונית)",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "נפעל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R29",
+    "text": "בפיעל עתיד התחילית בשווא נע פרט למדבר/ת",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "פיעל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R30",
+    "text": "בפיעל עתיד מדבר/ת התחילית א' בחטף פתח במקום שווא (אות גרונית)",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "פיעל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R31",
+    "text": "בפועל עתיד התחילית בשווא נע פרט למדבר/ת",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "פועל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R32",
+    "text": "בפועל עתיד מדבר/ת התחילית א' בחטף פתח במקום שווא (אות גרונית)",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "פועל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R33",
+    "text": "בהתפעל עתיד מדבר/ת תחילית הזמן א' בסגול במקום בחיריק (כתוצאה מ\"הנמכת תנועה\" בגרונית)",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R34",
+    "text": "שם הפועל מתחיל תמיד ב-לְ פרט לבניין קל",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "נפעל",
+      "פיעל",
+      "התפעל",
+      "הפעיל"
+    ],
+    "tenses": [
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R35",
+    "text": "בבניין קל שם הפועל מתחיל ב-לִ",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R36",
+    "text": "בנפעל בשם הפועל התחיליות הן לְ + הִ",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "נפעל"
+    ],
+    "tenses": [
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R37",
+    "text": "בהתפעל בשם הפועל התחיליות הן לְ + הִתְ",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R38",
+    "text": "בהפעיל בשם הפועל התחיליות הן לְ + הַ",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R39",
+    "text": "בבניין קל בעבר פ' הפועל בקמץ פרט לנוכחים ונוכחות",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R40",
+    "text": "בבניין קל בעבר בנוכחים ונוכחות פ' הפועל הופכת לשווא נע (בגלל ריחוקה מהטעם)",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נוכחים",
+      "נוכחות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R41",
+    "text": "בבניין קל בהווה פ' הפועל בחולם מלא",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R42",
+    "text": "בבניין קל בעתיד פ' הפועל בשווא נח",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R43",
+    "text": "בבניין קל בציווי נוכח פ' הפועל בשווא נע",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכח"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R44",
+    "text": "בבניין קל בציווי בנוכחת ובנוכחים/ות פ' הפועל הופך משווא לחיריק (השווא הראשון מתוך צרור שוואים נעים)",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכחת",
+      "נוכחים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R45",
+    "text": "בנפעל בעבר ובהווה פ' הפועל בשווא נח",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "נפעל"
+    ],
+    "tenses": [
+      "עבר",
+      "הווה"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R46",
+    "text": "בנפעל בעתיד, ציווי ובשם הפועל פ' הפועל בקמץ",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "נפעל"
+    ],
+    "tenses": [
+      "עתיד",
+      "ציווי",
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R47",
+    "text": "בפיעל עבר פ' הפועל בחיריק חסר",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "פיעל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R48",
+    "text": "בפיעל בהווה, עתיד, ציווי ובשם הפועל פ' הפועל בפתח",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "פיעל"
+    ],
+    "tenses": [
+      "הווה",
+      "עתיד",
+      "ציווי",
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R49",
+    "text": "בפועל פ' הפועל בקובוץ בכל הנטייה",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "פועל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R50",
+    "text": "בהתפעל פ' הפועל בפתח בכל הנטייה",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R51",
+    "text": "בהפעיל פ' הפועל בשווא נח בכל הנטייה",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R52",
+    "text": "בהופעל פ' הפועל בשווא נח בכל הנטייה",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "הופעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R53",
+    "text": "בבניין קל בשם הפועל פ' הפועל בשווא נח",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R54",
+    "text": "בנפעל בעתיד, ציווי ובשם הפועל פ' הפועל בדגש חזק (משלים את המוספית נ' שנשמטת)",
+    "kind": "regular",
+    "part": "פ'",
+    "binyanim": [
+      "נפעל"
+    ],
+    "tenses": [
+      "עתיד",
+      "ציווי",
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R55",
+    "text": "בעבר בגופים ראשון ושני ע' הפועל תמיד בפתח (ולפעמים גם בנסתר)",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R56",
+    "text": "בבניין קל בעבר נסתר ע' הפועל בפתח",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתר"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R57",
+    "text": "בבניין קל בעבר בנסתרת ובנסתרים/ות ע' הפועל בשווא נע",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתרת",
+      "נסתרים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R58",
+    "text": "בנפעל בעבר נסתר ע' הפועל בפתח (לעומת הווה יחיד בקמץ)",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "נפעל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתר"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R59",
+    "text": "בנפעל עבר בנסתרת ובנסתרים/ות ע' הפועל בשווא נע",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "נפעל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתרת",
+      "נסתרים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R60",
+    "text": "בפיעל בעבר נסתר ע' הפועל בצירה",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "פיעל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתר"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R61",
+    "text": "בפיעל עבר בנסתרת ובנסתרים/ות ע' הפועל בשווא נע",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "פיעל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתרת",
+      "נסתרים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R62",
+    "text": "בפועל עבר נסתר ע' הפועל בפתח",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "פועל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתר"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R63",
+    "text": "בפועל עבר בנסתרת ובנסתרים/ות ע' הפועל בשווא נע",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "פועל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתרת",
+      "נסתרים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R64",
+    "text": "בהתפעל בעבר נסתר ע' הפועל בצירה",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתר"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R65",
+    "text": "בהתפעל עבר בנסתרת ובנסתרים/ות ע' הפועל בשווא נע",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתרת",
+      "נסתרים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R66",
+    "text": "בהפעיל עבר בגוף שלישי ע' הפועל בחיריק מלא",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתר",
+      "נסתרת",
+      "נסתרים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R67",
+    "text": "בהופעל עבר נסתר ע' הפועל בפתח",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "הופעל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתר"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R68",
+    "text": "בהופעל עבר בנסתרת ובנסתרים/ות ע' הפועל בשווא נע",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "הופעל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתרת",
+      "נסתרים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R69",
+    "text": "בבניין קל בהווה יחיד ע' הפועל בצירה",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "יחיד"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R70",
+    "text": "בהווה יחידה ע' הפועל תמיד בסגול פרט לבניין הפעיל",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "קל",
+      "נפעל",
+      "פיעל",
+      "פועל",
+      "התפעל",
+      "הופעל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "יחידה"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R71",
+    "text": "בבניין קל הווה ברבים וברבות ע' הפועל בשווא נע",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "רבים",
+      "רבות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R72",
+    "text": "בבניינים הסבילים (נפעל, פועל והופעל) בהווה ע' הפועל תמיד בקמץ פרט לגוף יחידה",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "נפעל",
+      "פועל",
+      "הופעל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "יחיד",
+      "רבים",
+      "רבות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R73",
+    "text": "בפיעל בהווה יחיד ע' הפועל בצירה",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "פיעל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "יחיד"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R74",
+    "text": "בפיעל הווה ברבים וברבות ע' הפועל בשווא נע",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "פיעל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "רבים",
+      "רבות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R75",
+    "text": "בהתפעל בהווה יחיד ע' הפועל בצירה",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "יחיד"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R76",
+    "text": "בהתפעל הווה ברבים וברבות ע' הפועל בשווא נע",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "רבים",
+      "רבות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R77",
+    "text": "בהפעיל הווה ע' הפועל בחיריק מלא בכל הגופים",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R78",
+    "text": "בעתיד בנוכחת, נוכחים/ות ובנסתרים/ות ע' הפועל תמיד בשווא נע פרט לבניין הפעיל",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "קל",
+      "נפעל",
+      "פיעל",
+      "פועל",
+      "התפעל",
+      "הופעל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "נוכחת",
+      "נוכחים/ות",
+      "נסתרים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R79",
+    "text": "בבניין קל בעתיד ברוב הגופים ע' הפועל בחולם חסר (משקל אֶפְעֹל) ולפעמים בפתח (משקל אֶפְעַל)",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת",
+      "נוכח",
+      "נסתר",
+      "נסתרת",
+      "מדברים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R80",
+    "text": "בנפעל עתיד ברוב הגופים ע' הפועל בצירה",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "נפעל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת",
+      "נוכח",
+      "נסתר",
+      "נסתרת",
+      "מדברים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R81",
+    "text": "בפיעל עתיד ברוב הגופים ע' הפועל בצירה",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "פיעל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת",
+      "נוכח",
+      "נסתר",
+      "נסתרת",
+      "מדברים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R82",
+    "text": "בפועל עתיד ברוב הגופים ע' הפועל בפתח",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "פועל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת",
+      "נוכח",
+      "נסתר",
+      "נסתרת",
+      "מדברים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R83",
+    "text": "בהתפעל עתיד ברוב הגופים ע' הפועל בצירה",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת",
+      "נוכח",
+      "נסתר",
+      "נסתרת",
+      "מדברים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R84",
+    "text": "בהפעיל עתיד ע' הפועל בחיריק מלא בכל הגופים",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R85",
+    "text": "בהופעל עתיד ברוב הגופים ע' הפועל בפתח",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "הופעל"
+    ],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת",
+      "נוכח",
+      "נסתר",
+      "נסתרת",
+      "מדברים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R86",
+    "text": "בבניין קל ציווי בנוכחת ובנוכחים/ות ע' הפועל בשווא מרחף (השווא השני מתוך צרור שוואים נעים)",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכחת",
+      "נוכחים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R87",
+    "text": "בנפעל ציווי בנוכחת ובנוכחים/ות ע' הפועל בשווא",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "נפעל"
+    ],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכחת",
+      "נוכחים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R88",
+    "text": "בפיעל ציווי בנוכחת ובנוכחים/ות ע' הפועל בשווא",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "פיעל"
+    ],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכחת",
+      "נוכחים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R89",
+    "text": "בהתפעל ציווי בנוכחת ובנוכחים/ות ע' הפועל בשווא",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכחת",
+      "נוכחים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R90",
+    "text": "בבניין קל בציווי נוכח ע' הפועל בחולם חסר (משקל אֶפְעֹל) ולפעמים בפתח (משקל אֶפְעַל)",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכח"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R91",
+    "text": "בציווי נוכח ע' הפועל תמיד בצירה פרט לבניין קל",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "נפעל",
+      "פיעל",
+      "התפעל",
+      "הפעיל"
+    ],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכח"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R92",
+    "text": "בהפעיל ציווי בנוכחת ובנוכחים/ות ע' הפועל בחיריק מלא",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכחת",
+      "נוכחים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R93",
+    "text": "בבניין קל בשם הפועל ע' הפועל בחולם חסר גם בפעלים ממשקל אֶפְעַל (למעט שורש ש-כ-ב)",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R94",
+    "text": "בשם הפועל ע' הפועל לרוב בצירה",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "נפעל",
+      "פיעל",
+      "התפעל"
+    ],
+    "tenses": [
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R95",
+    "text": "בהפעיל בשם הפועל ע' הפועל בחיריק מלא",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R96",
+    "text": "בפיעל, פועל והתפעל דגש חזק תבניתי בע' הפועל בכל הנטייה",
+    "kind": "regular",
+    "part": "ע'",
+    "binyanim": [
+      "פיעל",
+      "פועל",
+      "התפעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R97",
+    "text": "בעבר בגופים ראשון ושני ל' הפועל תמיד בשווא נח",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "מדבר/ת",
+      "נוכח",
+      "נוכחת",
+      "מדברים/ות",
+      "נוכחים",
+      "נוכחות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R98",
+    "text": "בעבר נסתר ל' הפועל תמיד ללא ניקוד",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתר"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R99",
+    "text": "בעבר נסתרת ל' הפועל תמיד בקמץ",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתרת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R100",
+    "text": "בעבר בנסתרים/ות ל' הפועל תמיד בשורוק",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתרים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R101",
+    "text": "בהווה יחיד ל' הפועל תמיד ללא ניקוד",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "יחיד"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R102",
+    "text": "בהווה יחידה ל' הפועל תמיד בסגול פרט לבניין הפעיל",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [
+      "קל",
+      "נפעל",
+      "פיעל",
+      "פועל",
+      "התפעל",
+      "הופעל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "יחידה"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R103",
+    "text": "בהווה רבים ל' הפועל תמיד בחיריק מלא",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "רבים"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R104",
+    "text": "בהווה רבות ל' הפועל תמיד בחולם מלא",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "רבות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R105",
+    "text": "בהפעיל הווה בגוף יחידה ל' הפועל בקמץ",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "יחידה"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R106",
+    "text": "בעתיד בגופים מדבר/ת, נוכח, נסתר, נסתרת ומדברים/ות ל' הפועל תמיד ללא ניקוד",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת",
+      "נוכח",
+      "נסתר",
+      "נסתרת",
+      "מדברים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R107",
+    "text": "בעתיד נוכחת ל' הפועל תמיד בחיריק מלא",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "נוכחת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R108",
+    "text": "בעתיד בנוכחים/ות ובנסתרים/ות ל' הפועל תמיד בשורוק",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "נוכחים/ות",
+      "נסתרים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R109",
+    "text": "בציווי נוכח ל' הפועל תמיד ללא ניקוד",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכח"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R110",
+    "text": "בציווי נוכחת ל' הפועל תמיד בחיריק",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכחת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R111",
+    "text": "בציווי נוכחים/ות ל' הפועל תמיד בשורוק",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכחים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R112",
+    "text": "בשם הפועל ל' הפועל תמיד ללא ניקוד",
+    "kind": "regular",
+    "part": "ל'",
+    "binyanim": [],
+    "tenses": [
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R113",
+    "text": "בעבר מדבר/ת הסיומת תמיד תִּי",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "מדבר/ת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R114",
+    "text": "בעבר נוכח הסיומת תמיד תָּ",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נוכח"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R115",
+    "text": "בעבר נוכחת הסיומת תמיד תְּ",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נוכחת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R116",
+    "text": "עבר נסתר תמיד ללא סיומת",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתר"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R117",
+    "text": "בעבר נסתרת הסיומת תמיד  ָה (הקמץ בל' הפועל)",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתרת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R118",
+    "text": "בעבר מדברים/ות הסיומת תמיד נוּ",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "מדברים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R119",
+    "text": "בעבר נוכחים הסיומת תמיד תֶּם",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נוכחים"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R120",
+    "text": "בעבר נוכחות הסיומת תמיד תֶּן",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נוכחות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R121",
+    "text": "בעבר נסתרים/ות הסיומת תמיד ◌וּ",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "נסתרים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R122",
+    "text": "הווה יחיד תמיד ללא סיומת",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "יחיד"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R123",
+    "text": "בהווה יחידה הסיומת תמיד  ֶ ֶת (הסגול בע' הפועל ובל' הפועל) פרט להפעיל",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [
+      "קל",
+      "נפעל",
+      "פיעל",
+      "פועל",
+      "התפעל",
+      "הופעל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "יחידה"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R124",
+    "text": "בהווה רבים הסיומת תמיד  ִים (החיריק בל' הפועל)",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "רבים"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R125",
+    "text": "בהווה רבות הסיומת תמיד ◌וֹת",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "רבות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R126",
+    "text": "בהפעיל הווה בגוף יחידה סיומת  ָה (הקמץ בל' הפועל)",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [
+      "הפעיל"
+    ],
+    "tenses": [
+      "הווה"
+    ],
+    "persons": [
+      "יחידה"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R127",
+    "text": "בעתיד בגופים מדבר/ת, נוכח, נסתר, נסתרת ומדברים/ות תמיד ללא סיומת",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "מדבר/ת",
+      "נוכח",
+      "נסתר",
+      "נסתרת",
+      "מדברים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R128",
+    "text": "בעתיד נוכחת הסיומת תמיד  ִי (החיריק בל' הפועל)",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "נוכחת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R129",
+    "text": "בעתיד נוכחים/ות ונסתרים/ות הסיומת תמיד ◌וּ",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "נוכחים/ות",
+      "נסתרים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R130",
+    "text": "עתיד וציווי בנוכח תמיד ללא סיומת",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכח"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R131",
+    "text": "בעתיד ובציווי בנוכחת הסיומת תמיד  ִי (החיריק בל' הפועל)",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכחת"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R132",
+    "text": "בעתיד ובציווי נוכחים/ות הסיומת תמיד ◌וּ",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "ציווי"
+    ],
+    "persons": [
+      "נוכחים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R133",
+    "text": "שם הפועל תמיד ללא סיומת",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R134",
+    "text": "דגש קל בת' (בג\"ד כפ\"ת אחרי שווא נח)",
+    "kind": "regular",
+    "part": "סופית",
+    "binyanim": [],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [
+      "מדבר/ת",
+      "נוכח",
+      "נוכחת",
+      "נוכחים",
+      "נוכחות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "R135",
+    "text": "דגש קל בת' (בג\"ד כפ\"ת בראש מילה)",
+    "kind": "regular",
+    "part": "תחילית",
+    "binyanim": [],
+    "tenses": [
+      "עתיד"
+    ],
+    "persons": [
+      "נוכח",
+      "נוכחת",
+      "נסתרת",
+      "נוכחים/ות"
+    ],
+    "replaces": [],
+    "star": false,
+    "root_position": null,
+    "letters": [],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T0",
+    "text": "דגש קל בפ' הפועל (בג\"ד כפ\"ת בראש מילה)",
+    "kind": "phenomenon",
+    "part": "פ'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "עבר",
+      "הווה",
+      "ציווי"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": "פ'",
+    "letters": [
+      "ב",
+      "ג",
+      "ד",
+      "כ",
+      "פ",
+      "ת"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T1",
+    "text": "דגש קל בפ' הפועל (בג\"ד כפ\"ת בראש מילה)",
+    "kind": "phenomenon",
+    "part": "פ'",
+    "binyanim": [
+      "פיעל",
+      "פועל"
+    ],
+    "tenses": [
+      "עבר",
+      "ציווי"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": "פ'",
+    "letters": [
+      "ב",
+      "ג",
+      "ד",
+      "כ",
+      "פ",
+      "ת"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T2",
+    "text": "דגש קל בפ' הפועל (בג\"ד כפ\"ת אחרי שווא נח)",
+    "kind": "phenomenon",
+    "part": "פ'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": "פ'",
+    "letters": [
+      "ב",
+      "ג",
+      "ד",
+      "כ",
+      "פ",
+      "ת"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T3",
+    "text": "דגש קל בע' הפועל (בג\"ד כפ\"ת אחרי שווא נח)",
+    "kind": "phenomenon",
+    "part": "ע'",
+    "binyanim": [
+      "קל"
+    ],
+    "tenses": [
+      "עתיד",
+      "שם הפועל"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": "ע'",
+    "letters": [
+      "ב",
+      "ג",
+      "ד",
+      "כ",
+      "פ",
+      "ת"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T4",
+    "text": "דגש קל בע' הפועל (בג\"ד כפ\"ת אחרי שווא נח)",
+    "kind": "phenomenon",
+    "part": "ע'",
+    "binyanim": [
+      "נפעל"
+    ],
+    "tenses": [
+      "עבר",
+      "הווה"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": "ע'",
+    "letters": [
+      "ב",
+      "ג",
+      "ד",
+      "כ",
+      "פ",
+      "ת"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T5",
+    "text": "דגש קל בע' הפועל (בג\"ד כפ\"ת אחרי שווא נח)",
+    "kind": "phenomenon",
+    "part": "ע'",
+    "binyanim": [
+      "הפעיל",
+      "הופעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": "ע'",
+    "letters": [
+      "ב",
+      "ג",
+      "ד",
+      "כ",
+      "פ",
+      "ת"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T6",
+    "text": "דגש קל בת' (בג\"ד כפ\"ת אחרי שווא נח)",
+    "kind": "phenomenon",
+    "part": "פ'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": "פ'",
+    "letters": [
+      "ס",
+      "שׁ",
+      "שׂ"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T7",
+    "text": "דגש קל בד' (בג\"ד כפ\"ת אחרי שווא נח)",
+    "kind": "phenomenon",
+    "part": "פ'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": "פ'",
+    "letters": [
+      "ז"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T8",
+    "text": "בהתפעל, פ' הפועל ס' או ש' מתחלפת עם הת' של הבניין (שיכול)",
+    "kind": "phenomenon",
+    "part": "פ'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": true,
+    "root_position": "פ'",
+    "letters": [
+      "ס",
+      "שׁ",
+      "שׂ"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T9",
+    "text": "בהתפעל, פ' הפועל צ' מתחלפת עם הת' של הבניין, והת' הופכת לט' (שיכול והידמות)",
+    "kind": "phenomenon",
+    "part": "פ'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": true,
+    "root_position": "פ'",
+    "letters": [
+      "צ"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T10",
+    "text": "בהתפעל, פ' הפועל ז' מתחלפת עם הת' של הבניין, והת' הופכת לד' (שיכול והידמות)",
+    "kind": "phenomenon",
+    "part": "פ'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": true,
+    "root_position": "פ'",
+    "letters": [
+      "ז"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T11",
+    "text": "בהתפעל, פ' הפועל ת' מתמזגת עם הת' של הבניין ומקבלת דגש חזק (התלכדות)",
+    "kind": "phenomenon",
+    "part": "פ'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [
+      "T2"
+    ],
+    "star": true,
+    "root_position": "פ'",
+    "letters": [
+      "ת"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T12",
+    "text": "בהתפעל, פ' הפועל ד' או ט' מבטלת את הת' של הבניין ומקבלת דגש חזק (הידמות)",
+    "kind": "phenomenon",
+    "part": "פ'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [
+      "T2"
+    ],
+    "star": true,
+    "root_position": "פ'",
+    "letters": [
+      "ד",
+      "ט"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  }
+]

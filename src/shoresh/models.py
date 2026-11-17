@@ -11,6 +11,8 @@ checking answers, building cards) lives in other modules.
 from dataclasses import dataclass
 from enum import Enum
 
+from shoresh.hebrew import split_root_cell
+
 # ---------------------------------------------------------------------------
 # Fixed vocabularies. Every value in the Excel file must come from these lists.
 # ---------------------------------------------------------------------------
@@ -118,6 +120,13 @@ class Form:
             "ל'": self.lamed,
             "סופית": self.suffix,
         }
+
+    @property
+    def root_cells(self) -> dict[str, tuple[str, str]]:
+        """For each root position: the root letter (with nikud) and the letters attached to it."""
+        return {"פ'": split_root_cell(self.pe),
+                "ע'": split_root_cell(self.ayin),
+                "ל'": split_root_cell(self.lamed)}
 
     @property
     def can_be_generation_question(self) -> bool:
