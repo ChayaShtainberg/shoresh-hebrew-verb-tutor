@@ -1,0 +1,1090 @@
+[
+  {
+    "id": "V0",
+    "topic": "שלמים",
+    "voweled": "שָׁמַרְתִּי",
+    "analysis": {
+      "root": [
+        "ש",
+        "מ",
+        "ר"
+      ],
+      "binyan": "קל",
+      "tense": "עבר",
+      "person": "מדבר/ת"
+    },
+    "context": "שָׁמַרְתִּי את הקובץ במחשב.",
+    "prefix": "",
+    "pe": "שָׁ",
+    "ayin": "מַ",
+    "lamed": "רְ",
+    "suffix": "תִּי",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "שמרתי"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V1",
+    "topic": "שלמים",
+    "voweled": "חָלְפָה",
+    "analysis": {
+      "root": [
+        "ח",
+        "ל",
+        "פ"
+      ],
+      "binyan": "קל",
+      "tense": "עבר",
+      "person": "נסתרת"
+    },
+    "context": "השנה חָלְפָה במהירות.",
+    "prefix": "",
+    "pe": "חָ",
+    "ayin": "לְ",
+    "lamed": "פָ",
+    "suffix": "ה",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "חלפה"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V2",
+    "topic": "שלמים",
+    "voweled": "חוֹשֵׁב",
+    "analysis": {
+      "root": [
+        "ח",
+        "ש",
+        "ב"
+      ],
+      "binyan": "קל",
+      "tense": "הווה",
+      "person": "יחיד"
+    },
+    "context": "אני חוֹשֵׁב שזה רעיון מצוין.",
+    "prefix": "",
+    "pe": "חוֹ",
+    "ayin": "שֵׁ",
+    "lamed": "ב",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "חושב"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V3",
+    "topic": "שלמים",
+    "voweled": "יִלְמְדוּ",
+    "analysis": {
+      "root": [
+        "ל",
+        "מ",
+        "ד"
+      ],
+      "binyan": "קל",
+      "tense": "עתיד",
+      "person": "נסתרים/ות"
+    },
+    "context": "הם יִלְמְדוּ ביחד למבחן.",
+    "prefix": "יִ",
+    "pe": "לְ",
+    "ayin": "מְ",
+    "lamed": "ד",
+    "suffix": "וּ",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "ילמדו"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V4",
+    "topic": "שלמים",
+    "voweled": "כִּתְבִי",
+    "analysis": {
+      "root": [
+        "כ",
+        "ת",
+        "ב"
+      ],
+      "binyan": "קל",
+      "tense": "ציווי",
+      "person": "נוכחת"
+    },
+    "context": "כִּתְבִי את השם שלך.",
+    "prefix": "",
+    "pe": "כִּ",
+    "ayin": "תְ",
+    "lamed": "בִ",
+    "suffix": "י",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "כתבי"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V5",
+    "topic": "שלמים",
+    "voweled": "נִגְנַב",
+    "analysis": {
+      "root": [
+        "ג",
+        "נ",
+        "ב"
+      ],
+      "binyan": "נפעל",
+      "tense": "עבר",
+      "person": "נסתרים/ות"
+    },
+    "context": "הרכב נִגְנַב בלילה.",
+    "prefix": "נִ",
+    "pe": "גְ",
+    "ayin": "נַ",
+    "lamed": "ב",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "נגנב"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V6",
+    "topic": "שלמים",
+    "voweled": "נִבְחַנְתֶּם",
+    "analysis": {
+      "root": [
+        "ב",
+        "ח",
+        "נ"
+      ],
+      "binyan": "נפעל",
+      "tense": "עבר",
+      "person": "נוכחים"
+    },
+    "context": "האם נִבְחַנְתֶּם כבר על החומר הזה?",
+    "prefix": "נִ",
+    "pe": "בְ",
+    "ayin": "חַ",
+    "lamed": "נְ",
+    "suffix": "תֶּם",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "נבחנתם"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V7",
+    "topic": "שלמים",
+    "voweled": "נִבְדָּקִים",
+    "analysis": {
+      "root": [
+        "ב",
+        "ד",
+        "ק"
+      ],
+      "binyan": "נפעל",
+      "tense": "הווה",
+      "person": "רבים"
+    },
+    "context": "הנתונים נִבְדָּקִים כעת במערכת.",
+    "prefix": "נִ",
+    "pe": "בְ",
+    "ayin": "דָּ",
+    "lamed": "קִ",
+    "suffix": "ים",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "נבדקים"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V8",
+    "topic": "שלמים",
+    "voweled": "תִּכָּנְסוּ",
+    "analysis": {
+      "root": [
+        "כ",
+        "נ",
+        "ס"
+      ],
+      "binyan": "נפעל",
+      "tense": "עתיד",
+      "person": "נוכחים/ות"
+    },
+    "context": "אתם תִּכָּנְסוּ לדירה לאחר גמר השיפוץ.",
+    "prefix": "תִּ",
+    "pe": "כָּ",
+    "ayin": "נְ",
+    "lamed": "ס",
+    "suffix": "וּ",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "תכנסו"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V9",
+    "topic": "שלמים",
+    "voweled": "הִשָּׁמֵר",
+    "analysis": {
+      "root": [
+        "ש",
+        "מ",
+        "ר"
+      ],
+      "binyan": "נפעל",
+      "tense": "ציווי",
+      "person": "נוכח"
+    },
+    "context": "אנא הִשָּׁמֵר מפני סכנות בדרך.",
+    "prefix": "הִ",
+    "pe": "שָּׁ",
+    "ayin": "מֵ",
+    "lamed": "ר",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "השמר"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V10",
+    "topic": "שלמים",
+    "voweled": "כִּבַּדְנוּ",
+    "analysis": {
+      "root": [
+        "כ",
+        "ב",
+        "ד"
+      ],
+      "binyan": "פיעל",
+      "tense": "עבר",
+      "person": "מדברים/ות"
+    },
+    "context": "כִּבַּדְנוּ את האורחים שהגיעו.",
+    "prefix": "",
+    "pe": "כִּ",
+    "ayin": "בַּ",
+    "lamed": "דְ",
+    "suffix": "נוּ",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "כבדנו"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V11",
+    "topic": "שלמים",
+    "voweled": "מְתַקֶּנֶת",
+    "analysis": {
+      "root": [
+        "ת",
+        "ק",
+        "נ"
+      ],
+      "binyan": "פיעל",
+      "tense": "הווה",
+      "person": "יחידה"
+    },
+    "context": "הטכנאית מְתַקֶּנֶת את המחשב במעבדה.",
+    "prefix": "מְ",
+    "pe": "תַ",
+    "ayin": "קֶּ",
+    "lamed": "נֶ",
+    "suffix": "ת",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "מתקנת"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V12",
+    "topic": "שלמים",
+    "voweled": "אֲגַדֵּל",
+    "analysis": {
+      "root": [
+        "ג",
+        "ד",
+        "ל"
+      ],
+      "binyan": "פיעל",
+      "tense": "עתיד",
+      "person": "מדבר/ת"
+    },
+    "context": "אם תסכימי אֲגַדֵּל צמחים במרפסת.",
+    "prefix": "אֲ",
+    "pe": "גַ",
+    "ayin": "דֵּ",
+    "lamed": "ל",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "אגדל"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V13",
+    "topic": "שלמים",
+    "voweled": "דַּבֵּר",
+    "analysis": {
+      "root": [
+        "ד",
+        "ב",
+        "ר"
+      ],
+      "binyan": "פיעל",
+      "tense": "ציווי",
+      "person": "נוכח"
+    },
+    "context": "אנא דַּבֵּר בקול רם.",
+    "prefix": "",
+    "pe": "דַּ",
+    "ayin": "בֵּ",
+    "lamed": "ר",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "דבר"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V14",
+    "topic": "שלמים",
+    "voweled": "חֻבַּר",
+    "analysis": {
+      "root": [
+        "ח",
+        "ב",
+        "ר"
+      ],
+      "binyan": "פועל",
+      "tense": "עבר",
+      "person": "נסתר"
+    },
+    "context": "השיר חֻבַּר לכבוד האירוע.",
+    "prefix": "",
+    "pe": "חֻ",
+    "ayin": "בַּ",
+    "lamed": "ר",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "חבר"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V15",
+    "topic": "שלמים",
+    "voweled": "מְכֻוָּן",
+    "analysis": {
+      "root": [
+        "כ",
+        "ו",
+        "נ"
+      ],
+      "binyan": "פועל",
+      "tense": "הווה",
+      "person": "יחיד"
+    },
+    "context": "המכשיר החדש מְכֻוָּן לפעולה אוטומטית.",
+    "prefix": "מְ",
+    "pe": "כֻ",
+    "ayin": "וָּ",
+    "lamed": "ן",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "מכון"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V16",
+    "topic": "שלמים",
+    "voweled": "מְטֻפָּחִים",
+    "analysis": {
+      "root": [
+        "ט",
+        "פ",
+        "ח"
+      ],
+      "binyan": "פועל",
+      "tense": "הווה",
+      "person": "רבים"
+    },
+    "context": "הילדים שלה תמיד מְטֻפָּחִים.",
+    "prefix": "מְ",
+    "pe": "טֻ",
+    "ayin": "פָּ",
+    "lamed": "חִ",
+    "suffix": "ים",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "מטפחים"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V17",
+    "topic": "שלמים",
+    "voweled": "יְשֻׁפַּץ",
+    "analysis": {
+      "root": [
+        "ש",
+        "פ",
+        "צ"
+      ],
+      "binyan": "פועל",
+      "tense": "עתיד",
+      "person": "נסתר"
+    },
+    "context": "הבניין הישן יְשֻׁפַּץ כבר בחודש הבא.",
+    "prefix": "יְ",
+    "pe": "שֻׁ",
+    "ayin": "פַּ",
+    "lamed": "ץ",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "ישפץ"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V18",
+    "topic": "שלמים",
+    "voweled": "הִתְפַּטַּרְתָּ",
+    "analysis": {
+      "root": [
+        "פ",
+        "ט",
+        "ר"
+      ],
+      "binyan": "התפעל",
+      "tense": "עבר",
+      "person": "נוכח"
+    },
+    "context": "מדוע הִתְפַּטַּרְתָּ מהתפקיד הקודם שלך?",
+    "prefix": "הִתְ",
+    "pe": "פַּ",
+    "ayin": "טַּ",
+    "lamed": "רְ",
+    "suffix": "תָּ",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "התפטרת"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V19",
+    "topic": "שלמים",
+    "voweled": "מִצְטַלֶּמֶת",
+    "analysis": {
+      "root": [
+        "צ",
+        "ל",
+        "מ"
+      ],
+      "binyan": "התפעל",
+      "tense": "הווה",
+      "person": "יחידה"
+    },
+    "context": "הילדה מִצְטַלֶּמֶת ליד הפרחים.",
+    "prefix": "מִ",
+    "pe": "צְטַ",
+    "ayin": "לֶּ",
+    "lamed": "מֶ",
+    "suffix": "ת",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "מצטלמת"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V20",
+    "topic": "שלמים",
+    "voweled": "אֶשְׁתַּדֵּל",
+    "analysis": {
+      "root": [
+        "ש",
+        "ד",
+        "ל"
+      ],
+      "binyan": "התפעל",
+      "tense": "עתיד",
+      "person": "מדבר/ת"
+    },
+    "context": "אֶשְׁתַּדֵּל להגיע בזמן.",
+    "prefix": "אֶ",
+    "pe": "שְׁתַּ",
+    "ayin": "דֵּ",
+    "lamed": "ל",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "אשתדל"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V21",
+    "topic": "שלמים",
+    "voweled": "הִתְלַבֵּשׁ",
+    "analysis": {
+      "root": [
+        "ל",
+        "ב",
+        "ש"
+      ],
+      "binyan": "התפעל",
+      "tense": "ציווי",
+      "person": "נוכח"
+    },
+    "context": "מהר, הִתְלַבֵּשׁ וצא החוצה אל ההסעה.",
+    "prefix": "הִתְ",
+    "pe": "לַ",
+    "ayin": "בֵּ",
+    "lamed": "שׁ",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "התלבש"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": "צורה זו מתאימה גם לעבר נסתר. משפט ההקשר מכריע.",
+    "pattern": null
+  },
+  {
+    "id": "V22",
+    "topic": "שלמים",
+    "voweled": "הִבְטַחְנוּ",
+    "analysis": {
+      "root": [
+        "ב",
+        "ט",
+        "ח"
+      ],
+      "binyan": "הפעיל",
+      "tense": "עבר",
+      "person": "מדברים/ות"
+    },
+    "context": "הִבְטַחְנוּ למנהלת שנגיע בזמן.",
+    "prefix": "הִ",
+    "pe": "בְ",
+    "ayin": "טַ",
+    "lamed": "חְ",
+    "suffix": "נוּ",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "הבטחנו"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V23",
+    "topic": "שלמים",
+    "voweled": "הִסְבַּרְתֶּן",
+    "analysis": {
+      "root": [
+        "ס",
+        "ב",
+        "ר"
+      ],
+      "binyan": "הפעיל",
+      "tense": "עבר",
+      "person": "נוכחות"
+    },
+    "context": "הִסְבַּרְתֶּן את החומר היטב.",
+    "prefix": "הִ",
+    "pe": "סְ",
+    "ayin": "בַּ",
+    "lamed": "רְ",
+    "suffix": "תֶּן",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "הסברתן"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V24",
+    "topic": "שלמים",
+    "voweled": "מַצְלִיחוֹת",
+    "analysis": {
+      "root": [
+        "צ",
+        "ל",
+        "ח"
+      ],
+      "binyan": "הפעיל",
+      "tense": "הווה",
+      "person": "רבות"
+    },
+    "context": "הן לא מַצְלִיחוֹת להבין את החומר.",
+    "prefix": "מַ",
+    "pe": "צְ",
+    "ayin": "לִי",
+    "lamed": "ח",
+    "suffix": "וֹת",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "מצליחות"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V25",
+    "topic": "שלמים",
+    "voweled": "תַּחְלִיטִי",
+    "analysis": {
+      "root": [
+        "ח",
+        "ל",
+        "ט"
+      ],
+      "binyan": "הפעיל",
+      "tense": "עתיד",
+      "person": "נוכחת"
+    },
+    "context": "את תַּחְלִיטִי האם להענות לבקשה או לא.",
+    "prefix": "תַּ",
+    "pe": "חְ",
+    "ayin": "לִי",
+    "lamed": "טִ",
+    "suffix": "י",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "תחליטי"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V26",
+    "topic": "שלמים",
+    "voweled": "הַפְרִידוּ",
+    "analysis": {
+      "root": [
+        "פ",
+        "ר",
+        "ד"
+      ],
+      "binyan": "הפעיל",
+      "tense": "ציווי",
+      "person": "נוכחים/ות"
+    },
+    "context": "הַפְרִידוּ את הקלפים לשתי קבוצות שוות.",
+    "prefix": "הַ",
+    "pe": "פְ",
+    "ayin": "רִי",
+    "lamed": "ד",
+    "suffix": "וּ",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "הפרידו"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V27",
+    "topic": "שלמים",
+    "voweled": "לְהַרְשִׁים",
+    "analysis": {
+      "root": [
+        "ר",
+        "ש",
+        "מ"
+      ],
+      "binyan": "הפעיל",
+      "tense": "שם הפועל",
+      "person": "אין גוף"
+    },
+    "context": "הוא מנסה לְהַרְשִׁים את המראיין שלו.",
+    "prefix": "לְהַ",
+    "pe": "רְ",
+    "ayin": "שִׁי",
+    "lamed": "ם",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "להרשים"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V28",
+    "topic": "שלמים",
+    "voweled": "הֻרְגַּשׁ",
+    "analysis": {
+      "root": [
+        "ר",
+        "ג",
+        "ש"
+      ],
+      "binyan": "הופעל",
+      "tense": "עבר",
+      "person": "נסתר"
+    },
+    "context": "השינוי במזג האוויר הֻרְגַּשׁ היטב.",
+    "prefix": "הֻ",
+    "pe": "רְ",
+    "ayin": "גַּ",
+    "lamed": "שׁ",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "הרגש"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V29",
+    "topic": "שלמים",
+    "voweled": "מֻזְמָנוֹת",
+    "analysis": {
+      "root": [
+        "ז",
+        "מ",
+        "נ"
+      ],
+      "binyan": "הופעל",
+      "tense": "הווה",
+      "person": "רבות"
+    },
+    "context": "כולכן מֻזְמָנוֹת למסיבה.",
+    "prefix": "מֻ",
+    "pe": "זְ",
+    "ayin": "מָ",
+    "lamed": "נ",
+    "suffix": "וֹת",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "מזמנות"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V30",
+    "topic": "שלמים",
+    "voweled": "יֻסְתַּר",
+    "analysis": {
+      "root": [
+        "ס",
+        "ת",
+        "ר"
+      ],
+      "binyan": "הופעל",
+      "tense": "עתיד",
+      "person": "נסתר"
+    },
+    "context": "המידע הרגיש יֻסְתַּר מעיני המבקרים.",
+    "prefix": "יֻ",
+    "pe": "סְ",
+    "ayin": "תַּ",
+    "lamed": "ר",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "יסתר"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  },
+  {
+    "id": "V31",
+    "topic": "שלמים",
+    "voweled": "תֻּקְדַּשׁ",
+    "analysis": {
+      "root": [
+        "ק",
+        "ד",
+        "ש"
+      ],
+      "binyan": "הופעל",
+      "tense": "עתיד",
+      "person": "נסתרת"
+    },
+    "context": "פינה מיוחדת בבית תֻּקְדַּשׁ לקריאה וללימוד.",
+    "prefix": "תֻּ",
+    "pe": "קְ",
+    "ayin": "דַּ",
+    "lamed": "שׁ",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "תקדש"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": "צורה זו מתאימה גם לנוכח. משפט ההקשר מכריע.",
+    "pattern": null
+  },
+  {
+    "id": "V32",
+    "topic": "שלמים",
+    "voweled": "תִּזְדַּמֵּן",
+    "analysis": {
+      "root": [
+        "ז",
+        "מ",
+        "נ"
+      ],
+      "binyan": "התפעל",
+      "tense": "עתיד",
+      "person": "נוכח"
+    },
+    "context": "אם תִּזְדַּמֵּן לאזור היכנס לבקר.",
+    "prefix": "תִּ",
+    "pe": "זְדַּ",
+    "ayin": "מֵּ",
+    "lamed": "ן",
+    "suffix": "",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "תזדמן"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": "צורה זו מתאימה גם לנסתרת. משפט ההקשר מכריע.",
+    "pattern": null
+  },
+  {
+    "id": "V33",
+    "topic": "שלמים",
+    "voweled": "הִתַּמַּמְתְּ",
+    "analysis": {
+      "root": [
+        "ת",
+        "מ",
+        "מ"
+      ],
+      "binyan": "התפעל",
+      "tense": "עבר",
+      "person": "נוכחת"
+    },
+    "context": "מדוע הִתַּמַּמְתְּ ולא סיפרת את האמת?",
+    "prefix": "הִ",
+    "pe": "תַּ",
+    "ayin": "מַּ",
+    "lamed": "מְ",
+    "suffix": "תְּ",
+    "gizrot": [
+      "שלמים"
+    ],
+    "spellings": [
+      "התממת"
+    ],
+    "extra_analyses": [],
+    "alt_nikud": [],
+    "distractors": [],
+    "special_note": null,
+    "pattern": null
+  }
+]

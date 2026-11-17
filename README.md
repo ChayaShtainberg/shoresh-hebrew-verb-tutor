@@ -19,3 +19,26 @@ Shoresh – מאמן הפועל לבגרות בלשון
 | 9 | הרחבת נושאים | 6 | ⏳ |
 
 ✅ הושלם · 🔄 בעבודה · ⏳ בהמשך
+
+## הרצה מקומית
+
+```bash
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+pip install -e .
+```
+
+**עדכון התוכן:** אחרי שינוי בקובץ `content/shoresh-content.xlsx`, מריצים:
+
+```bash
+python -m shoresh.loader
+```
+
+הפקודה קוראת את האקסל ויוצרת מחדש את קבצי ה-JSON בתיקייה `data/`.
+
+**בדיקות:**
+
+```bash
+pytest
+```

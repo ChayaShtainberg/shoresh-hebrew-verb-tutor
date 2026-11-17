@@ -1,0 +1,10 @@
+{
+  "topic": "שלמים",
+  "analysis_questions": 10,
+  "generation_questions": 0,
+  "min_per_binyan": 1,
+  "max_per_binyan": 2,
+  "max_per_root": 1,
+  "min_star_forms": 0,
+  "max_star_forms": 2
+}
