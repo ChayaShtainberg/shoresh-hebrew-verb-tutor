@@ -5,3 +5,5 @@ __pycache__/
 .env
 ~$*
 *.egg-info/
+# Personal notes (not part of the project)
+notes.md

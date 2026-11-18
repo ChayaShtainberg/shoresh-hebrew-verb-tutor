@@ -17,10 +17,14 @@ from shoresh.hebrew import split_root_cell
 # Fixed vocabularies. Every value in the Excel file must come from these lists.
 # ---------------------------------------------------------------------------
 
+# The seven binyanim, in the usual teaching order.
 BINYANIM = ("קל", "נפעל", "פיעל", "פועל", "התפעל", "הפעיל", "הופעל")
 
+# The tenses and moods. "שם הפועל" (infinitive) counts as one of them.
 TENSES = ("עבר", "הווה", "עתיד", "ציווי", "שם הפועל")
 
+# Past and future use the first group, present uses יחיד/יחידה/רבים/רבות,
+# and the infinitive has "אין גוף".
 PERSONS = (
     "מדבר/ת", "נוכח", "נוכחת", "נסתר", "נסתרת",
     "מדברים/ות", "נוכחים", "נוכחות", "נוכחים/ות", "נסתרים/ות",
@@ -28,6 +32,7 @@ PERSONS = (
     "אין גוף",
 )
 
+# The three root positions, as written in the Excel file and in the rules.
 ROOT_POSITIONS = ("פ'", "ע'", "ל'")
 
 # The five parts of a word, in reading order (right to left).
@@ -96,18 +101,22 @@ class Form:
 
     @property
     def root(self) -> tuple[str, ...]:
+        """The root letters, e.g. ("ש", "מ", "ר")."""
         return self.analysis.root
 
     @property
     def binyan(self) -> str:
+        """The binyan of the form, e.g. "קל"."""
         return self.analysis.binyan
 
     @property
     def tense(self) -> str:
+        """The tense of the form, e.g. "עבר"."""
         return self.analysis.tense
 
     @property
     def person(self) -> str:
+        """The person of the form, e.g. "מדבר/ת"."""
         return self.analysis.person
 
     @property
@@ -155,4 +164,5 @@ class Blueprint:
 
     @property
     def total_questions(self) -> int:
+        """How many questions an exam of this topic has."""
         return self.analysis_questions + self.generation_questions
