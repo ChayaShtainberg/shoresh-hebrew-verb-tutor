@@ -23,7 +23,7 @@ from shoresh.models import TENSES, Analysis, Blueprint, EndMessage, Form, Rule, 
 # Paths and layout of the Excel file
 # ---------------------------------------------------------------------------
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]   # src/shoresh/loader.py -> the project folder
 EXCEL_PATH = PROJECT_ROOT / "content" / "shoresh-content.xlsx"
 DATA_DIR = PROJECT_ROOT / "data"
 BLUEPRINTS_DIR = PROJECT_ROOT / "config" / "blueprints"
@@ -32,11 +32,19 @@ HEADER_ROW = 3                     # row 1: title, row 2: explanation, row 3: co
 EMPTY_MARKS = {"—", "–", "-"}      # what "nothing here" looks like in a breakdown cell
 GIZRA_SHEET_PREFIX = "גזרה "       # every sheet whose name starts with this holds gizra rules
 
+# Every column must exist in its sheet, even when most of its cells are empty.
+# A column whose name was mistyped would otherwise be read as empty without any error.
 FORM_COLUMNS = (
     "מזהה", "נושא", "צורה מנוקדת", "שורש", "בניין", "זמן / דרך", "גוף",
     "משפט הקשר", "תחילית", "פ' הפועל", "ע' הפועל", "ל' הפועל", "סופית",
+    "מסיח ניקוד 1", "מסיח ניקוד 2", "מסיח ניקוד 3", "גזרה", "כתיבים מקובלים",
+    "ניתוחים נוספים שנכונים", "ניקוד חלופי תקין", "הערה מיוחדת", "דגם",
 )
-RULE_COLUMNS = ("מזהה", "כלל", "בניין", "זמן / דרך", "גוף", "חלק")
+REGULAR_RULE_COLUMNS = ("מזהה", "כלל", "בניין", "זמן / דרך", "גוף", "חלק")
+PHENOMENON_COLUMNS = REGULAR_RULE_COLUMNS + (
+    "שורשים", "מקום האות", "אותיות", "מחליף את", "סימון ★", "דגם",
+)
+GIZRA_COLUMNS = REGULAR_RULE_COLUMNS + ("מחליף את",)
 MESSAGE_COLUMNS = ("מציון", "טקסט")
 MATRIX_COLUMNS = ("בניין",) + TENSES
 
@@ -113,9 +121,10 @@ def read_sheet(workbook, sheet_name: str, required_columns) -> list[dict]:
 
 
 def form_from_row(row: dict) -> Form:
+    """Build a Form from one row of the sheet "צורות", filling in the defaults for empty cells."""
     topic = clean(row["נושא"])
     voweled = clean(row["צורה מנוקדת"])
-    distractors = (clean(row.get(f"מסיח ניקוד {i}")) for i in (1, 2, 3))
+    distractors = (clean(row[f"מסיח ניקוד {i}"]) for i in (1, 2, 3))
     return Form(
         id=clean(row["מזהה"]),
         topic=topic,
@@ -132,19 +141,24 @@ def form_from_row(row: dict) -> Form:
         ayin=clean_part(row["ע' הפועל"]),
         lamed=clean_part(row["ל' הפועל"]),
         suffix=clean_part(row["סופית"]),
-        gizrot=split_list(row.get("גזרה")) or (topic,),
-        spellings=split_list(row.get("כתיבים מקובלים")) or (strip_nikud(voweled),),
+        gizrot=split_list(row["גזרה"]) or (topic,),
+        spellings=split_list(row["כתיבים מקובלים"]) or (strip_nikud(voweled),),
         extra_analyses=tuple(
-            parse_analysis(text) for text in split_list(row.get("ניתוחים נוספים שנכונים"), ";")
+            parse_analysis(text) for text in split_list(row["ניתוחים נוספים שנכונים"], ";")
         ),
-        alt_nikud=split_list(row.get("ניקוד חלופי תקין")),
+        alt_nikud=split_list(row["ניקוד חלופי תקין"]),
         distractors=tuple(d for d in distractors if d),
-        special_note=clean(row.get("הערה מיוחדת")) or None,
-        pattern=clean(row.get("דגם")) or None,
+        special_note=clean(row["הערה מיוחדת"]) or None,
+        pattern=clean(row["דגם"]) or None,
     )
 
 
 def rule_from_row(row: dict, kind: RuleKind, gizra: str | None = None) -> Rule:
+    """Build a Rule from one row of a rules sheet (regular, phenomena or gizra)."""
+    # row[...] for the columns that every rules sheet has.
+    # row.get(...) for the columns that only some sheets have: the regular rules sheet has
+    # no "מחליף את", "דגם" etc., and get() gives None ("none") for them. Phenomena and
+    # gizra sheets were already checked for their own columns in read_sheet.
     if kind is RuleKind.PHENOMENON:
         star = clean(row.get("סימון ★")) == "כן"
     else:
@@ -154,9 +168,9 @@ def rule_from_row(row: dict, kind: RuleKind, gizra: str | None = None) -> Rule:
         text=clean(row["כלל"]),
         kind=kind,
         part=clean(row["חלק"]),
-        binyanim=split_list(row.get("בניין")),
-        tenses=split_list(row.get("זמן / דרך")),
-        persons=split_list(row.get("גוף")),
+        binyanim=split_list(row["בניין"]),
+        tenses=split_list(row["זמן / דרך"]),
+        persons=split_list(row["גוף"]),
         replaces=split_list(row.get("מחליף את")),
         star=star,
         root_position=clean(row.get("מקום האות")) or None,
@@ -168,24 +182,26 @@ def rule_from_row(row: dict, kind: RuleKind, gizra: str | None = None) -> Rule:
 
 
 def load_forms(workbook) -> tuple[Form, ...]:
+    """Read all the forms from the sheet "צורות"."""
     return tuple(form_from_row(row) for row in read_sheet(workbook, "צורות", FORM_COLUMNS))
 
 
 def load_rules(workbook) -> tuple[Rule, ...]:
     """Regular rules first, then phenomena, then every gizra sheet."""
     rules = [rule_from_row(row, RuleKind.REGULAR)
-             for row in read_sheet(workbook, "כללים_רגילים", RULE_COLUMNS)]
+             for row in read_sheet(workbook, "כללים_רגילים", REGULAR_RULE_COLUMNS)]
     rules += [rule_from_row(row, RuleKind.PHENOMENON)
-              for row in read_sheet(workbook, "תופעות", RULE_COLUMNS)]
+              for row in read_sheet(workbook, "תופעות", PHENOMENON_COLUMNS)]
     for sheet_name in workbook.sheetnames:
         if sheet_name.startswith(GIZRA_SHEET_PREFIX):
             gizra = sheet_name[len(GIZRA_SHEET_PREFIX):].strip()
             rules += [rule_from_row(row, RuleKind.GIZRA, gizra)
-                      for row in read_sheet(workbook, sheet_name, RULE_COLUMNS)]
+                      for row in read_sheet(workbook, sheet_name, GIZRA_COLUMNS)]
     return tuple(rules)
 
 
 def load_messages(workbook) -> tuple[EndMessage, ...]:
+    """Read the end-of-exam messages, sorted by their starting score."""
     messages = []
     for row in read_sheet(workbook, "הודעות", MESSAGE_COLUMNS):
         try:
@@ -197,6 +213,7 @@ def load_messages(workbook) -> tuple[EndMessage, ...]:
 
 
 def load_matrix(workbook) -> dict[str, tuple[str, ...]]:
+    """Read which tenses exist in each binyan, from the sheet "מטריצת_קיום"."""
     matrix = {}
     for row in read_sheet(workbook, "מטריצת_קיום", MATRIX_COLUMNS):
         binyan = clean(row["בניין"])
@@ -236,14 +253,17 @@ def to_jsonable(value):
 
 
 def write_json(path: Path, value) -> None:
+    """Write a value (model objects included) to a JSON file, keeping Hebrew readable."""
     path.write_text(json.dumps(to_jsonable(value), ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def read_json(path: Path):
+    """Read a JSON file into plain lists, dicts, strings and numbers."""
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def save_content(content: Content, folder: Path = DATA_DIR) -> None:
+    """Write the content to four JSON files: forms, rules, messages and matrix."""
     folder.mkdir(parents=True, exist_ok=True)
     write_json(folder / "forms.json", content.forms)
     write_json(folder / "rules.json", content.rules)
@@ -252,10 +272,12 @@ def save_content(content: Content, folder: Path = DATA_DIR) -> None:
 
 
 def analysis_from_dict(data: dict) -> Analysis:
+    """Build an Analysis from its JSON dict."""
     return Analysis(tuple(data["root"]), data["binyan"], data["tense"], data["person"])
 
 
 def form_from_dict(data: dict) -> Form:
+    """Build a Form from its JSON dict."""
     return Form(
         id=data["id"],
         topic=data["topic"],
@@ -278,6 +300,7 @@ def form_from_dict(data: dict) -> Form:
 
 
 def rule_from_dict(data: dict) -> Rule:
+    """Build a Rule from its JSON dict."""
     return Rule(
         id=data["id"],
         text=data["text"],
@@ -317,6 +340,7 @@ def load_blueprint(topic_file: str, folder: Path = BLUEPRINTS_DIR) -> Blueprint:
 # ---------------------------------------------------------------------------
 
 def main() -> None:
+    """Read the Excel file, save it as JSON in data/, and print a short summary."""
     content = load_excel()
     save_content(content)
     print(f"נטענו {len(content.forms)} צורות, {len(content.rules)} כללים, "
