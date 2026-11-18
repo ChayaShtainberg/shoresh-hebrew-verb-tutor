@@ -2942,8 +2942,7 @@
     "kind": "phenomenon",
     "part": "פ'",
     "binyanim": [
-      "פיעל",
-      "פועל"
+      "פיעל"
     ],
     "tenses": [
       "עבר",
@@ -3216,6 +3215,33 @@
     "letters": [
       "ד",
       "ט"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T13",
+    "text": "דגש קל בפ' הפועל (בג\"ד כפ\"ת בראש מילה)",
+    "kind": "phenomenon",
+    "part": "פ'",
+    "binyanim": [
+      "פועל"
+    ],
+    "tenses": [
+      "עבר"
+    ],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": "פ'",
+    "letters": [
+      "ב",
+      "ג",
+      "ד",
+      "כ",
+      "פ",
+      "ת"
     ],
     "pattern": null,
     "roots": [],
