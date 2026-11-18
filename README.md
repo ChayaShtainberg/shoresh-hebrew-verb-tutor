@@ -42,3 +42,5 @@ python -m shoresh.loader
 ```bash
 pytest
 ```
+
+אחת הבדיקות מוודאת שקבצי ה-JSON בתיקייה `data/` תואמים לאקסל. אם היא נכשלת, שכחתם להריץ את `python -m shoresh.loader` אחרי שינוי באקסל.

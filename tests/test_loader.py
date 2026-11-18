@@ -4,6 +4,7 @@ import pytest
 from openpyxl import Workbook
 
 from shoresh.loader import (
+    DATA_DIR,
     EXCEL_PATH,
     FORM_COLUMNS,
     GIZRA_COLUMNS,
@@ -373,6 +374,14 @@ def test_messages_sorted(content):
     """The end messages come sorted by their starting score."""
     scores = [message.from_score for message in content.messages]
     assert scores == sorted(scores)
+
+
+def test_data_folder_is_up_to_date(content):
+    """The JSON files in data/ match the Excel file, so the app does not show old content."""
+    assert load_data(DATA_DIR) == content, (
+        "קבצי ה-JSON בתיקייה data לא תואמים לקובץ האקסל. "
+        "הריצי: python -m shoresh.loader"
+    )
 
 
 def test_json_round_trip(content, tmp_path):
