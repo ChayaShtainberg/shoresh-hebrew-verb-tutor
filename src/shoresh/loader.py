@@ -340,12 +340,18 @@ def load_blueprint(topic_file: str, folder: Path = BLUEPRINTS_DIR) -> Blueprint:
 # ---------------------------------------------------------------------------
 
 def main() -> None:
-    """Read the Excel file, save it as JSON in data/, and print a short summary."""
+    """Read the Excel file, save it as JSON in data/, print a summary, then the content problems."""
+    # Imported here and not at the top: validate.py imports this module,
+    # so importing it at the top would make a circular import, which fails.
+    from shoresh.validate import DEFAULT_BLUEPRINT, report, validate
+
     content = load_excel()
     save_content(content)
     print(f"נטענו {len(content.forms)} צורות, {len(content.rules)} כללים, "
           f"{len(content.messages)} הודעות, {len(content.matrix)} בניינים במטריצה.")
     print(f"קבצי JSON נשמרו בתיקייה: {DATA_DIR}")
+    print()
+    print(report(validate(content, load_blueprint(DEFAULT_BLUEPRINT))))
 
 
 if __name__ == "__main__":
