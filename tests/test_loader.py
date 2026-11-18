@@ -171,6 +171,20 @@ EMPTY_FORM = {   # every optional cell is left out, so it is empty in the file
     "תחילית": "—", "פ' הפועל": "שָׁ", "ע' הפועל": "מַ", "ל' הפועל": "רְ", "סופית": "תִּי",
 }
 
+ATTACHED_FORM = {   # a letter attached to a root letter: the ט after the צ
+    "מזהה": "V2", "נושא": "שלמים", "צורה מנוקדת": "מִצְטַלֶּמֶת",
+    "שורש": "צ-ל-מ", "בניין": "התפעל", "זמן / דרך": "הווה", "גוף": "יחידה",
+    "משפט הקשר": "הילדה מִצְטַלֶּמֶת.",
+    "תחילית": "מִ", "פ' הפועל": "צְטַ", "ע' הפועל": "לֶּ", "ל' הפועל": "מֶ", "סופית": "ת",
+}
+
+MISSING_LETTER_FORM = {   # a missing root letter: the נ of נ-פ-ל is not in the word
+    "מזהה": "V3", "נושא": "פ״נ", "צורה מנוקדת": "יִפֹּל",
+    "שורש": "נ-פ-ל", "בניין": "קל", "זמן / דרך": "עתיד", "גוף": "נסתר",
+    "משפט הקשר": "הספר יִפֹּל מהמדף.",
+    "תחילית": "יִ", "פ' הפועל": "—", "ע' הפועל": "פֹּ", "ל' הפועל": "ל", "סופית": "—",
+}
+
 REGULAR_RULES = (
     {"מזהה": "R0", "כלל": "כלל עם כמה ערכים", "בניין": "פיעל, פועל",
      "זמן / דרך": "עבר, הווה", "גוף": "נסתר, נסתרת", "חלק": "פ'"},
@@ -207,7 +221,8 @@ def make_small_excel(path) -> None:
     write_sheet(workbook, "כללים_רגילים", REGULAR_RULE_COLUMNS, REGULAR_RULES)
     write_sheet(workbook, "תופעות", PHENOMENON_COLUMNS, PHENOMENA)
     write_sheet(workbook, "גזרה ל״י", GIZRA_COLUMNS, GIZRA_RULES)
-    write_sheet(workbook, "צורות", FORM_COLUMNS, (FULL_FORM, EMPTY_FORM))
+    write_sheet(workbook, "צורות", FORM_COLUMNS,
+                (FULL_FORM, EMPTY_FORM, ATTACHED_FORM, MISSING_LETTER_FORM))
     workbook.save(path)
 
 
@@ -226,7 +241,7 @@ def by_id(items, item_id):
 
 def test_small_excel_loads(small):
     """Every sheet of the small file is read."""
-    assert [form.id for form in small.forms] == ["V0", "V1"]
+    assert [form.id for form in small.forms] == ["V0", "V1", "V2", "V3"]
     assert [rule.id for rule in small.rules] == ["R0", "R1", "T0", "G0"]
     assert len(small.messages) == 2
     assert set(small.matrix) == {"קל", "פועל"}
@@ -266,6 +281,18 @@ def test_breakdown_cells_are_read(small):
     assert by_id(small.forms, "V0").suffix == ""
     assert by_id(small.forms, "V1").prefix == ""
     assert by_id(small.forms, "V0").root_cells["פ'"] == ("כְ", "")
+
+
+def test_root_cells_with_attached_and_missing_letters(small):
+    """A root cell keeps the root letter apart from an attached letter, and "—" gives an empty cell."""
+    attached = by_id(small.forms, "V2")
+    assert attached.pe == "צְטַ"
+    assert attached.root_cells["פ'"] == ("צְ", "טַ")
+    assert attached.root_cells["ע'"] == ("לֶּ", "")
+    missing = by_id(small.forms, "V3")
+    assert missing.pe == ""
+    assert missing.root_cells["פ'"] == ("", "")
+    assert missing.root_cells["ע'"] == ("פֹּ", "")
 
 
 def test_rule_lists_are_split(small):
