@@ -6,7 +6,10 @@ from openpyxl import Workbook
 from shoresh.loader import (
     EXCEL_PATH,
     FORM_COLUMNS,
+    GIZRA_COLUMNS,
     HEADER_ROW,
+    MATRIX_COLUMNS,
+    MESSAGE_COLUMNS,
     PHENOMENON_COLUMNS,
     REGULAR_RULE_COLUMNS,
     ContentError,
@@ -16,6 +19,7 @@ from shoresh.loader import (
     load_data,
     load_excel,
     load_forms,
+    load_messages,
     load_rules,
     parse_analysis,
     parse_root,
@@ -23,7 +27,7 @@ from shoresh.loader import (
     split_list,
 )
 from shoresh.hebrew import same_letter
-from shoresh.models import RuleKind
+from shoresh.models import Analysis, RuleKind
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -72,8 +76,18 @@ def test_parse_analysis_needs_four_parts():
 
 
 # ---------------------------------------------------------------------------
-# Missing sheets and columns (small workbooks built in memory)
+# Small workbooks built in memory
 # ---------------------------------------------------------------------------
+
+
+def write_sheet(workbook: Workbook, name: str, columns: tuple, rows: tuple = ()) -> None:
+    """Add a sheet: the column names in row 3, then one row per dict (column name -> value)."""
+    sheet = workbook.create_sheet(name)
+    for number, column in enumerate(columns, start=1):
+        sheet.cell(row=HEADER_ROW, column=number, value=column)
+    for row_number, row in enumerate(rows, start=HEADER_ROW + 1):
+        for number, column in enumerate(columns, start=1):
+            sheet.cell(row=row_number, column=number, value=row.get(column))
 
 
 def make_workbook(sheets: dict) -> Workbook:
@@ -81,10 +95,13 @@ def make_workbook(sheets: dict) -> Workbook:
     workbook = Workbook()
     workbook.remove(workbook.active)  # a new workbook starts with an empty sheet called "Sheet"
     for name, columns in sheets.items():
-        sheet = workbook.create_sheet(name)
-        for number, column in enumerate(columns, start=1):
-            sheet.cell(row=HEADER_ROW, column=number, value=column)
+        write_sheet(workbook, name, columns)
     return workbook
+
+
+# ---------------------------------------------------------------------------
+# Missing sheets and columns
+# ---------------------------------------------------------------------------
 
 
 def without(columns: tuple, missing: str) -> tuple:
@@ -124,6 +141,188 @@ def test_gizra_sheets_need_replaces_column():
     })
     with pytest.raises(ContentError, match="מחליף את"):
         load_rules(workbook)
+
+
+# ---------------------------------------------------------------------------
+# A small Excel file where the optional cells are filled in.
+# The real file has them all empty, so only this file tests how they are read.
+# The values only need the right format; they are not checked as Hebrew grammar.
+# ---------------------------------------------------------------------------
+
+FULL_FORM = {
+    "מזהה": "V0", "נושא": "שלמים", "צורה מנוקדת": "תִּכְתֹּב",
+    "שורש": "כ-ת-ב", "בניין": "קל", "זמן / דרך": "עתיד", "גוף": "נוכח",
+    "משפט הקשר": "אתה תִּכְתֹּב מכתב.",
+    "תחילית": "תִּ", "פ' הפועל": "כְ", "ע' הפועל": "תֹּ", "ל' הפועל": "ב", "סופית": "—",
+    "מסיח ניקוד 1": "תְּכַתֵּב", "מסיח ניקוד 2": "תִּכָּתֵב", "מסיח ניקוד 3": "תַּכְתִּיב",
+    "גזרה": "שלמים, גרוניות",
+    "כתיבים מקובלים": "תכתוב, תכתב",
+    "ניתוחים נוספים שנכונים": "כ-ת-ב, קל, עתיד, נסתרת; כ-ת-ב, קל, עתיד, נוכחת",
+    "ניקוד חלופי תקין": "תִּכְתוֹב",
+    "הערה מיוחדת": "הערה לבדיקה",
+    "דגם": "פָּעֵל",
+}
+
+EMPTY_FORM = {   # every optional cell is left out, so it is empty in the file
+    "מזהה": "V1", "נושא": "שלמים", "צורה מנוקדת": "שָׁמַרְתִּי",
+    "שורש": "ש-מ-ר", "בניין": "קל", "זמן / דרך": "עבר", "גוף": "מדבר/ת",
+    "משפט הקשר": "שָׁמַרְתִּי את הקובץ.",
+    "תחילית": "—", "פ' הפועל": "שָׁ", "ע' הפועל": "מַ", "ל' הפועל": "רְ", "סופית": "תִּי",
+}
+
+REGULAR_RULES = (
+    {"מזהה": "R0", "כלל": "כלל עם כמה ערכים", "בניין": "פיעל, פועל",
+     "זמן / דרך": "עבר, הווה", "גוף": "נסתר, נסתרת", "חלק": "פ'"},
+    {"מזהה": "R1", "כלל": "כלל בלי תנאים", "חלק": "סופית"},
+)
+
+PHENOMENA = (
+    {"מזהה": "T0", "כלל": "תופעה עם כל התנאים", "בניין": "התפעל", "חלק": "פ'",
+     "שורשים": "י-כ-ל, ש-כ-ב", "מקום האות": "פ'", "אותיות": "ס, שׁ, שׂ",
+     "מחליף את": "R1", "סימון ★": "כן", "דגם": "פָּעוּל"},
+)
+
+GIZRA_RULES = (
+    {"מזהה": "G0", "כלל": "כלל גזרה", "חלק": "ל'", "מחליף את": "R0"},
+)
+
+MESSAGES = (   # deliberately not in order: the loader sorts them
+    {"מציון": 60, "טקסט": "טוב"},
+    {"מציון": 0, "טקסט": "התחלה"},
+)
+
+MATRIX = (
+    {"בניין": "קל", "עבר": "כן", "הווה": "כן", "עתיד": "כן", "ציווי": "כן", "שם הפועל": "כן"},
+    {"בניין": "פועל", "עבר": "כן", "הווה": "כן", "עתיד": "כן", "ציווי": "לא", "שם הפועל": "לא"},
+)
+
+
+def make_small_excel(path) -> None:
+    """Write the small Excel file above to `path`, with every sheet the loader reads."""
+    workbook = Workbook()
+    workbook.remove(workbook.active)
+    write_sheet(workbook, "הודעות", MESSAGE_COLUMNS, MESSAGES)
+    write_sheet(workbook, "מטריצת_קיום", MATRIX_COLUMNS, MATRIX)
+    write_sheet(workbook, "כללים_רגילים", REGULAR_RULE_COLUMNS, REGULAR_RULES)
+    write_sheet(workbook, "תופעות", PHENOMENON_COLUMNS, PHENOMENA)
+    write_sheet(workbook, "גזרה ל״י", GIZRA_COLUMNS, GIZRA_RULES)
+    write_sheet(workbook, "צורות", FORM_COLUMNS, (FULL_FORM, EMPTY_FORM))
+    workbook.save(path)
+
+
+@pytest.fixture
+def small(tmp_path):
+    """The small Excel file, saved in a temporary folder and loaded with load_excel."""
+    path = tmp_path / "small.xlsx"
+    make_small_excel(path)
+    return load_excel(path)
+
+
+def by_id(items, item_id):
+    """The form or rule with this id."""
+    return next(item for item in items if item.id == item_id)
+
+
+def test_small_excel_loads(small):
+    """Every sheet of the small file is read."""
+    assert [form.id for form in small.forms] == ["V0", "V1"]
+    assert [rule.id for rule in small.rules] == ["R0", "R1", "T0", "G0"]
+    assert len(small.messages) == 2
+    assert set(small.matrix) == {"קל", "פועל"}
+
+
+def test_filled_optional_cells_are_read(small):
+    """A form with every optional cell filled in keeps all of them."""
+    form = by_id(small.forms, "V0")
+    assert form.gizrot == ("שלמים", "גרוניות")
+    assert form.spellings == ("תכתוב", "תכתב")
+    assert form.extra_analyses == (
+        Analysis(("כ", "ת", "ב"), "קל", "עתיד", "נסתרת"),
+        Analysis(("כ", "ת", "ב"), "קל", "עתיד", "נוכחת"),
+    )
+    assert form.alt_nikud == ("תִּכְתוֹב",)
+    assert form.distractors == ("תְּכַתֵּב", "תִּכָּתֵב", "תַּכְתִּיב")
+    assert form.can_be_generation_question
+    assert form.special_note == "הערה לבדיקה"
+    assert form.pattern == "פָּעֵל"
+
+
+def test_empty_optional_cells_get_defaults(small):
+    """A form with empty optional cells gets the defaults: gizra = topic, spelling = no nikud."""
+    form = by_id(small.forms, "V1")
+    assert form.gizrot == ("שלמים",)
+    assert form.spellings == ("שמרתי",)
+    assert form.extra_analyses == ()
+    assert form.alt_nikud == ()
+    assert form.distractors == ()
+    assert not form.can_be_generation_question
+    assert form.special_note is None
+    assert form.pattern is None
+
+
+def test_breakdown_cells_are_read(small):
+    """A dash becomes an empty part, and a root cell is split into the letter and what is attached."""
+    assert by_id(small.forms, "V0").suffix == ""
+    assert by_id(small.forms, "V1").prefix == ""
+    assert by_id(small.forms, "V0").root_cells["פ'"] == ("כְ", "")
+
+
+def test_rule_lists_are_split(small):
+    """Cells with several values become tuples, and empty conditions become ()."""
+    rule = by_id(small.rules, "R0")
+    assert rule.binyanim == ("פיעל", "פועל")
+    assert rule.tenses == ("עבר", "הווה")
+    assert rule.persons == ("נסתר", "נסתרת")
+    empty = by_id(small.rules, "R1")
+    assert (empty.binyanim, empty.tenses, empty.persons, empty.replaces) == ((), (), (), ())
+
+
+def test_phenomenon_columns_are_read(small):
+    """Roots, letter position, letters, replaces, ★ and pattern of a phenomenon are read."""
+    rule = by_id(small.rules, "T0")
+    assert rule.kind is RuleKind.PHENOMENON
+    assert rule.roots == (("י", "כ", "ל"), ("ש", "כ", "ב"))
+    assert rule.root_position == "פ'"
+    assert rule.letters == ("ס", "שׁ", "שׂ")
+    assert rule.replaces == ("R1",)
+    assert rule.star
+    assert rule.pattern == "פָּעוּל"
+
+
+def test_gizra_sheet_is_read(small):
+    """A gizra sheet gives gizra rules: the gizra name from the sheet name, always with ★."""
+    rule = by_id(small.rules, "G0")
+    assert rule.kind is RuleKind.GIZRA
+    assert rule.gizra == "ל״י"
+    assert rule.star
+    assert rule.replaces == ("R0",)
+
+
+def test_matrix_is_read(small):
+    """Only the tenses marked "כן" exist in a binyan."""
+    assert small.matrix["קל"] == ("עבר", "הווה", "עתיד", "ציווי", "שם הפועל")
+    assert small.matrix["פועל"] == ("עבר", "הווה", "עתיד")
+
+
+def test_messages_are_sorted_by_score(small):
+    """Messages come sorted by their starting score, and the score is a number."""
+    assert [message.from_score for message in small.messages] == [0.0, 60.0]
+    assert small.messages[0].text == "התחלה"
+
+
+def test_message_score_must_be_a_number():
+    """A starting score that is not a number is an error."""
+    workbook = Workbook()
+    workbook.remove(workbook.active)
+    write_sheet(workbook, "הודעות", MESSAGE_COLUMNS, ({"מציון": "שישים", "טקסט": "טוב"},))
+    with pytest.raises(ContentError, match="מציון"):
+        load_messages(workbook)
+
+
+def test_small_excel_json_round_trip(small, tmp_path):
+    """Filled optional fields also survive saving to JSON and reading back."""
+    save_content(small, tmp_path)
+    assert load_data(tmp_path) == small
 
 
 # ---------------------------------------------------------------------------
@@ -183,7 +382,10 @@ def test_json_round_trip(content, tmp_path):
 
 
 def test_blueprint():
-    """The blueprint of "שלמים" is read from config/blueprints."""
+    """The blueprint of "שלמים" is read from config/blueprints, with all its limits."""
     blueprint = load_blueprint("shlemim")
     assert blueprint.topic == "שלמים"
     assert blueprint.total_questions == 10
+    assert (blueprint.min_per_binyan, blueprint.max_per_binyan) == (1, 2)
+    assert blueprint.max_per_root == 1
+    assert (blueprint.min_star_forms, blueprint.max_star_forms) == (0, 2)
