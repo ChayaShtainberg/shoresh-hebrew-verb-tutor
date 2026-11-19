@@ -35,12 +35,12 @@ GIZRA_SHEET_PREFIX = "גזרה "       # every sheet whose name starts with this
 # Every column must exist in its sheet, even when most of its cells are empty.
 # A column whose name was mistyped would otherwise be read as empty without any error.
 FORM_COLUMNS = (
-    "מזהה", "נושא", "צורה מנוקדת", "שורש", "בניין", "זמן / דרך", "גוף",
+    "מזהה", "נושא", "צורה מנוקדת", "שורש", "בניין", "זמן", "גוף",
     "משפט הקשר", "תחילית", "פ' הפועל", "ע' הפועל", "ל' הפועל", "סופית",
     "מסיח ניקוד 1", "מסיח ניקוד 2", "מסיח ניקוד 3", "גזרה", "כתיבים מקובלים",
-    "ניתוחים נוספים שנכונים", "ניקוד חלופי תקין", "הערה מיוחדת", "דגם",
+    "ניקוד חלופי תקין", "הערה מיוחדת", "דגם",
 )
-REGULAR_RULE_COLUMNS = ("מזהה", "כלל", "בניין", "זמן / דרך", "גוף", "חלק")
+REGULAR_RULE_COLUMNS = ("מזהה", "כלל", "בניין", "זמן", "גוף", "חלק")
 PHENOMENON_COLUMNS = REGULAR_RULE_COLUMNS + (
     "שורשים", "מקום האות", "אותיות", "מחליף את", "סימון ★", "דגם",
 )
@@ -89,14 +89,6 @@ def parse_root(value) -> tuple[str, ...]:
     return tuple(letter.strip() for letter in clean(value).split("-") if letter.strip())
 
 
-def parse_analysis(text: str) -> Analysis:
-    """"ק-מ-ם, פיעל, עבר, נסתר" -> Analysis. Used for "ניתוחים נוספים שנכונים"."""
-    parts = split_list(text)
-    if len(parts) != 4:
-        raise ContentError(f'ניתוח נוסף צריך ארבעה חלקים (שורש, בניין, זמן, גוף), והתקבל: "{text}"')
-    return Analysis(parse_root(parts[0]), parts[1], parts[2], parts[3])
-
-
 # ---------------------------------------------------------------------------
 # Reading sheets
 # ---------------------------------------------------------------------------
@@ -132,7 +124,7 @@ def form_from_row(row: dict) -> Form:
         analysis=Analysis(
             root=parse_root(row["שורש"]),
             binyan=clean(row["בניין"]),
-            tense=clean(row["זמן / דרך"]),
+            tense=clean(row["זמן"]),
             person=clean(row["גוף"]),
         ),
         context=clean(row["משפט הקשר"]),
@@ -143,9 +135,6 @@ def form_from_row(row: dict) -> Form:
         suffix=clean_part(row["סופית"]),
         gizrot=split_list(row["גזרה"]) or (topic,),
         spellings=split_list(row["כתיבים מקובלים"]) or (strip_nikud(voweled),),
-        extra_analyses=tuple(
-            parse_analysis(text) for text in split_list(row["ניתוחים נוספים שנכונים"], ";")
-        ),
         alt_nikud=split_list(row["ניקוד חלופי תקין"]),
         distractors=tuple(d for d in distractors if d),
         special_note=clean(row["הערה מיוחדת"]) or None,
@@ -169,7 +158,7 @@ def rule_from_row(row: dict, kind: RuleKind, gizra: str | None = None) -> Rule:
         kind=kind,
         part=clean(row["חלק"]),
         binyanim=split_list(row["בניין"]),
-        tenses=split_list(row["זמן / דרך"]),
+        tenses=split_list(row["זמן"]),
         persons=split_list(row["גוף"]),
         replaces=split_list(row.get("מחליף את")),
         star=star,
@@ -291,7 +280,6 @@ def form_from_dict(data: dict) -> Form:
         suffix=data["suffix"],
         gizrot=tuple(data["gizrot"]),
         spellings=tuple(data["spellings"]),
-        extra_analyses=tuple(analysis_from_dict(item) for item in data["extra_analyses"]),
         alt_nikud=tuple(data["alt_nikud"]),
         distractors=tuple(data["distractors"]),
         special_note=data["special_note"],
