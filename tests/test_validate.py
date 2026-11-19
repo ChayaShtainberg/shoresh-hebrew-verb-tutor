@@ -13,8 +13,10 @@ from shoresh.validate import (
     check_matrix,
     check_messages,
     check_patterns,
+    check_person_matches_tense,
     check_phenomenon_conditions,
     check_replaced_ids_exist,
+    check_root_format,
     check_root_letters,
     check_rule_values,
     check_unique_ids,
@@ -148,6 +150,18 @@ def test_form_value_not_in_lists(valid):
     ]
 
 
+def test_person_must_fit_the_tense(valid):
+    """A form whose person does not exist in its tense is reported (V0 is in the past)."""
+    content = change_analysis(valid, "V0", person="נוכחים/ות")
+    assert check_person_matches_tense(content) == ['צורה V0: הגוף "נוכחים/ות" לא מתאים לזמן עבר']
+
+
+def test_unknown_person_is_not_reported_twice(valid):
+    """A person that is not in the lists is left to check_form_values."""
+    content = change_analysis(valid, "V0", person="אני")
+    assert check_person_matches_tense(content) == []
+
+
 def test_rule_value_not_in_lists(valid):
     """A rule with an unknown binyan, tense, person, part or root position is reported."""
     content = change_rule(valid, "T0", binyanim=("התפעל", "פעל"), tenses=("עתידד",),
@@ -191,6 +205,34 @@ def test_missing_root_letter_is_allowed(valid):
     """An empty root column ("—" in the Excel file) is always allowed."""
     content = change_form(valid, "V0", ayin="")
     assert check_root_letters(content) == []
+
+
+def test_root_must_have_three_or_four_letters(valid):
+    """A root with fewer than 3 letters, or more than 4, is reported."""
+    content = change_analysis(valid, "V0", root=("ש", "מ"))
+    assert check_root_format(content) == ['צורה V0: בשורש "ש-מ" יש 2 אותיות, וצריך 3 או 4']
+
+
+def test_four_letter_root_is_allowed(valid):
+    """A quadriliteral root is a valid root."""
+    content = change_analysis(valid, "V0", root=("ג", "ל", "ג", "ל"))
+    assert check_root_format(content) == []
+
+
+def test_root_letters_must_be_regular(valid):
+    """A final letter in a root is reported: roots are written with regular letters only."""
+    content = change_analysis(valid, "V0", root=("ר", "ש", "ם"))
+    assert check_root_format(content) == [
+        'צורה V0: בשורש "ר-ש-ם" יש תווים שאינם אותיות רגילות: ם'
+    ]
+
+
+def test_roots_of_a_phenomenon_are_checked(valid):
+    """The roots of a phenomenon are checked too, e.g. a letter with nikud."""
+    content = change_rule(valid, "T1", roots=(("י", "כ", "לְ"),))
+    assert check_root_format(content) == [
+        'תופעה T1: בשורש "י-כ-לְ" יש תווים שאינם אותיות רגילות: לְ'
+    ]
 
 
 def test_letter_condition_needs_position_and_letters(valid):

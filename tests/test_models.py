@@ -1,6 +1,6 @@
 """Tests for the data classes in shoresh.models."""
 
-from shoresh.models import Analysis, Blueprint, Form, Rule, RuleKind
+from shoresh.models import PERSONS, PERSONS_BY_TENSE, TENSES, Analysis, Blueprint, Form, Rule, RuleKind
 
 
 def make_form(**changes):
@@ -76,3 +76,9 @@ def test_phenomenon_for_one_root():
         roots=(("י", "כ", "ל"),),
     )
     assert ("י", "כ", "ל") in rule.roots
+
+
+def test_persons_by_tense_cover_the_lists():
+    """Every tense has its persons, and every person belongs to at least one tense."""
+    assert tuple(PERSONS_BY_TENSE) == TENSES
+    assert {person for persons in PERSONS_BY_TENSE.values() for person in persons} == set(PERSONS)

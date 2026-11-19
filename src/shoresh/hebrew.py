@@ -9,6 +9,9 @@ import unicodedata
 # Final letters and their regular forms: ם and מ are the same root letter.
 FINAL_TO_REGULAR = {"ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ"}
 
+# The 22 regular letters. A root is written with these only: no final forms, no nikud.
+HEBREW_LETTERS = tuple("אבגדהוזחטיכלמנסעפצקרשת")
+
 
 def is_mark(char: str) -> bool:
     """True for nikud marks, dagesh and the shin/sin dots."""

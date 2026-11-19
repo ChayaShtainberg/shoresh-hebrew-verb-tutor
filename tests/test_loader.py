@@ -22,6 +22,7 @@ from shoresh.loader import (
     load_forms,
     load_messages,
     load_rules,
+    load_scoring,
     parse_root,
     save_content,
     split_list,
@@ -404,3 +405,10 @@ def test_blueprint():
     assert (blueprint.min_per_binyan, blueprint.max_per_binyan) == (1, 2)
     assert blueprint.max_per_root == 1
     assert (blueprint.min_star_forms, blueprint.max_star_forms) == (0, 2)
+
+
+def test_scoring():
+    """config/scoring.json: 4 fields that add up to 10, and partial points between 0 and a full field."""
+    scoring = load_scoring()
+    assert scoring.points_per_field * 4 == 10
+    assert 0 < scoring.partial_person_points < scoring.points_per_field
