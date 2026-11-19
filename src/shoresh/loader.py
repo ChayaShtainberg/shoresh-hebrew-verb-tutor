@@ -17,7 +17,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 from shoresh.hebrew import strip_nikud
-from shoresh.models import TENSES, Analysis, Blueprint, EndMessage, Form, Rule, RuleKind
+from shoresh.models import TENSES, Analysis, Blueprint, EndMessage, Form, Rule, RuleKind, Scoring
 
 # ---------------------------------------------------------------------------
 # Paths and layout of the Excel file
@@ -27,6 +27,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]   # src/shoresh/loader.py -> 
 EXCEL_PATH = PROJECT_ROOT / "content" / "shoresh-content.xlsx"
 DATA_DIR = PROJECT_ROOT / "data"
 BLUEPRINTS_DIR = PROJECT_ROOT / "config" / "blueprints"
+SCORING_PATH = PROJECT_ROOT / "config" / "scoring.json"
 
 HEADER_ROW = 3                     # row 1: title, row 2: explanation, row 3: column names
 EMPTY_MARKS = {"—", "–", "-"}      # what "nothing here" looks like in a breakdown cell
@@ -321,6 +322,11 @@ def load_data(folder: Path = DATA_DIR) -> Content:
 def load_blueprint(topic_file: str, folder: Path = BLUEPRINTS_DIR) -> Blueprint:
     """Read one exam blueprint, e.g. load_blueprint("shlemim")."""
     return Blueprint(**read_json(folder / f"{topic_file}.json"))
+
+
+def load_scoring(path: Path = SCORING_PATH) -> Scoring:
+    """Read how many points each answer field is worth, from config/scoring.json."""
+    return Scoring(**read_json(path))
 
 
 # ---------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 
 These classes describe the content that comes from the Excel file:
 forms (the verbs in the questions), rules, end-of-exam messages,
-and the exam blueprint of each topic.
+the exam blueprint of each topic, and the points of each answer field.
 
 The classes only hold data. The logic that uses them (matching rules,
 checking answers, building cards) lives in other modules.
@@ -31,6 +31,20 @@ PERSONS = (
     "יחיד", "יחידה", "רבים", "רבות",
     "אין גוף",
 )
+
+# Which persons each tense allows. The person of a form must be one of its tense's persons.
+PERSONS_BY_TENSE = {
+    "עבר": ("מדבר/ת", "נוכח", "נוכחת", "נסתר", "נסתרת",
+            "מדברים/ות", "נוכחים", "נוכחות", "נסתרים/ות"),
+    "הווה": ("יחיד", "יחידה", "רבים", "רבות"),
+    "עתיד": ("מדבר/ת", "נוכח", "נוכחת", "נסתר", "נסתרת",
+             "מדברים/ות", "נוכחים/ות", "נסתרים/ות"),
+    "ציווי": ("נוכח", "נוכחת", "נוכחים/ות"),
+    "שם הפועל": ("אין גוף",),
+}
+
+# How many letters a root can have: three, or four (quadriliteral roots, from Milestone 9).
+ROOT_LENGTHS = (3, 4)
 
 # The three root positions, as written in the Excel file and in the rules.
 ROOT_POSITIONS = ("פ'", "ע'", "ל'")
@@ -147,6 +161,13 @@ class EndMessage:
     """One end-of-exam message. It applies from `from_score` up to the next message."""
     from_score: float
     text: str
+
+
+@dataclass(frozen=True)
+class Scoring:
+    """How many points each field of an analysis question is worth (config/scoring.json)."""
+    points_per_field: float = 2.5       # root, binyan, tense, person: 4 x 2.5 = 10
+    partial_person_points: float = 1.5  # "נוכחים" or "נוכחות" when the answer is "נוכחים/ות"
 
 
 @dataclass(frozen=True)

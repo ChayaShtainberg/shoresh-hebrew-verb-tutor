@@ -10,9 +10,19 @@ problem at once, as a list of messages in Hebrew.
 
 from collections import Counter
 
-from shoresh.hebrew import same_letter, strip_nikud
+from shoresh.hebrew import HEBREW_LETTERS, same_letter, strip_nikud
 from shoresh.loader import Content, load_blueprint, load_excel
-from shoresh.models import BINYANIM, PARTS, PERSONS, ROOT_POSITIONS, TENSES, Blueprint, RuleKind
+from shoresh.models import (
+    BINYANIM,
+    PARTS,
+    PERSONS,
+    PERSONS_BY_TENSE,
+    ROOT_LENGTHS,
+    ROOT_POSITIONS,
+    TENSES,
+    Blueprint,
+    RuleKind,
+)
 
 # The blueprint that the command line checks. Milestone 9 adds more topics.
 DEFAULT_BLUEPRINT = "shlemim"
@@ -39,6 +49,17 @@ def check_form_values(content: Content) -> list[str]:
             errors.append(f'צורה {form.id}: הזמן "{form.tense}" לא קיים ברשימה')
         if form.person not in PERSONS:
             errors.append(f'צורה {form.id}: הגוף "{form.person}" לא קיים ברשימה')
+    return errors
+
+
+def check_person_matches_tense(content: Content) -> list[str]:
+    """The person of every form is one of the persons that its tense allows."""
+    errors = []
+    for form in content.forms:
+        if form.tense not in PERSONS_BY_TENSE or form.person not in PERSONS:
+            continue  # an unknown tense or person is reported by check_form_values
+        if form.person not in PERSONS_BY_TENSE[form.tense]:
+            errors.append(f'צורה {form.id}: הגוף "{form.person}" לא מתאים לזמן {form.tense}')
     return errors
 
 
@@ -98,6 +119,22 @@ def check_root_letters(content: Content) -> list[str]:
             if letter and not same_letter(letter, root_letter):
                 errors.append(f"צורה {form.id}: בעמודה {position} האות הראשונה היא "
                               f"{letter}, אבל אות השורש היא {root_letter}")
+    return errors
+
+
+def check_root_format(content: Content) -> list[str]:
+    """Every root, of a form or of a phenomenon, has 3 or 4 letters, each one of the 22 regular letters."""
+    roots = [(f"צורה {form.id}", form.root) for form in content.forms]
+    roots += [(f"תופעה {rule.id}", root) for rule in content.rules for root in rule.roots]
+    lengths = " או ".join(str(length) for length in ROOT_LENGTHS)
+    errors = []
+    for owner, root in roots:
+        text = "-".join(root)
+        if len(root) not in ROOT_LENGTHS:
+            errors.append(f'{owner}: בשורש "{text}" יש {len(root)} אותיות, וצריך {lengths}')
+        others = [letter for letter in root if letter not in HEBREW_LETTERS]
+        if others:
+            errors.append(f'{owner}: בשורש "{text}" יש תווים שאינם אותיות רגילות: {", ".join(others)}')
     return errors
 
 
@@ -182,10 +219,12 @@ def validate(content: Content, blueprint: Blueprint) -> list[str]:
     return (
         check_unique_ids(content)
         + check_form_values(content)
+        + check_person_matches_tense(content)
         + check_rule_values(content)
         + check_replaced_ids_exist(content)
         + check_matrix(content)
         + check_root_letters(content)
+        + check_root_format(content)
         + check_phenomenon_conditions(content)
         + check_patterns(content)
         + check_distractors(content)
