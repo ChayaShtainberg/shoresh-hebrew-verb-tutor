@@ -22,13 +22,12 @@ from shoresh.loader import (
     load_forms,
     load_messages,
     load_rules,
-    parse_analysis,
     parse_root,
     save_content,
     split_list,
 )
 from shoresh.hebrew import same_letter
-from shoresh.models import Analysis, RuleKind
+from shoresh.models import RuleKind
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -60,20 +59,6 @@ def test_parse_root():
     """A root written with dashes becomes a tuple of letters, spaces ignored."""
     assert parse_root("ש-מ-ר") == ("ש", "מ", "ר")
     assert parse_root(" ש - מ - ר ") == ("ש", "מ", "ר")
-
-
-def test_parse_analysis():
-    """An extra analysis "root, binyan, tense, person" is read into an Analysis."""
-    analysis = parse_analysis("ק-מ-ם, פיעל, עבר, נסתר")
-    assert analysis.root == ("ק", "מ", "ם")
-    assert analysis.binyan == "פיעל"
-    assert analysis.person == "נסתר"
-
-
-def test_parse_analysis_needs_four_parts():
-    """An extra analysis with a missing part is an error."""
-    with pytest.raises(ContentError):
-        parse_analysis("פיעל, עבר, נסתר")
 
 
 # ---------------------------------------------------------------------------
@@ -152,13 +137,12 @@ def test_gizra_sheets_need_replaces_column():
 
 FULL_FORM = {
     "מזהה": "V0", "נושא": "שלמים", "צורה מנוקדת": "תִּכְתֹּב",
-    "שורש": "כ-ת-ב", "בניין": "קל", "זמן / דרך": "עתיד", "גוף": "נוכח",
+    "שורש": "כ-ת-ב", "בניין": "קל", "זמן": "עתיד", "גוף": "נוכח",
     "משפט הקשר": "אתה תִּכְתֹּב מכתב.",
     "תחילית": "תִּ", "פ' הפועל": "כְ", "ע' הפועל": "תֹּ", "ל' הפועל": "ב", "סופית": "—",
     "מסיח ניקוד 1": "תְּכַתֵּב", "מסיח ניקוד 2": "תִּכָּתֵב", "מסיח ניקוד 3": "תַּכְתִּיב",
     "גזרה": "שלמים, גרוניות",
     "כתיבים מקובלים": "תכתוב, תכתב",
-    "ניתוחים נוספים שנכונים": "כ-ת-ב, קל, עתיד, נסתרת; כ-ת-ב, קל, עתיד, נוכחת",
     "ניקוד חלופי תקין": "תִּכְתוֹב",
     "הערה מיוחדת": "הערה לבדיקה",
     "דגם": "פָּעֵל",
@@ -166,28 +150,28 @@ FULL_FORM = {
 
 EMPTY_FORM = {   # every optional cell is left out, so it is empty in the file
     "מזהה": "V1", "נושא": "שלמים", "צורה מנוקדת": "שָׁמַרְתִּי",
-    "שורש": "ש-מ-ר", "בניין": "קל", "זמן / דרך": "עבר", "גוף": "מדבר/ת",
+    "שורש": "ש-מ-ר", "בניין": "קל", "זמן": "עבר", "גוף": "מדבר/ת",
     "משפט הקשר": "שָׁמַרְתִּי את הקובץ.",
     "תחילית": "—", "פ' הפועל": "שָׁ", "ע' הפועל": "מַ", "ל' הפועל": "רְ", "סופית": "תִּי",
 }
 
 ATTACHED_FORM = {   # a letter attached to a root letter: the ט after the צ
     "מזהה": "V2", "נושא": "שלמים", "צורה מנוקדת": "מִצְטַלֶּמֶת",
-    "שורש": "צ-ל-מ", "בניין": "התפעל", "זמן / דרך": "הווה", "גוף": "יחידה",
+    "שורש": "צ-ל-מ", "בניין": "התפעל", "זמן": "הווה", "גוף": "יחידה",
     "משפט הקשר": "הילדה מִצְטַלֶּמֶת.",
     "תחילית": "מִ", "פ' הפועל": "צְטַ", "ע' הפועל": "לֶּ", "ל' הפועל": "מֶ", "סופית": "ת",
 }
 
 MISSING_LETTER_FORM = {   # a missing root letter: the נ of נ-פ-ל is not in the word
     "מזהה": "V3", "נושא": "פ״נ", "צורה מנוקדת": "יִפֹּל",
-    "שורש": "נ-פ-ל", "בניין": "קל", "זמן / דרך": "עתיד", "גוף": "נסתר",
+    "שורש": "נ-פ-ל", "בניין": "קל", "זמן": "עתיד", "גוף": "נסתר",
     "משפט הקשר": "הספר יִפֹּל מהמדף.",
     "תחילית": "יִ", "פ' הפועל": "—", "ע' הפועל": "פֹּ", "ל' הפועל": "ל", "סופית": "—",
 }
 
 REGULAR_RULES = (
     {"מזהה": "R0", "כלל": "כלל עם כמה ערכים", "בניין": "פיעל, פועל",
-     "זמן / דרך": "עבר, הווה", "גוף": "נסתר, נסתרת", "חלק": "פ'"},
+     "זמן": "עבר, הווה", "גוף": "נסתר, נסתרת", "חלק": "פ'"},
     {"מזהה": "R1", "כלל": "כלל בלי תנאים", "חלק": "סופית"},
 )
 
@@ -252,10 +236,6 @@ def test_filled_optional_cells_are_read(small):
     form = by_id(small.forms, "V0")
     assert form.gizrot == ("שלמים", "גרוניות")
     assert form.spellings == ("תכתוב", "תכתב")
-    assert form.extra_analyses == (
-        Analysis(("כ", "ת", "ב"), "קל", "עתיד", "נסתרת"),
-        Analysis(("כ", "ת", "ב"), "קל", "עתיד", "נוכחת"),
-    )
     assert form.alt_nikud == ("תִּכְתוֹב",)
     assert form.distractors == ("תְּכַתֵּב", "תִּכָּתֵב", "תַּכְתִּיב")
     assert form.can_be_generation_question
@@ -268,7 +248,6 @@ def test_empty_optional_cells_get_defaults(small):
     form = by_id(small.forms, "V1")
     assert form.gizrot == ("שלמים",)
     assert form.spellings == ("שמרתי",)
-    assert form.extra_analyses == ()
     assert form.alt_nikud == ()
     assert form.distractors == ()
     assert not form.can_be_generation_question

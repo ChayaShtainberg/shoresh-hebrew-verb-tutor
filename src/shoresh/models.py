@@ -93,7 +93,6 @@ class Form:
     suffix: str
     gizrot: tuple[str, ...]              # never empty: defaults to the topic
     spellings: tuple[str, ...]           # never empty: defaults to the form without nikud
-    extra_analyses: tuple[Analysis, ...] = ()  # other analyses accepted as correct
     alt_nikud: tuple[str, ...] = ()            # other correct nikud (not used as distractors)
     distractors: tuple[str, ...] = ()          # wrong nikud options for generation questions
     special_note: str | None = None            # shown under the breakdown table
