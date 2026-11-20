@@ -5,10 +5,11 @@ from dataclasses import replace
 import pytest
 
 from shoresh.loader import EXCEL_PATH, Content, load_blueprint, load_excel
-from shoresh.models import BINYANIM, TENSES, Analysis, Blueprint, EndMessage, Form, Rule, RuleKind
+from shoresh.models import BINYANIM, PARTS, TENSES, Analysis, Blueprint, EndMessage, Form, Rule, RuleKind
 from shoresh.validate import (
     check_distractors,
     check_enough_forms,
+    check_every_part_has_rule,
     check_form_values,
     check_matrix,
     check_messages,
@@ -19,6 +20,7 @@ from shoresh.validate import (
     check_root_format,
     check_root_letters,
     check_rule_values,
+    check_star_forms,
     check_unique_ids,
     report,
     validate,
@@ -76,6 +78,10 @@ RULES = (
          binyanim=("התפעל",), replaces=("R0",), root_position="פ'", letters=("צ",), star=True),
     Rule(id="T1", text="תופעה עם תנאי דגם", kind=RuleKind.PHENOMENON, part="ע'",
          replaces=("T0",), pattern="פָּעוּל"),   # may replace another phenomenon
+) + tuple(
+    # One rule without conditions in every column (R3 to R7), so every column of both forms has a rule.
+    Rule(id=f"R{number}", text=f"כלל לכל צורה ב{part}", kind=RuleKind.REGULAR, part=part)
+    for number, part in enumerate(PARTS, start=3)
 )
 
 MESSAGES = (EndMessage(0.0, "התחלה"), EndMessage(60.0, "טוב"))
@@ -315,6 +321,43 @@ def test_forms_of_another_topic_are_not_counted(valid, blueprint):
     ]
 
 
+def test_column_without_rule(valid):
+    """A column of a form's table with no rule is reported (R5 is the only ע' rule of V0)."""
+    content = change_rule(valid, "R5", binyanim=("התפעל",))
+    assert check_every_part_has_rule(content) == ["צורה V0: אין כלל בעמודה ע'"]
+
+
+def test_column_left_empty_by_replacing(valid):
+    """A column whose only rule was replaced is empty: T1 (shown under ע') replaces R6, V1's only ל' rule."""
+    content = change_rule(valid, "T1", replaces=("R6",))
+    assert check_every_part_has_rule(content) == ["צורה V1: אין כלל בעמודה ל'"]
+
+
+def test_gizra_topic_needs_a_star_rule_in_every_form(valid, blueprint):
+    """When every question needs a ★ rule, a form without one is reported. T1 now has ★, so V1 is fine."""
+    gizra = replace(blueprint, min_star_forms=2, max_star_forms=2)
+    content = change_rule(valid, "T1", star=True)
+    assert check_star_forms(content, gizra) == [
+        'צורה V0: בנושא "שלמים" כל הצורות צריכות כלל ★, ולצורה הזו אין'
+    ]
+    other_topic = change_form(content, "V0", topic="פ״נ")   # only forms of the blueprint's topic are checked
+    assert check_star_forms(other_topic, gizra) == []
+
+
+def test_replaced_star_rule_does_not_count(valid, blueprint):
+    """V1 fits the ★ rule T0, but T1 replaces it, so V1 has no ★ rule in its table."""
+    gizra = replace(blueprint, min_star_forms=2, max_star_forms=2)
+    assert check_star_forms(valid, gizra) == [
+        'צורה V0: בנושא "שלמים" כל הצורות צריכות כלל ★, ולצורה הזו אין',
+        'צורה V1: בנושא "שלמים" כל הצורות צריכות כלל ★, ולצורה הזו אין',
+    ]
+
+
+def test_star_forms_are_not_checked_when_some_questions_need_none(valid, blueprint):
+    """In a topic like "שלמים", where not every question needs ★, forms without ★ are fine."""
+    assert check_star_forms(valid, replace(blueprint, min_star_forms=1)) == []
+
+
 def test_message_scores_must_differ(valid):
     """Two end messages with the same starting score are reported."""
     content = replace(valid, messages=MESSAGES + (EndMessage(60.0, "שוב טוב"),))
@@ -346,6 +389,17 @@ def test_validate_reports_every_problem(valid, blueprint):
     assert validate(content, blueprint) == [
         'כלל T0: הכלל R9 ב"מחליף את" לא קיים',
         "צורה V0: בעמודה פ' האות הראשונה היא מָ, אבל אות השורש היא ש",
+    ]
+
+
+def test_validate_runs_the_rule_matching_checks(valid, blueprint):
+    """validate also reports a column without a rule and a gizra form without a ★ rule."""
+    gizra = replace(blueprint, min_star_forms=2, max_star_forms=2)
+    content = change_rule(valid, "R5", binyanim=("התפעל",))
+    content = change_rule(content, "T1", star=True)
+    assert validate(content, gizra) == [
+        "צורה V0: אין כלל בעמודה ע'",
+        'צורה V0: בנושא "שלמים" כל הצורות צריכות כלל ★, ולצורה הזו אין',
     ]
 
 
