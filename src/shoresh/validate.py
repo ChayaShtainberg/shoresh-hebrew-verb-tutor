@@ -12,6 +12,7 @@ from collections import Counter
 
 from shoresh.hebrew import HEBREW_LETTERS, same_letter, strip_nikud
 from shoresh.loader import Content, load_blueprint, load_excel
+from shoresh.matching import match_rules, star_form_ids
 from shoresh.models import (
     BINYANIM,
     PARTS,
@@ -202,6 +203,24 @@ def check_enough_forms(content: Content, blueprint: Blueprint) -> list[str]:
     return errors
 
 
+def check_every_part_has_rule(content: Content) -> list[str]:
+    """Every column of every form's breakdown table shows at least one rule."""
+    return [f"צורה {form.id}: אין כלל בעמודה {part}"
+            for form in content.forms
+            for part, rules in match_rules(form, content.rules).items()
+            if not rules]
+
+
+def check_star_forms(content: Content, blueprint: Blueprint) -> list[str]:
+    """In a topic where every question needs a ★ rule (a gizra), every form of the topic has one."""
+    if blueprint.min_star_forms < blueprint.total_questions:
+        return []
+    star_ids = star_form_ids(content.forms, content.rules)
+    return [f'צורה {form.id}: בנושא "{blueprint.topic}" כל הצורות צריכות כלל ★, ולצורה הזו אין'
+            for form in content.forms
+            if form.topic == blueprint.topic and form.id not in star_ids]
+
+
 def check_messages(content: Content) -> list[str]:
     """The end messages have different starting scores, and the lowest one is 0."""
     scores = [message.from_score for message in content.messages]
@@ -231,6 +250,8 @@ def validate(content: Content, blueprint: Blueprint) -> list[str]:
         + check_patterns(content)
         + check_distractors(content)
         + check_enough_forms(content, blueprint)
+        + check_every_part_has_rule(content)
+        + check_star_forms(content, blueprint)
         + check_messages(content)
     )
 

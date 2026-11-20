@@ -6,6 +6,7 @@ from collections import Counter
 import pytest
 
 from shoresh.loader import load_blueprint, load_data
+from shoresh.matching import star_form_ids
 from shoresh.models import BINYANIM, Analysis, Blueprint, Form
 from shoresh.selection import SelectionError, keeps_forms_for_later, penalty, select_forms, within_caps
 
@@ -209,25 +210,24 @@ def test_same_seed_same_exam():
 # The real forms of "שלמים", over many seeds
 # ---------------------------------------------------------------------------
 
-# The forms that have a ★ rule today (שיכול, הידמות, התלכדות). Task 4.3 will compute them.
-STAR_IDS = {"V19", "V20", "V32", "V33"}
 SEEDS = range(200)
 
 
 @pytest.fixture(scope="module")
 def real():
-    """The forms and the blueprint of "שלמים", read once for all the tests below."""
-    return load_data().forms, load_blueprint("shlemim")
+    """The forms, the blueprint of "שלמים" and the ids of the ★ forms, read once for all the tests below."""
+    content = load_data()
+    return content.forms, load_blueprint("shlemim"), star_form_ids(content.forms, content.rules)
 
 
 def sessions(real):
     """For every seed: the exams of one whole session (exams_per_session exams in a row)."""
-    forms, blueprint = real
+    forms, blueprint, star_ids = real
     for seed in SEEDS:
         rng = random.Random(seed)
         shown, exams = (), []
         for _ in range(blueprint.exams_per_session):
-            exam = select_forms(forms, blueprint, shown, STAR_IDS, rng)
+            exam = select_forms(forms, blueprint, shown, star_ids, rng)
             shown += tuple(form.id for form in exam)
             exams.append(exam)
         yield exams
@@ -235,14 +235,14 @@ def sessions(real):
 
 def test_real_exams_follow_the_blueprint(real):
     """In every exam of every session: all binyanim, at most 2 per binyan, at most 2 stars."""
-    _forms, blueprint = real
+    _forms, blueprint, star_ids = real
     for exams in sessions(real):
         for exam in exams:
             binyanim = Counter(form.binyan for form in exam)
             assert len(exam) == blueprint.total_questions
             assert set(binyanim) == set(BINYANIM)
             assert max(binyanim.values()) <= blueprint.max_per_binyan
-            assert len(ids(exam) & STAR_IDS) <= blueprint.max_star_forms
+            assert len(ids(exam) & star_ids) <= blueprint.max_star_forms
 
 
 def test_real_exams_repeat_a_root_only_when_forced(real):
@@ -257,7 +257,7 @@ def test_real_exams_repeat_a_root_only_when_forced(real):
 
 def test_real_session_has_no_repeats(real):
     """The exams of one session never repeat a form."""
-    _forms, blueprint = real
+    _forms, blueprint, _star_ids = real
     for exams in sessions(real):
         all_ids = [form.id for exam in exams for form in exam]
         assert len(all_ids) == len(set(all_ids)) == blueprint.exams_per_session * blueprint.total_questions
@@ -265,6 +265,6 @@ def test_real_session_has_no_repeats(real):
 
 def test_real_exam_order_is_shuffled(real):
     """The first questions are not always one from each binyan: the order is shuffled."""
-    forms, blueprint = real
-    first_seven = [select_forms(forms, blueprint, (), STAR_IDS, random.Random(seed))[:7] for seed in SEEDS]
+    forms, blueprint, star_ids = real
+    first_seven = [select_forms(forms, blueprint, (), star_ids, random.Random(seed))[:7] for seed in SEEDS]
     assert any(len({form.binyan for form in exam}) < 7 for exam in first_seven)
