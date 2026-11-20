@@ -51,6 +51,12 @@ def test_blueprint_total():
     assert Blueprint(topic="שלמים", analysis_questions=6, generation_questions=4).total_questions == 10
 
 
+def test_blueprint_min_forms():
+    """A topic needs forms for every exam of a session, plus the extra forms for the mixed exam."""
+    assert Blueprint(topic="שלמים").min_forms == 33
+    assert Blueprint(topic="שלמים", exams_per_session=4, mixed_exam_forms=2).min_forms == 42
+
+
 def test_pattern_is_optional():
     """A form has no pattern unless one is given."""
     assert make_form().pattern is None

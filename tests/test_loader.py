@@ -405,6 +405,8 @@ def test_blueprint():
     assert (blueprint.min_per_binyan, blueprint.max_per_binyan) == (1, 2)
     assert blueprint.max_per_root == 1
     assert (blueprint.min_star_forms, blueprint.max_star_forms) == (0, 2)
+    assert (blueprint.exams_per_session, blueprint.mixed_exam_forms) == (3, 3)
+    assert blueprint.min_forms == 33
 
 
 def test_scoring():

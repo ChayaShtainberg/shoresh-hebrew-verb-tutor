@@ -89,8 +89,9 @@ def valid():
 
 @pytest.fixture
 def blueprint():
-    """A blueprint that the two forms of the valid content are enough for."""
-    return Blueprint(topic="שלמים", analysis_questions=2, min_per_binyan=0)
+    """A blueprint that the two forms of the valid content are enough for: one exam of 2 questions."""
+    return Blueprint(topic="שלמים", analysis_questions=2, min_per_binyan=0,
+                     exams_per_session=1, mixed_exam_forms=0)
 
 
 def change_form(content: Content, form_id: str, **changes) -> Content:
@@ -289,10 +290,11 @@ def test_distractor_with_other_letters(valid):
     ]
 
 
-def test_not_enough_forms_for_an_exam(valid, blueprint):
-    """A topic with fewer forms than questions in one exam is reported."""
-    assert check_enough_forms(valid, replace(blueprint, analysis_questions=3)) == [
-        'בנושא "שלמים" יש 2 צורות, וצריך לפחות 3'
+def test_not_enough_forms_for_a_session(valid, blueprint):
+    """A topic needs forms for every exam of a session, plus its share of the mixed exam."""
+    session = replace(blueprint, exams_per_session=2, mixed_exam_forms=1)
+    assert check_enough_forms(valid, session) == [
+        'בנושא "שלמים" יש 2 צורות, וצריך לפחות 5 (2 × 2 למבחנים בסשן, ועוד 1 למבחן המעורב)'
     ]
 
 
@@ -308,7 +310,9 @@ def test_not_enough_forms_in_a_binyan(valid, blueprint):
 def test_forms_of_another_topic_are_not_counted(valid, blueprint):
     """Only the forms of the blueprint's topic are counted."""
     content = change_form(valid, "V1", topic="פ״נ")
-    assert check_enough_forms(content, blueprint) == ['בנושא "שלמים" יש 1 צורות, וצריך לפחות 2']
+    assert check_enough_forms(content, blueprint) == [
+        'בנושא "שלמים" יש 1 צורות, וצריך לפחות 2 (1 × 2 למבחנים בסשן, ועוד 0 למבחן המעורב)'
+    ]
 
 
 def test_message_scores_must_differ(valid):

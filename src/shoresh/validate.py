@@ -186,12 +186,14 @@ def check_distractors(content: Content) -> list[str]:
 
 
 def check_enough_forms(content: Content, blueprint: Blueprint) -> list[str]:
-    """The topic has at least min_per_binyan forms in each binyan, and enough forms for one exam."""
+    """The topic has at least min_per_binyan forms in each binyan, and enough forms for a whole session."""
     forms = [form for form in content.forms if form.topic == blueprint.topic]
     errors = []
-    if len(forms) < blueprint.analysis_questions:
+    if len(forms) < blueprint.min_forms:
         errors.append(f'בנושא "{blueprint.topic}" יש {len(forms)} צורות, '
-                      f"וצריך לפחות {blueprint.analysis_questions}")
+                      f"וצריך לפחות {blueprint.min_forms} "
+                      f"({blueprint.exams_per_session} × {blueprint.total_questions} למבחנים בסשן, "
+                      f"ועוד {blueprint.mixed_exam_forms} למבחן המעורב)")
     counts = Counter(form.binyan for form in forms)
     for binyan in BINYANIM:
         if counts[binyan] < blueprint.min_per_binyan:
