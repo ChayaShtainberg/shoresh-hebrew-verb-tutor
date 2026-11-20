@@ -181,8 +181,15 @@ class Blueprint:
     max_per_root: int = 1
     min_star_forms: int = 0
     max_star_forms: int = 2
+    exams_per_session: int = 3   # how many exams of this topic a student can take in one session
+    mixed_exam_forms: int = 3    # extra forms of this topic for the mixed exam of all topics
 
     @property
     def total_questions(self) -> int:
         """How many questions an exam of this topic has."""
         return self.analysis_questions + self.generation_questions
+
+    @property
+    def min_forms(self) -> int:
+        """How many forms the topic needs: every exam of a session, plus its share of the mixed exam."""
+        return self.exams_per_session * self.total_questions + self.mixed_exam_forms

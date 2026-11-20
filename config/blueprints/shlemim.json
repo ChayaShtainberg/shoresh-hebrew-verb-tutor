@@ -6,5 +6,7 @@
   "max_per_binyan": 2,
   "max_per_root": 1,
   "min_star_forms": 0,
-  "max_star_forms": 2
+  "max_star_forms": 2,
+  "exams_per_session": 3,
+  "mixed_exam_forms": 3
 }
