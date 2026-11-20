@@ -1131,7 +1131,14 @@
     "tenses": [
       "עבר"
     ],
-    "persons": [],
+    "persons": [
+      "מדבר/ת",
+      "נוכח",
+      "נוכחת",
+      "מדברים/ות",
+      "נוכחים",
+      "נוכחות"
+    ],
     "replaces": [],
     "star": false,
     "root_position": null,
@@ -3073,48 +3080,6 @@
   },
   {
     "id": "T6",
-    "text": "דגש קל בת' (בג\"ד כפ\"ת אחרי שווא נח)",
-    "kind": "phenomenon",
-    "part": "פ'",
-    "binyanim": [
-      "התפעל"
-    ],
-    "tenses": [],
-    "persons": [],
-    "replaces": [],
-    "star": false,
-    "root_position": "פ'",
-    "letters": [
-      "ס",
-      "שׁ",
-      "שׂ"
-    ],
-    "pattern": null,
-    "roots": [],
-    "gizra": null
-  },
-  {
-    "id": "T7",
-    "text": "דגש קל בד' (בג\"ד כפ\"ת אחרי שווא נח)",
-    "kind": "phenomenon",
-    "part": "פ'",
-    "binyanim": [
-      "התפעל"
-    ],
-    "tenses": [],
-    "persons": [],
-    "replaces": [],
-    "star": false,
-    "root_position": "פ'",
-    "letters": [
-      "ז"
-    ],
-    "pattern": null,
-    "roots": [],
-    "gizra": null
-  },
-  {
-    "id": "T8",
     "text": "בהתפעל, פ' הפועל ס' או ש' מתחלפת עם הת' של הבניין (שיכול)",
     "kind": "phenomenon",
     "part": "פ'",
@@ -3136,7 +3101,7 @@
     "gizra": null
   },
   {
-    "id": "T9",
+    "id": "T7",
     "text": "בהתפעל, פ' הפועל צ' מתחלפת עם הת' של הבניין, והת' הופכת לט' (שיכול והידמות)",
     "kind": "phenomenon",
     "part": "פ'",
@@ -3156,7 +3121,7 @@
     "gizra": null
   },
   {
-    "id": "T10",
+    "id": "T8",
     "text": "בהתפעל, פ' הפועל ז' מתחלפת עם הת' של הבניין, והת' הופכת לד' (שיכול והידמות)",
     "kind": "phenomenon",
     "part": "פ'",
@@ -3176,7 +3141,7 @@
     "gizra": null
   },
   {
-    "id": "T11",
+    "id": "T9",
     "text": "בהתפעל, פ' הפועל ת' מתמזגת עם הת' של הבניין ומקבלת דגש חזק (התלכדות)",
     "kind": "phenomenon",
     "part": "פ'",
@@ -3198,7 +3163,7 @@
     "gizra": null
   },
   {
-    "id": "T12",
+    "id": "T10",
     "text": "בהתפעל, פ' הפועל ד' או ט' מבטלת את הת' של הבניין ומקבלת דגש חזק (הידמות)",
     "kind": "phenomenon",
     "part": "פ'",
@@ -3215,6 +3180,48 @@
     "letters": [
       "ד",
       "ט"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T11",
+    "text": "דגש קל בת' (בג\"ד כפ\"ת אחרי שווא נח)",
+    "kind": "phenomenon",
+    "part": "פ'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": "פ'",
+    "letters": [
+      "ס",
+      "שׁ",
+      "שׂ"
+    ],
+    "pattern": null,
+    "roots": [],
+    "gizra": null
+  },
+  {
+    "id": "T12",
+    "text": "דגש קל בד' (בג\"ד כפ\"ת אחרי שווא נח)",
+    "kind": "phenomenon",
+    "part": "פ'",
+    "binyanim": [
+      "התפעל"
+    ],
+    "tenses": [],
+    "persons": [],
+    "replaces": [],
+    "star": false,
+    "root_position": "פ'",
+    "letters": [
+      "ז"
     ],
     "pattern": null,
     "roots": [],
