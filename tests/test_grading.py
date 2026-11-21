@@ -2,8 +2,8 @@
 
 import pytest
 
-from shoresh.grading import Answer, FieldResult, FieldStatus, grade
-from shoresh.models import Analysis, Form, Scoring
+from shoresh.grading import Answer, FieldResult, FieldStatus, combination_error, grade
+from shoresh.models import PERSONS, PERSONS_BY_TENSE, TENSES, Analysis, Form, Scoring
 
 # ---------------------------------------------------------------------------
 # Forms to answer. Only the analysis matters for grading, so the other fields are left empty.
@@ -21,7 +21,7 @@ NIVCHANTEM = make_form(("ב", "ח", "נ"), "נפעל", "עבר", "נוכחים")
 TIKANSU = make_form(("כ", "נ", "ס"), "נפעל", "עתיד", "נוכחים/ות")      # תִּכָּנְסוּ: future
 HAFRIDU = make_form(("פ", "ר", "ד"), "הפעיל", "ציווי", "נוכחים/ות")    # הַפְרִידוּ: imperative
 
-SCORING = Scoring(points_per_field=2.5, partial_person_points=1.5)
+SCORING = Scoring(points_per_field=2.5)
 
 
 def answer(form: Form, **changes) -> Answer:
@@ -36,7 +36,7 @@ def statuses(result) -> list:
     return [field.status for field in result.fields]
 
 
-CORRECT, PARTIAL, WRONG = FieldStatus.CORRECT, FieldStatus.PARTIAL, FieldStatus.WRONG
+CORRECT, WRONG = FieldStatus.CORRECT, FieldStatus.WRONG
 
 # ---------------------------------------------------------------------------
 # Correct and wrong fields
@@ -97,7 +97,7 @@ def test_wrong_root_is_shown_with_dashes():
 
 
 # ---------------------------------------------------------------------------
-# נוכחים, נוכחות and נוכחים/ות
+# נוכחים, נוכחות and נוכחים/ות: no partial points
 # ---------------------------------------------------------------------------
 
 
@@ -111,7 +111,7 @@ def test_past_needs_the_exact_person(person):
 
 @pytest.mark.parametrize("form", [TIKANSU, HAFRIDU])
 def test_both_genders_is_correct_in_future_and_imperative(form):
-    """In the future and the imperative "נוכחים/ות" is the full answer."""
+    """In the future and the imperative "נוכחים/ות" is the answer."""
     result = grade(form, answer(form), SCORING)
     assert result.fields[3].status is CORRECT
     assert result.total == 10
@@ -119,22 +119,56 @@ def test_both_genders_is_correct_in_future_and_imperative(form):
 
 @pytest.mark.parametrize("form", [TIKANSU, HAFRIDU])
 @pytest.mark.parametrize("person", ["נוכחים", "נוכחות"])
-def test_one_gender_is_partial(form, person):
-    """One gender instead of "נוכחים/ות" gets 1.5 points, and the card shows the correction."""
+def test_one_gender_is_wrong_in_future_and_imperative(form, person):
+    """One gender instead of "נוכחים/ות" is a wrong answer like any other: no partial points."""
     result = grade(form, answer(form, person=person), SCORING)
-    assert result.fields[3] == FieldResult("person", person, "נוכחים/ות", PARTIAL, 1.5)
-    assert result.total == 9
-
-
-def test_another_person_is_wrong_in_the_future():
-    """Only "נוכחים" and "נוכחות" get partial points; any other person is wrong."""
-    result = grade(TIKANSU, answer(TIKANSU, person="נסתרים/ות"), SCORING)
-    assert result.fields[3].status is WRONG
+    assert result.fields[3] == FieldResult("person", person, "נוכחים/ות", WRONG, 0)
     assert result.total == 7.5
 
 
 def test_points_come_from_the_scoring():
     """The points are read from the Scoring object, not written in the code."""
-    scoring = Scoring(points_per_field=1.0, partial_person_points=0.5)
+    scoring = Scoring(points_per_field=1.0)
     assert grade(TIKANSU, answer(TIKANSU), scoring).total == 4
-    assert grade(TIKANSU, answer(TIKANSU, person="נוכחים"), scoring).total == 3.5
+    assert grade(TIKANSU, answer(TIKANSU, tense="עבר"), scoring).total == 3
+
+
+# ---------------------------------------------------------------------------
+# A tense and a person that do not go together
+# ---------------------------------------------------------------------------
+
+
+def test_every_person_of_a_tense_is_allowed():
+    """A tense and one of its own persons go together: no message."""
+    for tense, persons in PERSONS_BY_TENSE.items():
+        for person in persons:
+            assert combination_error(tense, person) is None, (tense, person)
+
+
+def test_every_other_person_gets_a_message():
+    """Every person that a tense does not have gets a message."""
+    for tense in TENSES:
+        for person in PERSONS:
+            if person not in PERSONS_BY_TENSE[tense]:
+                assert combination_error(tense, person), (tense, person)
+
+
+@pytest.mark.parametrize("tense, person, message", [
+    ("עתיד", "נוכחים", 'בעתיד אין גוף "נוכחים", כדאי לבדוק שוב את הזמן או את הגוף.'),
+    ("ציווי", "נוכחות", 'בציווי אין גוף "נוכחות", כדאי לבדוק שוב את הזמן או את הגוף.'),
+    ("הווה", "מדבר/ת", 'בהווה אין גוף "מדבר/ת", כדאי לבדוק שוב את הזמן או את הגוף.'),
+    ("עבר", "נוכחים/ות", 'בעבר אין גוף "נוכחים/ות", כדאי לבדוק שוב את הזמן או את הגוף.'),
+    ("שם הפועל", "נוכח", 'בשם הפועל אין גוף "נוכח", כדאי לבדוק שוב את הזמן או את הגוף.'),
+])
+def test_message_names_the_tense_and_the_person(tense, person, message):
+    """The message names the chosen tense and person, and does not say which person to choose."""
+    assert combination_error(tense, person) == message
+
+
+@pytest.mark.parametrize("tense, sentence_form", [
+    ("עבר", "בעבר"), ("הווה", "בהווה"), ("עתיד", "בעתיד"), ("ציווי", "בציווי"),
+])
+def test_no_person_has_its_own_message(tense, sentence_form):
+    """"אין גוף" with any tense but the infinitive: "בעבר אין פועל ללא גוף"."""
+    assert combination_error(tense, "אין גוף") == (
+        f"{sentence_form} אין פועל ללא גוף, כדאי לבדוק שוב את הזמן או את הגוף.")

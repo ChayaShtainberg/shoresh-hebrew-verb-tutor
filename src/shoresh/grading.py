@@ -1,31 +1,37 @@
 """Grade a student's answer to an analysis question.
 
 The student answers four fields: root, binyan, tense and person.
-Each correct field is worth scoring.points_per_field (2.5 points).
-
-There is one case of partial points: in the future and the imperative the answer
-"נוכחים/ות" fits both genders, so "נוכחים" or "נוכחות" alone is partly correct
-and gets scoring.partial_person_points (1.5 points).
+Each correct field is worth scoring.points_per_field (2.5 points), and a wrong field is worth 0.
+There are no partial points.
 
 The answer always comes complete: the root has only regular letters, and binyan,
 tense and person come from the drop-down lists. The interface takes care of that.
+It also does not let the student send a person that the chosen tense does not have
+(for example "נוכחים" in the future, where only "נוכחים/ות" exists): it shows the
+message of combination_error under the drop-down lists until the student changes one of them.
 """
 
 from dataclasses import dataclass
 from enum import Enum
 
-from shoresh.models import Form, Scoring
+from shoresh.models import PERSONS_BY_TENSE, Form, Scoring
 
-# The person that is correct in the future and the imperative for both genders,
-# and the two persons that get partial points when it is the correct answer.
-BOTH_GENDERS_PERSON = "נוכחים/ות"
-ONE_GENDER_PERSONS = ("נוכחים", "נוכחות")
+# How each tense is named inside a sentence: "בעבר", "בשם הפועל".
+TENSE_IN_SENTENCE = {
+    "עבר": "בעבר",
+    "הווה": "בהווה",
+    "עתיד": "בעתיד",
+    "ציווי": "בציווי",
+    "שם הפועל": "בשם הפועל",
+}
+
+# The person of the infinitive, which no other tense has.
+NO_PERSON = "אין גוף"
 
 
 class FieldStatus(Enum):
     """How one field of the answer was graded. The card shows it as a color."""
     CORRECT = "correct"   # green
-    PARTIAL = "partial"   # orange: one gender instead of "נוכחים/ות"
     WRONG = "wrong"       # red
 
 
@@ -59,6 +65,17 @@ class Grade:
         return sum(result.points for result in self.fields)
 
 
+def combination_error(tense: str, person: str) -> str | None:
+    """The message shown when the chosen tense has no such person, or None when the two go together."""
+    if person in PERSONS_BY_TENSE[tense]:
+        return None
+    if person == NO_PERSON:
+        problem = f"{TENSE_IN_SENTENCE[tense]} אין פועל ללא גוף"
+    else:
+        problem = f'{TENSE_IN_SENTENCE[tense]} אין גוף "{person}"'
+    return f"{problem}, כדאי לבדוק שוב את הזמן או את הגוף."
+
+
 def root_text(root: tuple[str, ...]) -> str:
     """("ש", "מ", "ר") -> "ש-מ-ר": a root as the card shows it."""
     return "-".join(root)
@@ -71,14 +88,6 @@ def grade_exact(field: str, given: str, expected: str, scoring: Scoring) -> Fiel
     return FieldResult(field, given, expected, FieldStatus.WRONG, 0.0)
 
 
-def grade_person(given: str, expected: str, scoring: Scoring) -> FieldResult:
-    """Like grade_exact, except that one gender instead of "נוכחים/ות" is partly correct."""
-    if expected == BOTH_GENDERS_PERSON and given in ONE_GENDER_PERSONS:
-        return FieldResult("person", given, expected, FieldStatus.PARTIAL,
-                           scoring.partial_person_points)
-    return grade_exact("person", given, expected, scoring)
-
-
 def grade(form: Form, answer: Answer, scoring: Scoring) -> Grade:
     """Compare the answer with the analysis of the form, field by field."""
     return Grade(fields=(
@@ -86,5 +95,5 @@ def grade(form: Form, answer: Answer, scoring: Scoring) -> Grade:
         grade_exact("root", root_text(answer.root), root_text(form.root), scoring),
         grade_exact("binyan", answer.binyan, form.binyan, scoring),
         grade_exact("tense", answer.tense, form.tense, scoring),
-        grade_person(answer.person, form.person, scoring),
+        grade_exact("person", answer.person, form.person, scoring),
     ))

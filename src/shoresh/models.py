@@ -167,7 +167,6 @@ class EndMessage:
 class Scoring:
     """How many points each field of an analysis question is worth (config/scoring.json)."""
     points_per_field: float = 2.5       # root, binyan, tense, person: 4 x 2.5 = 10
-    partial_person_points: float = 1.5  # "נוכחים" or "נוכחות" when the answer is "נוכחים/ות"
 
 
 @dataclass(frozen=True)
