@@ -22,7 +22,6 @@ from shoresh.loader import (
     load_forms,
     load_messages,
     load_rules,
-    load_scoring,
     parse_root,
     save_content,
     split_list,
@@ -319,12 +318,13 @@ def test_messages_are_sorted_by_score(small):
 
 
 def test_message_score_must_be_a_number():
-    """A starting score that is not a number is an error."""
+    """A starting score that is not a number is an error, shown alone without Python's own error before it."""
     workbook = Workbook()
     workbook.remove(workbook.active)
     write_sheet(workbook, "הודעות", MESSAGE_COLUMNS, ({"מציון": "שישים", "טקסט": "טוב"},))
-    with pytest.raises(ContentError, match="מציון"):
+    with pytest.raises(ContentError, match="מציון") as error:
         load_messages(workbook)
+    assert error.value.__suppress_context__   # "from None": the ValueError is not printed
 
 
 def test_small_excel_json_round_trip(small, tmp_path):
@@ -363,9 +363,9 @@ def test_form_defaults(content):
 def test_breakdown_starts_with_the_root_letters(content):
     """In every root column, the first letter is the root letter (or the column is empty)."""
     for form in content.forms:
-        for position, (letter, _attached) in zip(form.root, form.root_cells.values()):
+        for root_letter, (letter, _attached) in zip(form.root, form.root_cells.values()):
             if letter:
-                assert same_letter(letter, position), f"{form.id}: {letter} is not {position}"
+                assert same_letter(letter, root_letter), f"{form.id}: {letter} is not {root_letter}"
 
 
 def test_rule_kinds(content):
@@ -407,8 +407,3 @@ def test_blueprint():
     assert (blueprint.min_star_forms, blueprint.max_star_forms) == (0, 2)
     assert (blueprint.exams_per_session, blueprint.mixed_exam_forms) == (3, 3)
     assert blueprint.min_forms == 33
-
-
-def test_scoring():
-    """config/scoring.json: 4 fields that add up to 10."""
-    assert load_scoring().points_per_field * 4 == 10

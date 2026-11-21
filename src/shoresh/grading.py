@@ -1,7 +1,7 @@
 """Grade a student's answer to an analysis question.
 
 The student answers four fields: root, binyan, tense and person.
-Each correct field is worth scoring.points_per_field (2.5 points), and a wrong field is worth 0.
+Each correct field is worth POINTS_PER_FIELD (2.5 points), and a wrong field is worth 0.
 There are no partial points.
 
 The answer always comes complete: the root has only regular letters, and binyan,
@@ -14,7 +14,10 @@ message of combination_error under the drop-down lists until the student changes
 from dataclasses import dataclass
 from enum import Enum
 
-from shoresh.models import PERSONS_BY_TENSE, Form, Scoring
+from shoresh.models import PERSONS_BY_TENSE, Form
+
+# Points for each correct field of an analysis question: 4 fields x 2.5 = 10.
+POINTS_PER_FIELD = 2.5
 
 # How each tense is named inside a sentence: "בעבר", "בשם הפועל".
 TENSE_IN_SENTENCE = {
@@ -81,19 +84,19 @@ def root_text(root: tuple[str, ...]) -> str:
     return "-".join(root)
 
 
-def grade_exact(field: str, given: str, expected: str, scoring: Scoring) -> FieldResult:
+def grade_exact(field: str, given: str, expected: str) -> FieldResult:
     """Full points if the answer is exactly the correct one, and 0 otherwise."""
     if given == expected:
-        return FieldResult(field, given, expected, FieldStatus.CORRECT, scoring.points_per_field)
+        return FieldResult(field, given, expected, FieldStatus.CORRECT, POINTS_PER_FIELD)
     return FieldResult(field, given, expected, FieldStatus.WRONG, 0.0)
 
 
-def grade(form: Form, answer: Answer, scoring: Scoring) -> Grade:
+def grade(form: Form, answer: Answer) -> Grade:
     """Compare the answer with the analysis of the form, field by field."""
     return Grade(fields=(
         # The root is correct only with the same letters, in the same order, and as many of them.
-        grade_exact("root", root_text(answer.root), root_text(form.root), scoring),
-        grade_exact("binyan", answer.binyan, form.binyan, scoring),
-        grade_exact("tense", answer.tense, form.tense, scoring),
-        grade_exact("person", answer.person, form.person, scoring),
+        grade_exact("root", root_text(answer.root), root_text(form.root)),
+        grade_exact("binyan", answer.binyan, form.binyan),
+        grade_exact("tense", answer.tense, form.tense),
+        grade_exact("person", answer.person, form.person),
     ))

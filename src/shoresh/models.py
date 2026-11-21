@@ -2,7 +2,7 @@
 
 These classes describe the content that comes from the Excel file:
 forms (the verbs in the questions), rules, end-of-exam messages,
-the exam blueprint of each topic, and the points of each answer field.
+and the exam blueprint of each topic.
 
 The classes only hold data. The logic that uses them (matching rules,
 checking answers, building cards) lives in other modules.
@@ -161,12 +161,6 @@ class EndMessage:
     """One end-of-exam message. It applies from `from_score` up to the next message."""
     from_score: float
     text: str
-
-
-@dataclass(frozen=True)
-class Scoring:
-    """How many points each field of an analysis question is worth (config/scoring.json)."""
-    points_per_field: float = 2.5       # root, binyan, tense, person: 4 x 2.5 = 10
 
 
 @dataclass(frozen=True)
