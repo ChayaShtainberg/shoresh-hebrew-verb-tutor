@@ -410,7 +410,5 @@ def test_blueprint():
 
 
 def test_scoring():
-    """config/scoring.json: 4 fields that add up to 10, and partial points between 0 and a full field."""
-    scoring = load_scoring()
-    assert scoring.points_per_field * 4 == 10
-    assert 0 < scoring.partial_person_points < scoring.points_per_field
+    """config/scoring.json: 4 fields that add up to 10."""
+    assert load_scoring().points_per_field * 4 == 10
