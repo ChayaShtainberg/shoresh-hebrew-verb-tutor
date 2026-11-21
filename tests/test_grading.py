@@ -3,7 +3,7 @@
 import pytest
 
 from shoresh.grading import Answer, FieldResult, FieldStatus, combination_error, grade
-from shoresh.models import PERSONS, PERSONS_BY_TENSE, TENSES, Analysis, Form, Scoring
+from shoresh.models import PERSONS, PERSONS_BY_TENSE, TENSES, Analysis, Form
 
 # ---------------------------------------------------------------------------
 # Forms to answer. Only the analysis matters for grading, so the other fields are left empty.
@@ -20,8 +20,6 @@ def make_form(root: tuple, binyan: str, tense: str, person: str) -> Form:
 NIVCHANTEM = make_form(("ב", "ח", "נ"), "נפעל", "עבר", "נוכחים")       # נִבְחַנְתֶּם: past
 TIKANSU = make_form(("כ", "נ", "ס"), "נפעל", "עתיד", "נוכחים/ות")      # תִּכָּנְסוּ: future
 HAFRIDU = make_form(("פ", "ר", "ד"), "הפעיל", "ציווי", "נוכחים/ות")    # הַפְרִידוּ: imperative
-
-SCORING = Scoring(points_per_field=2.5)
 
 
 def answer(form: Form, **changes) -> Answer:
@@ -45,7 +43,7 @@ CORRECT, WRONG = FieldStatus.CORRECT, FieldStatus.WRONG
 
 def test_correct_answer():
     """Every field is correct: 2.5 points each, 10 in all, and the fields come in a fixed order."""
-    result = grade(NIVCHANTEM, answer(NIVCHANTEM), SCORING)
+    result = grade(NIVCHANTEM, answer(NIVCHANTEM))
     assert [field.field for field in result.fields] == ["root", "binyan", "tense", "person"]
     assert statuses(result) == [CORRECT] * 4
     assert result.total == 10
@@ -59,7 +57,7 @@ def test_correct_answer():
 ])
 def test_one_wrong_field(position, changes):
     """A mistake in one field takes off its 2.5 points, and the other fields stay correct."""
-    result = grade(NIVCHANTEM, answer(NIVCHANTEM, **changes), SCORING)
+    result = grade(NIVCHANTEM, answer(NIVCHANTEM, **changes))
     expected = [CORRECT] * 4
     expected[position] = WRONG
     assert statuses(result) == expected
@@ -69,7 +67,7 @@ def test_one_wrong_field(position, changes):
 
 def test_several_wrong_fields():
     """Each wrong field takes off its own points."""
-    result = grade(NIVCHANTEM, answer(NIVCHANTEM, binyan="פיעל", tense="הווה"), SCORING)
+    result = grade(NIVCHANTEM, answer(NIVCHANTEM, binyan="פיעל", tense="הווה"))
     assert statuses(result) == [CORRECT, WRONG, WRONG, CORRECT]
     assert result.total == 5
 
@@ -77,22 +75,22 @@ def test_several_wrong_fields():
 def test_every_field_wrong():
     """Nothing is correct: 0 points."""
     wrong = answer(NIVCHANTEM, root=("ב", "ח", "ר"), binyan="פיעל", tense="הווה", person="רבים")
-    result = grade(NIVCHANTEM, wrong, SCORING)
+    result = grade(NIVCHANTEM, wrong)
     assert statuses(result) == [WRONG] * 4
     assert result.total == 0
 
 
 def test_root_needs_the_same_number_of_letters():
     """A root with a letter too many or too few is wrong, even if the other letters are right."""
-    longer = grade(NIVCHANTEM, answer(NIVCHANTEM, root=("ב", "ח", "נ", "נ")), SCORING)
-    shorter = grade(NIVCHANTEM, answer(NIVCHANTEM, root=("ב", "ח")), SCORING)
+    longer = grade(NIVCHANTEM, answer(NIVCHANTEM, root=("ב", "ח", "נ", "נ")))
+    shorter = grade(NIVCHANTEM, answer(NIVCHANTEM, root=("ב", "ח")))
     assert longer.fields[0].status is WRONG
     assert shorter.fields[0].status is WRONG
 
 
 def test_wrong_root_is_shown_with_dashes():
     """The card gets both roots as text with dashes: what the student typed and the correct one."""
-    result = grade(NIVCHANTEM, answer(NIVCHANTEM, root=("ב", "נ", "ח")), SCORING)
+    result = grade(NIVCHANTEM, answer(NIVCHANTEM, root=("ב", "נ", "ח")))
     assert result.fields[0] == FieldResult("root", "ב-נ-ח", "ב-ח-נ", WRONG, 0)
 
 
@@ -104,7 +102,7 @@ def test_wrong_root_is_shown_with_dashes():
 @pytest.mark.parametrize("person", ["נוכחים/ות", "נוכחות"])
 def test_past_needs_the_exact_person(person):
     """In the past the two genders have different forms, so only the exact person is correct."""
-    result = grade(NIVCHANTEM, answer(NIVCHANTEM, person=person), SCORING)
+    result = grade(NIVCHANTEM, answer(NIVCHANTEM, person=person))
     assert result.fields[3].status is WRONG
     assert result.total == 7.5
 
@@ -112,7 +110,7 @@ def test_past_needs_the_exact_person(person):
 @pytest.mark.parametrize("form", [TIKANSU, HAFRIDU])
 def test_both_genders_is_correct_in_future_and_imperative(form):
     """In the future and the imperative "נוכחים/ות" is the answer."""
-    result = grade(form, answer(form), SCORING)
+    result = grade(form, answer(form))
     assert result.fields[3].status is CORRECT
     assert result.total == 10
 
@@ -121,16 +119,9 @@ def test_both_genders_is_correct_in_future_and_imperative(form):
 @pytest.mark.parametrize("person", ["נוכחים", "נוכחות"])
 def test_one_gender_is_wrong_in_future_and_imperative(form, person):
     """One gender instead of "נוכחים/ות" is a wrong answer like any other: no partial points."""
-    result = grade(form, answer(form, person=person), SCORING)
+    result = grade(form, answer(form, person=person))
     assert result.fields[3] == FieldResult("person", person, "נוכחים/ות", WRONG, 0)
     assert result.total == 7.5
-
-
-def test_points_come_from_the_scoring():
-    """The points are read from the Scoring object, not written in the code."""
-    scoring = Scoring(points_per_field=1.0)
-    assert grade(TIKANSU, answer(TIKANSU), scoring).total == 4
-    assert grade(TIKANSU, answer(TIKANSU, tense="עבר"), scoring).total == 3
 
 
 # ---------------------------------------------------------------------------
