@@ -186,6 +186,18 @@ def check_distractors(content: Content) -> list[str]:
     return errors
 
 
+def check_context_has_form(content: Content) -> list[str]:
+    """Every form appears exactly once in its context sentence, so that the card can bold it."""
+    errors = []
+    for form in content.forms:
+        count = form.context.count(form.voweled)
+        if count == 0:
+            errors.append(f"צורה {form.id}: הצורה לא מופיעה במשפט ההקשר")
+        elif count > 1:
+            errors.append(f"צורה {form.id}: הצורה מופיעה במשפט ההקשר {count} פעמים")
+    return errors
+
+
 def check_enough_forms(content: Content, blueprint: Blueprint) -> list[str]:
     """The topic has at least min_per_binyan forms in each binyan, and enough forms for a whole session."""
     forms = [form for form in content.forms if form.topic == blueprint.topic]
@@ -249,6 +261,7 @@ def validate(content: Content, blueprint: Blueprint) -> list[str]:
         + check_phenomenon_conditions(content)
         + check_patterns(content)
         + check_distractors(content)
+        + check_context_has_form(content)
         + check_enough_forms(content, blueprint)
         + check_every_part_has_rule(content)
         + check_star_forms(content, blueprint)

@@ -7,6 +7,7 @@ import pytest
 from shoresh.loader import EXCEL_PATH, Content, load_blueprint, load_excel
 from shoresh.models import BINYANIM, PARTS, TENSES, Analysis, Blueprint, EndMessage, Form, Rule, RuleKind
 from shoresh.validate import (
+    check_context_has_form,
     check_distractors,
     check_enough_forms,
     check_every_part_has_rule,
@@ -296,6 +297,18 @@ def test_distractor_with_other_letters(valid):
     ]
 
 
+def test_form_missing_from_its_context(valid):
+    """A form that does not appear in its context sentence is reported: the card cannot bold it."""
+    content = change_form(valid, "V0", context="שמרתי את הקובץ.")
+    assert check_context_has_form(content) == ["צורה V0: הצורה לא מופיעה במשפט ההקשר"]
+
+
+def test_form_twice_in_its_context(valid):
+    """A form that appears twice in its context sentence is reported: it is not clear which one to bold."""
+    content = change_form(valid, "V0", context="שָׁמַרְתִּי ושוב שָׁמַרְתִּי את הקובץ.")
+    assert check_context_has_form(content) == ["צורה V0: הצורה מופיעה במשפט ההקשר 2 פעמים"]
+
+
 def test_not_enough_forms_for_a_session(valid, blueprint):
     """A topic needs forms for every exam of a session, plus its share of the mixed exam."""
     session = replace(blueprint, exams_per_session=2, mixed_exam_forms=1)
@@ -401,6 +414,12 @@ def test_validate_runs_the_rule_matching_checks(valid, blueprint):
         "צורה V0: אין כלל בעמודה ע'",
         'צורה V0: בנושא "שלמים" כל הצורות צריכות כלל ★, ולצורה הזו אין',
     ]
+
+
+def test_validate_runs_the_context_check(valid, blueprint):
+    """validate also reports a form that does not appear in its context sentence."""
+    content = change_form(valid, "V0", context="שמרתי את הקובץ.")
+    assert validate(content, blueprint) == ["צורה V0: הצורה לא מופיעה במשפט ההקשר"]
 
 
 def test_report_without_errors():
