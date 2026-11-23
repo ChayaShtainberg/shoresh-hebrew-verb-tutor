@@ -7,3 +7,5 @@ __pycache__/
 *.egg-info/
 # Personal notes (not part of the project)
 notes.md
+# Cards written by python -m shoresh.console --cards
+cards.txt
