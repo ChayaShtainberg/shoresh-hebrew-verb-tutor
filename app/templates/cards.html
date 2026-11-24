@@ -1,0 +1,12 @@
+{# The prototype's list of forms: a link to the card of every form (until task 5.4). #}
+{% extends "base.html" %}
+{% block title %}Shoresh – אב-טיפוס של הכרטיסייה{% endblock %}
+{% block content %}
+  <h1 class="page-title">אב-טיפוס של כרטיסיית המשוב</h1>
+  <p class="page-intro">כל כרטיסייה מוצגת אחרי תשובה עם שתי טעויות: השורש הפוך, והבניין הבא ברשימה. בדף הכרטיסייה יש קישור לתשובה הנכונה.</p>
+  <ul class="form-list">
+    {% for form in forms %}
+    <li><a href="{{ url_for('card', form_id=form.id) }}"><span class="form-id">{{ form.id }}</span> {{ form.voweled }}</a></li>
+    {% endfor %}
+  </ul>
+{% endblock %}

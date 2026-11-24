@@ -8,6 +8,7 @@ files in data/, which this module also knows how to load back.
 """
 
 import json
+import re
 import unicodedata
 import warnings
 from dataclasses import dataclass, fields, is_dataclass
@@ -17,7 +18,18 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 from shoresh.hebrew import strip_nikud
-from shoresh.models import TENSES, Analysis, Blueprint, EndMessage, Form, Rule, RuleKind
+from shoresh.models import (
+    TENSES,
+    Analysis,
+    Blueprint,
+    CategoryColor,
+    EndMessage,
+    Form,
+    Rule,
+    RuleKind,
+    Topic,
+    TopicList,
+)
 
 # ---------------------------------------------------------------------------
 # Paths and layout of the Excel file
@@ -27,6 +39,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]   # src/shoresh/loader.py -> 
 EXCEL_PATH = PROJECT_ROOT / "content" / "shoresh-content.xlsx"
 DATA_DIR = PROJECT_ROOT / "data"
 BLUEPRINTS_DIR = PROJECT_ROOT / "config" / "blueprints"
+TOPICS_PATH = PROJECT_ROOT / "config" / "topics.json"
 
 HEADER_ROW = 3                     # row 1: title, row 2: explanation, row 3: column names
 EMPTY_MARKS = {"—", "–", "-"}      # what "nothing here" looks like in a breakdown cell
@@ -321,6 +334,38 @@ def load_data(folder: Path = DATA_DIR) -> Content:
 def load_blueprint(topic_file: str, folder: Path = BLUEPRINTS_DIR) -> Blueprint:
     """Read one exam blueprint, e.g. load_blueprint("shlemim")."""
     return Blueprint(**read_json(folder / f"{topic_file}.json"))
+
+
+# A color in topics.json: "#" and six hexadecimal digits, e.g. "#236473".
+COLOR_PATTERN = re.compile(r"#[0-9A-Fa-f]{6}")
+
+
+def load_topics(path: Path = TOPICS_PATH, blueprints: Path = BLUEPRINTS_DIR) -> TopicList:
+    """Read the topics of the entry screen and the category colors, and stop at a mistake in them."""
+    data = read_json(path)
+    colors = tuple(CategoryColor(**item) for item in data["category_colors"])
+    topics = tuple(Topic(**item) for item in data["topics"])
+    for color in colors:
+        for value in (color.strip, color.text):
+            if not COLOR_PATTERN.fullmatch(value):
+                raise ContentError(f'בקובץ topics.json, הצבע "{value}" לא כתוב כמו "#236473"')
+    seen = set()
+    for topic in topics:
+        if topic.blueprint in seen:
+            raise ContentError(f'בקובץ topics.json, המפרט "{topic.blueprint}" מופיע ביותר מנושא אחד')
+        seen.add(topic.blueprint)
+        if not (blueprints / f"{topic.blueprint}.json").exists():
+            raise ContentError(f'בקובץ topics.json, לנושא "{topic.name}" אין מפרט מבחן: '
+                               f"config/blueprints/{topic.blueprint}.json")
+    categories = [topic.category for topic in topics]
+    order = [category for number, category in enumerate(categories)
+             if number == 0 or category != categories[number - 1]]
+    for category in order:
+        if order.count(category) > 1:
+            raise ContentError(f'בקובץ topics.json, הנושאים של הקטגוריה "{category}" לא נמצאים ברצף')
+    if len(order) > len(colors):
+        raise ContentError(f"בקובץ topics.json יש {len(order)} קטגוריות, ורק {len(colors)} צבעים")
+    return TopicList(colors, topics)
 
 
 # ---------------------------------------------------------------------------

@@ -73,6 +73,81 @@ a:hover { color: var(--link-hover); }
 }
 .form-id { font-size: 13px; color: var(--muted); margin-inline-end: 6px; }
 
+/* ---- The entry screen ---- */
+
+.entry { max-width: 720px; }
+.site-name { font-size: 30px; font-weight: 700; margin: 0; }
+.site-tagline { margin: 2px 0 0; font-size: 17px; color: var(--score-ink); }
+.site-intro { margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: var(--rule-ink); }
+
+/* "בחירת נושא" opens and closes the list (<details> does it without JavaScript). */
+.topics { margin-top: 24px; border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; }
+.topics summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  font-size: 18px;
+  font-weight: 600;
+  border-radius: 12px;
+  background: var(--column-bg);
+}
+.topics summary::-webkit-details-marker { display: none; }
+/* The arrow: two sides of a small square, turned to point down, and up when the list is open. */
+.topics summary::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: rotate(45deg);
+  margin-top: -4px;
+}
+.topics[open] summary { border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
+.topics[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.topic-panel { padding: 6px 12px 12px; }
+
+/* Each category: its name and a strip in its own color, along all its topics. */
+.category {
+  margin-top: 10px;
+  border-inline-start: 4px solid var(--strip);
+  padding-inline-start: 10px;
+  border-radius: 2px;
+}
+.category-name { font-size: 13px; font-weight: 600; color: var(--category-text); margin: 0 0 6px; }
+.topic-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.topic-list form { margin: 0; }
+.topic {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.topic:hover { background: var(--column-bg); border-color: #C9C5BE; }
+.topic-text { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.topic-name { font-size: 18px; font-weight: 600; }
+.topic-example { font-size: 13px; color: var(--muted); }
+.topic-go { color: var(--link); font-size: 18px; }
+.off-focus {
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--sentence-bg);
+  color: var(--link);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+
 /* ---- The feedback card ---- */
 
 .card {
@@ -122,6 +197,8 @@ a:hover { color: var(--link-hover); }
 
 @media (max-width: 700px) {
   .page { padding: 12px 8px 32px; }
+  .topic-name { font-size: 17px; }
+  .topic { padding: 10px 12px; gap: 8px; }
   .card { padding: 20px 16px; }
   .card-top { gap: 12px; }
   .word { font-size: 38px; }

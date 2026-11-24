@@ -3,7 +3,7 @@
 {% block title %}Shoresh – {{ card.word }}{% endblock %}
 {% block content %}
   <nav class="page-nav">
-    <a href="{{ url_for('index') }}">כל הצורות</a>
+    <a href="{{ url_for('cards') }}">כל הצורות</a>
     {% if correct %}
     <a href="{{ url_for('card', form_id=card.form_id) }}">תשובה עם טעויות</a>
     {% else %}
