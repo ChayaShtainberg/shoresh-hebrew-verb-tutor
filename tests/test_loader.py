@@ -1,5 +1,7 @@
 """Tests for reading the Excel file and the JSON files (shoresh.loader)."""
 
+import re
+
 import pytest
 from openpyxl import Workbook
 
@@ -22,12 +24,15 @@ from shoresh.loader import (
     load_forms,
     load_messages,
     load_rules,
+    load_topics,
     parse_root,
+    read_json,
     save_content,
     split_list,
+    write_json,
 )
 from shoresh.hebrew import same_letter
-from shoresh.models import RuleKind
+from shoresh.models import CategoryColor, RuleKind, Topic
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -407,3 +412,78 @@ def test_blueprint():
     assert (blueprint.min_star_forms, blueprint.max_star_forms) == (0, 2)
     assert (blueprint.exams_per_session, blueprint.mixed_exam_forms) == (3, 3)
     assert blueprint.min_forms == 33
+
+
+# ---------------------------------------------------------------------------
+# The topics of the entry screen (config/topics.json)
+# ---------------------------------------------------------------------------
+
+# The seven colors chosen on 24.11.2026, in order. The mustard (third) is darker as text, so that it can be read.
+CHOSEN_COLORS = (
+    CategoryColor("#236473", "#236473"), CategoryColor("#476D2D", "#476D2D"),
+    CategoryColor("#C09200", "#8F6D00"), CategoryColor("#B45210", "#B45210"),
+    CategoryColor("#AA1E5D", "#AA1E5D"), CategoryColor("#65195A", "#65195A"),
+    CategoryColor("#183C5C", "#183C5C"),
+)
+
+
+def test_real_topics():
+    """The real file: the seven colors in their order, and one topic, גזרת השלמים, in focus."""
+    topics = load_topics()
+    assert topics.colors == CHOSEN_COLORS
+    assert topics.topics == (Topic("יסודות", "גזרת השלמים", "כָּתַב, נִכְתַּב", "shlemim", True),)
+
+
+def write_topics(folder, topics, colors=2, blueprints=("shlemim", "pn")):
+    """Write a topics.json and empty blueprint files in `folder`, and return the paths to load them."""
+    (folder / "blueprints").mkdir()
+    for name in blueprints:
+        (folder / "blueprints" / f"{name}.json").write_text("{}", encoding="utf-8")
+    write_json(folder / "topics.json", {
+        "category_colors": [{"strip": f"#00000{n}", "text": f"#11111{n}"} for n in range(colors)],
+        "topics": topics,
+    })
+    return folder / "topics.json", folder / "blueprints"
+
+
+def item(category, name, blueprint, **more):
+    """One topic as it is written in topics.json."""
+    return {"category": category, "name": name, "example": "דוגמה", "blueprint": blueprint, **more}
+
+
+def test_topics_are_read_with_in_focus(tmp_path):
+    """Every field is read; in_focus is True when it is missing, and can be set to false."""
+    path, blueprints = write_topics(tmp_path, [item("יסודות", "שלמים", "shlemim"),
+                                               item("חסרים", 'פ"נ', "pn", in_focus=False)])
+    topics = load_topics(path, blueprints)
+    assert [(t.category, t.name, t.blueprint, t.in_focus) for t in topics.topics] == [
+        ("יסודות", "שלמים", "shlemim", True), ("חסרים", 'פ"נ', "pn", False)]
+    assert topics.colors == (CategoryColor("#000000", "#111110"), CategoryColor("#000001", "#111111"))
+
+
+@pytest.mark.parametrize("topics, colors, message", [
+    ([item("יסודות", "שלמים", "shlemim"), item("חסרים", 'פ"נ', "lo")], 2,
+     'לנושא "פ"נ" אין מפרט מבחן: config/blueprints/lo.json'),
+    ([item("יסודות", "שלמים", "shlemim"), item("יסודות", "שוב", "shlemim")], 2,
+     'המפרט "shlemim" מופיע ביותר מנושא אחד'),
+    ([item("יסודות", "שלמים", "shlemim"), item("חסרים", 'פ"נ', "pn"), item("יסודות", "ג", "g")], 3,
+     'הנושאים של הקטגוריה "יסודות" לא נמצאים ברצף'),
+    ([item("יסודות", "שלמים", "shlemim"), item("חסרים", 'פ"נ', "pn")], 1,
+     "יש 2 קטגוריות, ורק 1 צבעים"),
+], ids=["no-blueprint", "same-blueprint", "category-apart", "few-colors"])
+def test_topic_mistakes_stop_the_loading(tmp_path, topics, colors, message):
+    """A missing blueprint, a blueprint twice, a category in two places, or too few colors: a Hebrew error."""
+    path, blueprints = write_topics(tmp_path, topics, colors, blueprints=("shlemim", "pn", "g"))
+    with pytest.raises(ContentError, match=re.escape(message)):
+        load_topics(path, blueprints)
+
+
+@pytest.mark.parametrize("value", ["236473", "#23647", "#2364733", "#23647G", "red"])
+def test_color_must_be_written_with_a_hash_and_six_digits(tmp_path, value):
+    """A color that is not "#" and six hexadecimal digits stops the loading."""
+    path, blueprints = write_topics(tmp_path, [item("יסודות", "שלמים", "shlemim")], colors=1)
+    data = read_json(path)
+    data["category_colors"][0]["text"] = value
+    write_json(path, data)
+    with pytest.raises(ContentError, match=f'הצבע "{re.escape(value)}" לא כתוב כמו "#236473"'):
+        load_topics(path, blueprints)

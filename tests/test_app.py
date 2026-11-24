@@ -1,14 +1,15 @@
-"""Tests for the Flask website (app): the settings, the pages, and the card as HTML."""
+"""Tests for the Flask website (app): the settings, the entry screen, the pages, and the card as HTML."""
 
 import re
 
 import pytest
 from markupsafe import escape
 
-from app import MISSING_KEY_MESSAGE, correct_answer, create_app, demo_answer, number
+from app import MISSING_KEY_MESSAGE, correct_answer, create_app, demo_answer, number, topic_categories
 from shoresh.card import build_card
 from shoresh.grading import grade
-from shoresh.loader import load_data
+from shoresh.loader import load_data, load_topics
+from shoresh.models import CategoryColor, Topic, TopicList
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -78,8 +79,9 @@ def test_secret_key_comes_from_the_environment(monkeypatch):
 
 
 def test_content_is_loaded_once(app):
-    """The content is read when the app is created, and kept in its settings."""
+    """The content and the topics are read when the app is created, and kept in its settings."""
     assert len(app.config["CONTENT"].forms) == 34
+    assert app.config["TOPICS"] == load_topics()
 
 
 # ---------------------------------------------------------------------------
@@ -115,16 +117,16 @@ def test_correct_answer_gets_every_point(forms):
 
 def test_pages_are_hebrew_from_right_to_left(client):
     """Every page comes from the base template: Hebrew, right to left, sized for phones, with the styles."""
-    for path in ("/", "/card/V0"):
+    for path in ("/", "/cards", "/card/V0"):
         html = page(client, path)
         assert '<html lang="he" dir="rtl">' in html
         assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in html
         assert 'href="/static/style.css"' in html
 
 
-def test_index_links_to_every_form(client, forms):
-    """The home page has one link to the card of every form, with the form itself."""
-    html = page(client, "/")
+def test_cards_list_links_to_every_form(client, forms):
+    """The prototype's list (/cards) has one link to the card of every form, with the form itself."""
+    html = page(client, "/cards")
     assert re.findall(r'href="/card/(V\d+)"', html) == list(forms)
     assert all(form.voweled in html for form in forms.values())
 
@@ -140,7 +142,126 @@ def test_links_to_the_other_answer(client):
     correct = page(client, "/card/V20?correct=1")
     assert 'href="/card/V20?correct=1"' in demo
     assert 'href="/card/V20"' in correct and "correct=1" not in correct
-    assert 'href="/"' in demo and 'href="/"' in correct
+    assert 'href="/cards"' in demo and 'href="/cards"' in correct
+
+
+# ---------------------------------------------------------------------------
+# The entry screen
+# ---------------------------------------------------------------------------
+
+COLORS = tuple(CategoryColor(f"#00000{number}", f"#11111{number}") for number in range(1, 8))
+
+
+def topic(category: str, name: str, blueprint: str, in_focus: bool = True) -> Topic:
+    """A topic for the tests of the entry screen."""
+    return Topic(category=category, name=name, example=f"דוגמה ל{name}", blueprint=blueprint, in_focus=in_focus)
+
+
+# Three categories, one topic not in focus. The blueprints do not need files: only the real topics are checked.
+TEST_TOPICS = TopicList(COLORS, (
+    topic("יסודות", "גזרת השלמים", "shlemim"),
+    topic("יסודות", "שורשים מרובעים", "merubaim"),
+    topic("חסרים", 'פ"נ', "pn"),
+    topic("חסרים", 'פי"צ', "pitz", in_focus=False),
+    topic("נחים", 'ל"י', "ly"),
+))
+
+
+@pytest.fixture(scope="module")
+def test_client():
+    """Asks for pages from an app with the test topics."""
+    return create_app({"SECRET_KEY": "test-key", "TESTING": True, "TOPICS": TEST_TOPICS}).test_client()
+
+
+def categories(html: str) -> list:
+    """Each category on the entry screen as (name, strip color, text color, [topic names])."""
+    result = []
+    for strip, text, body in re.findall(r'<section class="category" style="--strip: (#\w+); --category-text: (#\w+)">'
+                                        r'(.*?)</section>', html, re.S):
+        name = re.search(r'<h2 class="category-name">(.*?)</h2>', body).group(1)
+        result.append((name, strip, text, re.findall(r'<span class="topic-name">(.*?)</span>', body)))
+    return result
+
+
+def test_categories_get_the_colors_in_order():
+    """The categories come in the order of their topics, and the first one gets the first color."""
+    result = topic_categories(TEST_TOPICS)
+    assert [category.name for category in result] == ["יסודות", "חסרים", "נחים"]
+    assert [category.color for category in result] == list(COLORS[:3])
+    assert [[t.name for t in category.topics] for category in result] == [
+        ["גזרת השלמים", "שורשים מרובעים"], ['פ"נ', 'פי"צ'], ['ל"י']]
+
+
+def test_new_category_in_the_middle_moves_the_colors():
+    """A category added between two others gets the second color, and the one after it the third."""
+    with_middle = TopicList(COLORS, TEST_TOPICS.topics[:2] + (topic("חדשה", "נושא חדש", "new"),)
+                            + TEST_TOPICS.topics[2:4])
+    result = topic_categories(with_middle)
+    assert [(category.name, category.color) for category in result] == [
+        ("יסודות", COLORS[0]), ("חדשה", COLORS[1]), ("חסרים", COLORS[2])]
+
+
+def test_entry_screen_text(client):
+    """The title, the line under it, the paragraph about the exam, and "בחירת נושא"."""
+    html = page(client, "/")
+    assert '<h1 class="site-name">Shoresh</h1>' in html
+    assert '<p class="site-tagline">תרגול ניתוח הפועל</p>' in html
+    assert ('<p class="site-intro">במבחן 10 שאלות. בכל שאלה מנתחים פועל: שורש, בניין, זמן וגוף. '
+            'אחרי כל תשובה מופיעה כרטיסייה שמסבירה את הכללים.</p>') in html
+    assert '<summary>בחירת נושא</summary>' in html
+
+
+def test_topic_list_starts_closed(client):
+    """The list of topics is closed when the page opens: <details> without "open"."""
+    html = page(client, "/")
+    assert '<details class="topics">' in html
+    assert "open" not in re.search(r"<details[^>]*>", html).group(0)
+
+
+def test_entry_screen_shows_the_real_topics(client):
+    """Today: one category, יסודות, in the first color, with גזרת השלמים, its example, and no label."""
+    html = page(client, "/")
+    assert categories(html) == [("יסודות", "#236473", "#236473", ["גזרת השלמים"])]
+    assert '<span class="topic-example">כָּתַב, נִכְתַּב</span>' in html
+    assert "לא במיקוד" not in html
+
+
+def test_each_topic_is_a_form_that_starts_an_exam(client):
+    """Choosing a topic sends a form with POST to the topic's own address."""
+    html = page(client, "/")
+    assert re.findall(r'<form method="post" action="(.*?)">\s*<button class="topic" type="submit">', html) == [
+        "/start/shlemim"]
+
+
+def test_entry_screen_with_several_categories(test_client):
+    """Every category with its colors and its topics in order, each topic with its own form, and one label."""
+    html = page(test_client, "/")
+    assert categories(html) == [
+        ("יסודות", "#000001", "#111111", ["גזרת השלמים", "שורשים מרובעים"]),
+        ("חסרים", "#000002", "#111112", ["פ&#34;נ", "פי&#34;צ"]),
+        ("נחים", "#000003", "#111113", ["ל&#34;י"]),
+    ]
+    assert html.count('<span class="off-focus">לא במיקוד</span>') == 1
+    assert re.findall(r'<form method="post" action="(.*?)">', html) == [
+        "/start/shlemim", "/start/merubaim", "/start/pn", "/start/pitz", "/start/ly"]
+    pitz = re.search(r'<span class="topic-name">פי&#34;צ</span>.*?</button>', html, re.S).group(0)
+    assert "לא במיקוד" in pitz
+
+
+def test_start_shows_the_chosen_topic(client):
+    """Until task 5.3, choosing a topic shows a page with its name and a link back."""
+    response = client.post("/start/shlemim")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert '<h1 class="page-title">נבחר הנושא: גזרת השלמים</h1>' in html
+    assert "מסך השאלה ייבנה במשימה 5.3." in html
+    assert 'href="/"' in html
+
+
+def test_start_needs_a_post_and_a_known_topic(client):
+    """Opening the address without the form is not allowed (405), and an unknown topic is not found (404)."""
+    assert client.get("/start/shlemim").status_code == 405
+    assert client.post("/start/abc").status_code == 404
 
 
 # ---------------------------------------------------------------------------

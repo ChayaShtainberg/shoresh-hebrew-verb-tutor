@@ -186,3 +186,27 @@ class Blueprint:
     def min_forms(self) -> int:
         """How many forms the topic needs: every exam of a session, plus its share of the mixed exam."""
         return self.exams_per_session * self.total_questions + self.mixed_exam_forms
+
+
+@dataclass(frozen=True)
+class CategoryColor:
+    """The colors of one category in the topic list of the entry screen."""
+    strip: str                   # the strip beside the category's topics, e.g. "#236473"
+    text: str                    # the category's name (darker when the strip is too light to read)
+
+
+@dataclass(frozen=True)
+class Topic:
+    """One topic that students can choose on the entry screen (config/topics.json)."""
+    category: str                # e.g. "יסודות"
+    name: str                    # e.g. "גזרת השלמים"
+    example: str                 # shown under the name, e.g. "כָּתַב, נִכְתַּב"
+    blueprint: str               # the topic's blueprint file in config/blueprints, e.g. "shlemim"
+    in_focus: bool = True        # False shows the label "לא במיקוד"
+
+
+@dataclass(frozen=True)
+class TopicList:
+    """The topics of the entry screen, in their order, and the category colors in their order."""
+    colors: tuple[CategoryColor, ...]
+    topics: tuple[Topic, ...]
