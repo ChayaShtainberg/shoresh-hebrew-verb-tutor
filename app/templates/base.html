@@ -1,0 +1,15 @@
+{# The base of every page: Hebrew from right to left, the font and the styles. #}
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shoresh{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
