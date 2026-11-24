@@ -1,0 +1,39 @@
+{# The feedback card. It shows `card`, a Card from shoresh.card, and is included by the pages that show a card. #}
+<article class="card">
+  <header class="card-top">
+    <div>
+      <div class="word">{{ card.word }}</div>
+      <div class="gizra">{{ card.gizra_line }}</div>
+    </div>
+    <div class="score" dir="ltr">{{ card.score|number }} / {{ card.max_score|number }}</div>
+  </header>
+  <ul class="tags">
+    {% for tag in card.tags %}
+    {% if tag.status.value == "correct" %}
+    <li class="tag correct">{{ tag.label }} {{ tag.expected }} ✓</li>
+    {% else %}
+    <li class="tag wrong">{{ tag.label }} <s>{{ tag.given }}</s> ← {{ tag.expected }}</li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+  <div class="breakdown">
+    {% for column in card.columns %}
+    <section class="part">
+      <div class="part-head"><span class="part-cell">{{ column.cell }}</span><span class="part-name">{{ column.name }}</span></div>
+      <ul class="rules">
+        {% for rule in column.rules %}
+        {% if rule.star %}
+        <li class="rule star"><span aria-hidden="true">★ </span>{{ rule.text }}</li>
+        {% else %}
+        <li class="rule">{{ rule.text }}</li>
+        {% endif %}
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+  <p class="sentence"><span class="label">משפט:</span> {{ card.sentence.before }}<b>{{ card.sentence.word }}</b>{{ card.sentence.after }}</p>
+  {% if card.note %}
+  <p class="note"><span class="label">הערה:</span> {{ card.note }}</p>
+  {% endif %}
+</article>
