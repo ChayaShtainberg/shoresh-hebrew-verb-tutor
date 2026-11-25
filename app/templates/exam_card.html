@@ -1,10 +1,13 @@
-{# The card after a question of the exam, and the way on: to the next question, or to the end after the last. #}
+{# The card after a question of the exam: the same top as the question (with the gizra and the score), the card,
+   and the way on: to the next question, or to the end after the last. card.js adds the shadow while it floats. #}
 {% extends "base.html" %}
 {% block title %}Shoresh – {{ card.word }}{% endblock %}
 {% block chip %}{% include "_chip.html" %}{% endblock %}
 {% block content %}
+  {% set word = card.word %}{% set sentence = card.sentence %}
+  {% include "_head.html" %}
   {% include "_card.html" %}
-  <div class="actions">
+  <div class="card-actions">
     {% if finished %}
     <a class="button" href="{{ url_for('exam_end') }}">לסיום המבחן ←</a>
     {% else %}
@@ -12,3 +15,4 @@
     {% endif %}
   </div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='card.js') }}"></script>{% endblock %}

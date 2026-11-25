@@ -17,7 +17,7 @@
         <li>
           <form method="post" action="{{ url_for('start', blueprint=topic.blueprint) }}">
             <button class="topic" type="submit">
-              <span class="topic-text"><span class="topic-name">{{ topic.name }}</span><span class="topic-example">{{ topic.example }}</span></span>
+              <span class="topic-name">{{ topic.name }}</span>
               {% if not topic.in_focus %}<span class="off-focus">לא במיקוד</span>{% endif %}
               <span class="topic-go" aria-hidden="true">←</span>
             </button>

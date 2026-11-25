@@ -200,7 +200,6 @@ class Topic:
     """One topic that students can choose on the entry screen (config/topics.json)."""
     category: str                # e.g. "יסודות"
     name: str                    # e.g. "גזרת השלמים"
-    example: str                 # shown under the name, e.g. "כָּתַב, נִכְתַּב"
     blueprint: str               # the topic's blueprint file in config/blueprints, e.g. "shlemim"
     in_focus: bool = True        # False shows the label "לא במיקוד"
 
