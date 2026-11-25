@@ -21,6 +21,7 @@ from pathlib import Path
 
 from bidi import get_display
 
+from shoresh.answers import InputError, read_root
 from shoresh.card import Card, build_card
 from shoresh.exam import (
     Session,
@@ -32,9 +33,8 @@ from shoresh.exam import (
     submit_answer,
 )
 from shoresh.grading import Answer, FieldStatus, combination_error, grade, root_text
-from shoresh.hebrew import FINAL_TO_REGULAR, HEBREW_LETTERS
 from shoresh.loader import BLUEPRINTS_DIR, Content, load_blueprint, load_data
-from shoresh.models import BINYANIM, PERSONS, ROOT_LENGTHS, TENSES, Blueprint
+from shoresh.models import BINYANIM, PERSONS, TENSES, Blueprint
 
 # Shown after the last exam of a topic, instead of the option of another exam in it.
 LIMIT_MESSAGE = "סיימת את כל המבחנים בנושא הזה. כדי להיבחן בו שוב, יש להפעיל את התוכנה מחדש."
@@ -47,10 +47,6 @@ MIRRORED = str.maketrans("()[]{}<>«»", ")(][}{><»«")
 
 # Where --cards writes the cards.
 CARDS_FILE = Path("cards.txt")
-
-
-class InputError(ValueError):
-    """What the student typed cannot be used. The message, in Hebrew, says what to type instead."""
 
 
 # ---------------------------------------------------------------------------
@@ -90,20 +86,8 @@ def terminal_lines(line: str, width: int) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# Reading what the student typed
+# Reading what the student typed (the root is read by shoresh.answers)
 # ---------------------------------------------------------------------------
-
-def read_root(text: str) -> tuple[str, ...]:
-    """The root letters from what was typed: only 3 or 4 regular letters, with nothing between them."""
-    letters = text.strip()
-    if any(char in FINAL_TO_REGULAR for char in letters):
-        raise InputError("אות סופית לא נקלטת. יש להקליד אות רגילה (למשל מ במקום ם).")
-    if any(char not in HEBREW_LETTERS for char in letters):
-        raise InputError("יש להקליד אותיות בלבד, בלי מקפים ובלי רווחים (למשל: שמר).")
-    if len(letters) not in ROOT_LENGTHS:
-        raise InputError(f"שורש צריך 3 או 4 אותיות, והוקלדו {len(letters)}.")
-    return tuple(letters)
-
 
 def read_choice(text: str, count: int) -> int:
     """The index (from 0) of the option whose number (from 1) was typed."""

@@ -1,12 +1,10 @@
 {
   "category_colors": [
+    {"strip": "#0E4652", "text": "#0E4652"},
     {"strip": "#236473", "text": "#236473"},
-    {"strip": "#476D2D", "text": "#476D2D"},
-    {"strip": "#C09200", "text": "#8F6D00"},
-    {"strip": "#B45210", "text": "#B45210"},
-    {"strip": "#AA1E5D", "text": "#AA1E5D"},
-    {"strip": "#65195A", "text": "#65195A"},
-    {"strip": "#183C5C", "text": "#183C5C"}
+    {"strip": "#2E8696", "text": "#2C8090"},
+    {"strip": "#4FA3B0", "text": "#3C7B85"},
+    {"strip": "#7DBDC6", "text": "#4F787E"}
   ],
   "topics": [
     {"category": "יסודות", "name": "גזרת השלמים", "example": "כָּתַב, נִכְתַּב", "blueprint": "shlemim"}

@@ -31,6 +31,9 @@ PART_NAMES = {
 # What an empty cell of the breakdown table shows.
 EMPTY_CELL = "—"
 
+# The marks of an abbreviated gizra name (פ״נ, ל"י), which takes no ה after "גזרת".
+ABBREVIATION_MARKS = ("״", '"', "׳", "'")
+
 
 @dataclass(frozen=True)
 class Tag:
@@ -62,7 +65,7 @@ class Card:
     """Everything the feedback card shows after one analysis question."""
     form_id: str                 # not shown to the student
     word: str                    # the form with nikud
-    gizra_line: str              # e.g. "גזרת שלמים"
+    gizra_line: str              # e.g. "גזרת השלמים"
     score: float
     max_score: float
     tags: tuple[Tag, ...]        # root, binyan, tense, person
@@ -71,11 +74,19 @@ class Card:
     note: str | None             # the special note of the form
 
 
+def gizra_name(gizra: str) -> str:
+    """A gizra as it follows "גזרת": a word gets ה (השלמים), and an abbreviation does not (פ״נ)."""
+    if any(mark in gizra for mark in ABBREVIATION_MARKS):
+        return gizra
+    return f"ה{gizra}"
+
+
 def gizra_line(gizrot: tuple[str, ...]) -> str:
-    """("שלמים",) -> "גזרת שלמים", and ("פ״נ", "ל״י") -> "גזרות פ״נ, ל״י"."""
-    if len(gizrot) == 1:
-        return f"גזרת {gizrot[0]}"
-    return f"גזרות {', '.join(gizrot)}"
+    """("שלמים",) -> "גזרת השלמים", and ("פ״נ", "ל״י") -> "גזרות פ״נ, ל״י"."""
+    names = [gizra_name(gizra) for gizra in gizrot]
+    if len(names) == 1:
+        return f"גזרת {names[0]}"
+    return f"גזרות {', '.join(names)}"
 
 
 def split_sentence(context: str, word: str) -> Sentence:

@@ -19,7 +19,6 @@ from shoresh.console import (
     card_lines,
     for_terminal,
     read_choice,
-    read_root,
     run,
     terminal_lines,
 )
@@ -134,33 +133,8 @@ def test_long_line_is_cut_before_it_is_turned():
 
 
 # ---------------------------------------------------------------------------
-# Reading what the student typed
+# Reading the choices (the root: test_answers.py)
 # ---------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize("text, root", [
-    ("שדל", ("ש", "ד", "ל")),
-    (" שדל ", ("ש", "ד", "ל")),
-    ("גלגל", ("ג", "ל", "ג", "ל")),
-])
-def test_root_of_three_or_four_letters(text, root):
-    """Three or four regular letters are a root. Spaces around them do not matter."""
-    assert read_root(text) == root
-
-
-@pytest.mark.parametrize("text, message", [
-    ("רשם", "אות סופית לא נקלטת"),
-    ("ש-ד-ל", "אותיות בלבד"),
-    ("ש דל", "אותיות בלבד"),
-    ("abc", "אותיות בלבד"),
-    ("שד", "והוקלדו 2"),
-    ("שדלמה", "והוקלדו 5"),
-    ("", "והוקלדו 0"),
-], ids=["final", "dashes", "space", "latin", "two", "five", "empty"])
-def test_root_that_cannot_be_used(text, message):
-    """A final letter, anything that is not a letter, or a wrong number of letters gets its own message."""
-    with pytest.raises(InputError, match=message):
-        read_root(text)
 
 
 def test_choice_by_number():
@@ -202,7 +176,7 @@ def test_tense_and_person_that_do_not_go_together_are_asked_again():
     answer = ask_answer(typing("כתב", "1", future, str(PERSONS.index("נוכחים") + 1),
                                future, str(PERSONS.index("נוכחים/ות") + 1)), said.append)
     assert answer == Answer(("כ", "ת", "ב"), "קל", "עתיד", "נוכחים/ות")
-    assert 'בעתיד אין גוף "נוכחים", כדאי לבדוק שוב את הזמן או את הגוף.' in said
+    assert 'בעתיד אין גוף "נוכחים", יש לבדוק שוב את הזמן או את הגוף.' in said
 
 
 # ---------------------------------------------------------------------------
@@ -214,7 +188,7 @@ def test_card_lines_top_and_tags(real):
     """The word, the gizra line and the score, then ✓ for a correct field and ✗ with both answers for a wrong one."""
     content, _blueprints = real
     lines = card_lines(real_card(content, "V20", root=("ש", "ת", "ד")))
-    assert lines[:3] == ["אֶשְׁתַּדֵּל", "גזרת שלמים", "ציון: 7.5 מתוך 10"]
+    assert lines[:3] == ["אֶשְׁתַּדֵּל", "גזרת השלמים", "ציון: 7.5 מתוך 10"]
     assert "✗ שורש: ש-ת-ד ← ש-ד-ל" in lines
     assert "✓ בניין: התפעל" in lines
 

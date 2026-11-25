@@ -418,17 +418,16 @@ def test_blueprint():
 # The topics of the entry screen (config/topics.json)
 # ---------------------------------------------------------------------------
 
-# The seven colors chosen on 24.11.2026, in order. The mustard (third) is darker as text, so that it can be read.
+# The five shades of teal chosen on 25.11.2026, from dark to light. The light ones are darker as text, so that it can be read.
 CHOSEN_COLORS = (
-    CategoryColor("#236473", "#236473"), CategoryColor("#476D2D", "#476D2D"),
-    CategoryColor("#C09200", "#8F6D00"), CategoryColor("#B45210", "#B45210"),
-    CategoryColor("#AA1E5D", "#AA1E5D"), CategoryColor("#65195A", "#65195A"),
-    CategoryColor("#183C5C", "#183C5C"),
+    CategoryColor("#0E4652", "#0E4652"), CategoryColor("#236473", "#236473"),
+    CategoryColor("#2E8696", "#2C8090"), CategoryColor("#4FA3B0", "#3C7B85"),
+    CategoryColor("#7DBDC6", "#4F787E"),
 )
 
 
 def test_real_topics():
-    """The real file: the seven colors in their order, and one topic, גזרת השלמים, in focus."""
+    """The real file: the five shades of teal in their order, and one topic, גזרת השלמים, in focus."""
     topics = load_topics()
     assert topics.colors == CHOSEN_COLORS
     assert topics.topics == (Topic("יסודות", "גזרת השלמים", "כָּתַב, נִכְתַּב", "shlemim", True),)

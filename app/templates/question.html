@@ -1,0 +1,49 @@
+{# The question screen: the progress, the form and its sentence, four answer fields, and "הגשה".
+   question.js shapes the root as it is typed, marks the fields to fix, and shows the messages, each in its own
+   small box under the fields. Without it, the server checks the answer and shows its message ("server"). #}
+{% extends "base.html" %}
+{% block title %}Shoresh – שאלה {{ number }}{% endblock %}
+{% block chip %}{% include "_chip.html" %}{% endblock %}
+{% block content %}
+<ol class="segments" aria-label="שאלה {{ number }} מתוך {{ total }}">
+  {% for step in range(1, total + 1) %}
+  <li class="seg{% if step < number %} done{% elif step == number %} now{% endif %}"></li>
+  {% endfor %}
+</ol>
+<div class="q-word">{{ form.voweled }}</div>
+<p class="q-sentence">{{ sentence.before }}<b>{{ sentence.word }}</b>{{ sentence.after }}</p>
+<form class="answer" method="post" action="{{ url_for('question') }}" novalidate>
+  <input type="hidden" name="question" value="{{ number }}">
+  <div class="fields">
+    <label class="field">
+      <span class="field-label">שורש</span>
+      <input class="box root" id="root" name="root" type="text" value="{{ values.root }}" dir="rtl" lang="he"
+             autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </label>
+    {% for name, label in (("binyan", "בניין"), ("tense", "זמן"), ("person", "גוף")) %}
+    <label class="field">
+      <span class="field-label">{{ label }}</span>
+      <span class="select">
+        <select class="box" id="{{ name }}" name="{{ name }}">
+          <option value=""{% if not values[name] %} selected{% endif %}>בחירה</option>
+          {% for option in choices[name] %}
+          <option{% if values[name] == option %} selected{% endif %}>{{ option }}</option>
+          {% endfor %}
+        </select>
+      </span>
+    </label>
+    {% endfor %}
+  </div>
+  <div class="messages" id="messages" aria-live="polite">
+    {% if error %}<p class="msg" data-kind="server"><span class="bang" aria-hidden="true">!</span><span class="msg-text">{{ error }}</span></p>{% endif %}
+    {% for kind in ("letters", "short", "combination", "missing") %}
+    <p class="msg" data-kind="{{ kind }}" hidden><span class="bang" aria-hidden="true">!</span><span class="msg-text"></span></p>
+    {% endfor %}
+  </div>
+  <div class="actions">
+    <button class="button" type="submit">הגשה</button>
+  </div>
+</form>
+<script id="question-data" type="application/json">{{ data|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='question.js') }}"></script>{% endblock %}

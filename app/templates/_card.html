@@ -1,11 +1,16 @@
-{# The feedback card. It shows `card`, a Card from shoresh.card, and is included by the pages that show a card. #}
+{# The feedback card. It shows `card`, a Card from shoresh.card, and is included by the pages that show a card.
+   At the top the word, its sentence and its gizra; the score; the four tags; the table; and the note, if any. #}
 <article class="card">
   <header class="card-top">
     <div>
       <div class="word">{{ card.word }}</div>
+      <p class="card-sentence">{{ card.sentence.before }}<b>{{ card.sentence.word }}</b>{{ card.sentence.after }}</p>
       <div class="gizra">{{ card.gizra_line }}</div>
     </div>
-    <div class="score" dir="ltr">{{ card.score|number }} / {{ card.max_score|number }}</div>
+    <div class="score-box">
+      <span class="score-label">ניקוד בשאלה</span>
+      <div class="score" dir="ltr">{{ card.score|number }} / {{ card.max_score|number }}</div>
+    </div>
   </header>
   <ul class="tags">
     {% for tag in card.tags %}
@@ -32,7 +37,6 @@
     </section>
     {% endfor %}
   </div>
-  <p class="sentence"><span class="label">משפט:</span> {{ card.sentence.before }}<b>{{ card.sentence.word }}</b>{{ card.sentence.after }}</p>
   {% if card.note %}
   <p class="note"><span class="label">הערה:</span> {{ card.note }}</p>
   {% endif %}
