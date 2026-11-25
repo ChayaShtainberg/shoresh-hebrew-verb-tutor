@@ -1,34 +1,32 @@
 {# The entry screen: what the exam is, and the list of topics, which opens when "בחירת נושא" is clicked. #}
 {% extends "base.html" %}
+{% block width %}narrow{% endblock %}
 {% block content %}
-<div class="entry">
-  <header class="entry-head">
-    <h1 class="site-name">Shoresh</h1>
-    <p class="site-tagline">תרגול ניתוח הפועל</p>
-    <p class="site-intro">במבחן 10 שאלות. בכל שאלה מנתחים פועל: שורש, בניין, זמן וגוף. אחרי כל תשובה מופיעה כרטיסייה שמסבירה את הכללים.</p>
-  </header>
-  <details class="topics">
-    <summary>בחירת נושא</summary>
-    <div class="topic-panel">
-      {% for category in categories %}
-      <section class="category" style="--strip: {{ category.color.strip }}; --category-text: {{ category.color.text }}">
-        <h2 class="category-name">{{ category.name }}</h2>
-        <ul class="topic-list">
-          {% for topic in category.topics %}
-          <li>
-            <form method="post" action="{{ url_for('start', blueprint=topic.blueprint) }}">
-              <button class="topic" type="submit">
-                <span class="topic-text"><span class="topic-name">{{ topic.name }}</span><span class="topic-example">{{ topic.example }}</span></span>
-                {% if not topic.in_focus %}<span class="off-focus">לא במיקוד</span>{% endif %}
-                <span class="topic-go" aria-hidden="true">←</span>
-              </button>
-            </form>
-          </li>
-          {% endfor %}
-        </ul>
-      </section>
-      {% endfor %}
-    </div>
-  </details>
-</div>
+<header class="entry-head">
+  <h1 class="entry-title">תרגול ניתוח הפועל</h1>
+  <p class="site-intro">במבחן 10 שאלות. בכל שאלה מנתחים פועל: שורש, בניין, זמן וגוף. אחרי כל תשובה מופיעה כרטיסייה שמסבירה את הכללים.</p>
+</header>
+<details class="topics">
+  <summary>בחירת נושא</summary>
+  <div class="topic-panel">
+    {% for category in categories %}
+    <section class="category" style="--strip: {{ category.color.strip }}; --category-text: {{ category.color.text }}">
+      <h2 class="category-name">{{ category.name }}</h2>
+      <ul class="topic-list">
+        {% for topic in category.topics %}
+        <li>
+          <form method="post" action="{{ url_for('start', blueprint=topic.blueprint) }}">
+            <button class="topic" type="submit">
+              <span class="topic-text"><span class="topic-name">{{ topic.name }}</span><span class="topic-example">{{ topic.example }}</span></span>
+              {% if not topic.in_focus %}<span class="off-focus">לא במיקוד</span>{% endif %}
+              <span class="topic-go" aria-hidden="true">←</span>
+            </button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+</details>
 {% endblock %}

@@ -1,15 +1,27 @@
-"""Tests for the Flask website (app): the settings, the entry screen, the pages, and the card as HTML."""
+"""Tests for the Flask website (app): the settings, the entry screen, the exam's screens, and the card as HTML."""
 
+import json
 import re
 
 import pytest
 from markupsafe import escape
 
-from app import MISSING_KEY_MESSAGE, correct_answer, create_app, demo_answer, number, topic_categories
+from app import (
+    LIMIT_MESSAGE,
+    MISSING_KEY_MESSAGE,
+    correct_answer,
+    create_app,
+    demo_answer,
+    number,
+    question_data,
+    topic_categories,
+)
+from shoresh.answers import LETTERS_ONLY_MESSAGE, MISSING_FIELDS_MESSAGE, SHORT_ROOT_MESSAGE, combination_messages
 from shoresh.card import build_card
 from shoresh.grading import grade
+from shoresh.hebrew import HEBREW_LETTERS
 from shoresh.loader import load_data, load_topics
-from shoresh.models import CategoryColor, Topic, TopicList
+from shoresh.models import BINYANIM, PERSONS, TENSES, CategoryColor, Topic, TopicList
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -116,12 +128,21 @@ def test_correct_answer_gets_every_point(forms):
 
 
 def test_pages_are_hebrew_from_right_to_left(client):
-    """Every page comes from the base template: Hebrew, right to left, sized for phones, with the styles."""
+    """Every page comes from the base template: Hebrew, right to left, sized for phones, with the styles,
+    the top bar with the site's name, and the white sheet."""
     for path in ("/", "/cards", "/card/V0"):
         html = page(client, path)
         assert '<html lang="he" dir="rtl">' in html
         assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in html
         assert 'href="/static/style.css"' in html
+        assert '<span class="brand">Shoresh</span>' in html
+        assert '<div class="sheet">' in html
+
+
+def test_entry_screen_is_narrower(client):
+    """The entry screen is narrow, and the question, the card and the prototype are wide."""
+    assert '<body class="narrow">' in page(client, "/")
+    assert '<body class="wide">' in page(client, "/card/V0")
 
 
 def test_cards_list_links_to_every_form(client, forms):
@@ -202,10 +223,10 @@ def test_new_category_in_the_middle_moves_the_colors():
 
 
 def test_entry_screen_text(client):
-    """The title, the line under it, the paragraph about the exam, and "בחירת נושא"."""
+    """The title (Shoresh is on the top bar), the paragraph about the exam, and "בחירת נושא". No chip of an exam."""
     html = page(client, "/")
-    assert '<h1 class="site-name">Shoresh</h1>' in html
-    assert '<p class="site-tagline">תרגול ניתוח הפועל</p>' in html
+    assert '<h1 class="entry-title">תרגול ניתוח הפועל</h1>' in html
+    assert 'class="chip"' not in html
     assert ('<p class="site-intro">במבחן 10 שאלות. בכל שאלה מנתחים פועל: שורש, בניין, זמן וגוף. '
             'אחרי כל תשובה מופיעה כרטיסייה שמסבירה את הכללים.</p>') in html
     assert '<summary>בחירת נושא</summary>' in html
@@ -219,9 +240,9 @@ def test_topic_list_starts_closed(client):
 
 
 def test_entry_screen_shows_the_real_topics(client):
-    """Today: one category, יסודות, in the first color, with גזרת השלמים, its example, and no label."""
+    """Today: one category, יסודות, in the first (darkest) shade, with גזרת השלמים, its example, and no label."""
     html = page(client, "/")
-    assert categories(html) == [("יסודות", "#236473", "#236473", ["גזרת השלמים"])]
+    assert categories(html) == [("יסודות", "#0E4652", "#0E4652", ["גזרת השלמים"])]
     assert '<span class="topic-example">כָּתַב, נִכְתַּב</span>' in html
     assert "לא במיקוד" not in html
 
@@ -248,20 +269,274 @@ def test_entry_screen_with_several_categories(test_client):
     assert "לא במיקוד" in pitz
 
 
-def test_start_shows_the_chosen_topic(client):
-    """Until task 5.3, choosing a topic shows a page with its name and a link back."""
-    response = client.post("/start/shlemim")
+# ---------------------------------------------------------------------------
+# The exam: starting, the question screen, answering, the card, and the end
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture()
+def student():
+    """A new browser: an app with a fixed seed, and a client of its own, so that every test starts without an exam."""
+    return create_app({"SECRET_KEY": "test-key", "TESTING": True, "SEED": 7}).test_client()
+
+
+def saved(client) -> dict:
+    """What the cookie of the client holds."""
+    with client.session_transaction() as cookie:
+        return dict(cookie)
+
+
+def answer_of(form, number: int, **change) -> dict:
+    """The form fields of the correct answer to question `number`, with the fields in `change` instead."""
+    data = {"question": str(number), "root": "-".join(form.root), "binyan": form.binyan,
+            "tense": form.tense, "person": form.person}
+    return {**data, **change}
+
+
+def current(client, forms):
+    """The form of the current question, and its number."""
+    exam = saved(client)["exam"]
+    return forms[exam["form_ids"][len(exam["answers"])]], len(exam["answers"]) + 1
+
+
+def test_start_saves_the_exam_and_goes_to_the_question(student, forms):
+    """Choosing a topic starts an exam of 10 forms of the topic, saves it, and sends the browser to the question."""
+    response = student.post("/start/shlemim")
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/exam/question"
+    cookie = saved(student)
+    assert cookie["blueprint"] == "shlemim"
+    assert cookie["exam"]["topic"] == "שלמים" and cookie["exam"]["answers"] == []
+    assert len(cookie["exam"]["form_ids"]) == 10
+    assert all(forms[form_id].topic == "שלמים" for form_id in cookie["exam"]["form_ids"])
+    assert cookie["session"] == {"shown": cookie["exam"]["form_ids"], "exams_by_topic": {"שלמים": 1}}
+
+
+def test_start_needs_a_post_and_a_known_topic(student):
+    """Opening the address without the form is not allowed (405), and an unknown topic is not found (404)."""
+    assert student.get("/start/shlemim").status_code == 405
+    assert student.post("/start/abc").status_code == 404
+
+
+def test_topic_without_a_blueprint_file_is_not_found():
+    """A topic of the list whose blueprint file does not exist (only possible in tests) is not found."""
+    client = create_app({"SECRET_KEY": "test-key", "TESTING": True, "TOPICS": TEST_TOPICS}).test_client()
+    assert client.post("/start/pn").status_code == 404
+
+
+def test_screens_of_the_exam_need_an_exam(student):
+    """Without an exam, the question, the card and the end send the browser to the entry screen."""
+    for path in ("/exam/question", "/exam/card", "/exam/end"):
+        response = student.get(path)
+        assert (response.status_code, response.headers["Location"]) == (302, "/"), path
+    response = student.post("/exam/question", data={"question": "1"})
+    assert response.headers["Location"] == "/"
+
+
+def test_question_screen(student, forms):
+    """The chip, ten segments with the first one current, the form, its sentence, and the four empty fields."""
+    student.post("/start/shlemim")
+    form, number = current(student, forms)
+    html = page(student, "/exam/question")
+    assert '<body class="wide">' in html
+    assert '<span class="chip">גזרת השלמים · שאלה 1 מתוך 10</span>' in html
+    assert re.findall(r'<li class="(seg[\w ]*)"></li>', html) == ["seg now"] + ["seg"] * 9
+    assert f'<div class="q-word">{form.voweled}</div>' in html
+    assert f"<b>{form.voweled}</b>" in re.search(r'<p class="q-sentence">(.*?)</p>', html).group(1)
+    assert '<input type="hidden" name="question" value="1">' in html
+    assert re.search(r'<input class="box root" id="root" name="root" type="text" value=""', html)
+    assert '<form class="answer" method="post" action="/exam/question" novalidate>' in html
+    boxes = re.search(r'<div class="messages" id="messages" aria-live="polite">(.*?)</div>', html, re.S).group(1)
+    assert re.findall(r'<p class="msg" data-kind="(\w+)" hidden><span class="bang" aria-hidden="true">!</span>'
+                      r'<span class="msg-text"></span></p>', boxes) == ["letters", "short", "combination", "missing"]
+    assert 'data-kind="server"' not in boxes
+    assert '<button class="button" type="submit">הגשה</button>' in html
+    assert 'src="/static/question.js"' in html
+
+
+def test_drop_down_lists(student):
+    """Each list starts with "בחירה" (chosen, with no value), and then its options in order."""
+    student.post("/start/shlemim")
+    html = page(student, "/exam/question")
+    for name, options in (("binyan", BINYANIM), ("tense", TENSES), ("person", PERSONS)):
+        select = re.search(rf'<select class="box" id="{name}" name="{name}">(.*?)</select>', html, re.S).group(1)
+        assert re.findall(r"<option([^>]*)>(.*?)</option>", select) == [
+            (' value="" selected', "בחירה")] + [("", option) for option in options], name
+
+
+def test_question_data_for_the_page(student):
+    """The page holds, as JSON, the 22 letters, the three messages and the messages of every wrong pair."""
+    assert question_data() == {
+        "letters": "".join(HEBREW_LETTERS),
+        "messages": {"letters": LETTERS_ONLY_MESSAGE, "short": SHORT_ROOT_MESSAGE, "missing": MISSING_FIELDS_MESSAGE},
+        "combinations": combination_messages(),
+    }
+    student.post("/start/shlemim")
+    html = page(student, "/exam/question")
+    text = re.search(r'<script id="question-data" type="application/json">(.*?)</script>', html, re.S).group(1)
+    assert json.loads(text) == question_data()
+
+
+def test_answer_goes_to_the_card(student, forms):
+    """A valid answer is saved, and the browser is sent to the card, which shows it."""
+    student.post("/start/shlemim")
+    form, number = current(student, forms)
+    response = student.post("/exam/question", data=answer_of(form, 1, binyan="פיעל" if form.binyan != "פיעל" else "קל"))
+    assert (response.status_code, response.headers["Location"]) == (302, "/exam/card")
+    assert len(saved(student)["exam"]["answers"]) == 1
+    html = page(student, "/exam/card")
+    assert '<span class="chip">גזרת השלמים · שאלה 1 מתוך 10</span>' in html
+    assert f'<div class="word">{form.voweled}</div>' in html
+    assert re.findall(r'<li class="tag (\w+)">', html) == ["correct", "wrong", "correct", "correct"]
+    assert '<div class="score" dir="ltr">7.5 / 10</div>' in html
+    assert '<a class="button" href="/exam/question">לשאלה הבאה ←</a>' in html
+    assert 'class="segments"' not in html
+
+
+def test_card_is_the_same_after_a_refresh(student, forms):
+    """Opening the card again shows the same card, and does not answer again."""
+    student.post("/start/shlemim")
+    form, number = current(student, forms)
+    student.post("/exam/question", data=answer_of(form, number))
+    assert page(student, "/exam/card") == page(student, "/exam/card")
+    assert len(saved(student)["exam"]["answers"]) == 1
+
+
+def test_card_shows_the_last_answer(student, forms):
+    """After two answers, the card is of the second form, with the second answer (here with a wrong binyan)."""
+    student.post("/start/shlemim")
+    first, number = current(student, forms)
+    student.post("/exam/question", data=answer_of(first, number))
+    second, number = current(student, forms)
+    wrong = "קל" if second.binyan != "קל" else "פיעל"
+    student.post("/exam/question", data=answer_of(second, number, binyan=wrong))
+    html = page(student, "/exam/card")
+    assert f'<div class="word">{second.voweled}</div>' in html
+    assert f'<li class="tag correct">שורש {"-".join(second.root)} ✓</li>' in html
+    assert f'<li class="tag wrong">בניין <s>{wrong}</s> ← {second.binyan}</li>' in html
+    assert "שאלה 2 מתוך 10" in html
+
+
+def test_answer_sent_twice_is_taken_once(student, forms):
+    """After "back", the same question sent again is not taken: the browser is sent to the card of the answer given."""
+    student.post("/start/shlemim")
+    form, number = current(student, forms)
+    student.post("/exam/question", data=answer_of(form, number))
+    response = student.post("/exam/question", data=answer_of(form, number, binyan="קל", root="א-ב-ג"))
+    assert response.headers["Location"] == "/exam/card"
+    exam = saved(student)["exam"]
+    assert len(exam["answers"]) == 1 and exam["answers"][0]["root"] == list(form.root)
+
+
+def test_answer_with_a_wrong_number_is_not_taken(student, forms):
+    """An answer marked with another question (or with none) is not taken, before any answer too."""
+    student.post("/start/shlemim")
+    form, number = current(student, forms)
+    for data in (answer_of(form, 2), {key: value for key, value in answer_of(form, 1).items() if key != "question"}):
+        response = student.post("/exam/question", data=data)
+        assert response.headers["Location"] == "/exam/question"
+    assert saved(student)["exam"]["answers"] == []
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"root": "ש-מ"}, MISSING_FIELDS_MESSAGE),
+    ({"root": "ש-מ-ר-ב-ג"}, SHORT_ROOT_MESSAGE),
+    ({"root": "ש-מ-ם"}, LETTERS_ONLY_MESSAGE),
+    ({"person": ""}, MISSING_FIELDS_MESSAGE),
+    ({"tense": "עתיד", "person": "נוכחים"}, 'בעתיד אין גוף "נוכחים", יש לבדוק שוב את הזמן או את הגוף.'),
+], ids=["short", "five", "final", "missing", "combination"])
+def test_answer_that_cannot_be_used(student, forms, change, message):
+    """An answer that the page would not send is checked again: the question comes back with the message,
+    with what was sent still in the fields, and nothing is saved."""
+    student.post("/start/shlemim")
+    form, number = current(student, forms)
+    data = answer_of(form, number, **change)
+    response = student.post("/exam/question", data=data)
+    assert response.status_code == 400
+    html = response.get_data(as_text=True)
+    assert (f'<p class="msg" data-kind="server"><span class="bang" aria-hidden="true">!</span>'
+            f'<span class="msg-text">{escape(message)}</span></p>') in html
+    assert f'value="{data["root"]}"' in html
+    if data["binyan"]:
+        assert f"<option selected>{data['binyan']}</option>" in html
+    assert saved(student)["exam"]["answers"] == []
+
+
+def test_progress_after_answers(student, forms):
+    """At question 4: three segments answered, the fourth current, and the chip says so."""
+    student.post("/start/shlemim")
+    for _ in range(3):
+        form, number = current(student, forms)
+        student.post("/exam/question", data=answer_of(form, number))
+    html = page(student, "/exam/question")
+    assert re.findall(r'<li class="(seg[\w ]*)"></li>', html) == ["seg done"] * 3 + ["seg now"] + ["seg"] * 6
+    assert "שאלה 4 מתוך 10" in html
+    assert '<input type="hidden" name="question" value="4">' in html
+
+
+def test_whole_exam_to_the_end(student, forms):
+    """After the tenth answer the card leads to the end, the question leads there too, and no answer is taken."""
+    student.post("/start/shlemim")
+    assert student.get("/exam/card").headers["Location"] == "/exam/question"
+    assert student.get("/exam/end").headers["Location"] == "/exam/question"
+    for _ in range(10):
+        form, number = current(student, forms)
+        assert student.post("/exam/question", data=answer_of(form, number)).headers["Location"] == "/exam/card"
+    html = page(student, "/exam/card")
+    assert "שאלה 10 מתוך 10" in html
+    assert '<a class="button" href="/exam/end">לסיום המבחן ←</a>' in html
+    assert student.get("/exam/question").headers["Location"] == "/exam/end"
+    assert student.post("/exam/question", data=answer_of(form, 11)).headers["Location"] == "/exam/card"
+    end = page(student, "/exam/end")
+    assert '<h1 class="page-title">המבחן הסתיים</h1>' in end
+    assert "מסך הסיום ייבנה במשימה 5.5." in end
+    assert len(saved(student)["exam"]["answers"]) == 10
+
+
+def test_card_before_any_answer_goes_to_the_question(student):
+    """Right after the start there is no card yet, and no end."""
+    student.post("/start/shlemim")
+    assert student.get("/exam/card").headers["Location"] == "/exam/question"
+    assert student.get("/exam/end").headers["Location"] == "/exam/question"
+
+
+def test_three_exams_and_then_the_message(student):
+    """Three exams in a topic, each with new forms; the fourth start shows the message instead, and keeps the exam."""
+    shown = []
+    for _ in range(3):
+        assert student.post("/start/shlemim").status_code == 302
+        shown += saved(student)["exam"]["form_ids"]
+    assert len(set(shown)) == 30
+    before = saved(student)
+    response = student.post("/start/shlemim")
     assert response.status_code == 200
     html = response.get_data(as_text=True)
-    assert '<h1 class="page-title">נבחר הנושא: גזרת השלמים</h1>' in html
-    assert "מסך השאלה ייבנה במשימה 5.3." in html
+    assert f'<p class="page-intro">{LIMIT_MESSAGE}</p>' in html
+    assert '<h1 class="page-title">גזרת השלמים</h1>' in html
     assert 'href="/"' in html
+    assert saved(student) == before
+    assert LIMIT_MESSAGE == "סיימת את כל המבחנים בנושא הזה. כדי להיבחן בו שוב, יש לסגור את הדפדפן ולפתוח את האתר מחדש."
 
 
-def test_start_needs_a_post_and_a_known_topic(client):
-    """Opening the address without the form is not allowed (405), and an unknown topic is not found (404)."""
-    assert client.get("/start/shlemim").status_code == 405
-    assert client.post("/start/abc").status_code == 404
+def test_new_exam_replaces_the_one_in_progress(student, forms):
+    """Choosing a topic again in the middle of an exam starts a new exam from question 1."""
+    student.post("/start/shlemim")
+    form, number = current(student, forms)
+    student.post("/exam/question", data=answer_of(form, number))
+    first = saved(student)["exam"]["form_ids"]
+    student.post("/start/shlemim")
+    exam = saved(student)["exam"]
+    assert exam["answers"] == [] and not set(exam["form_ids"]) & set(first)
+
+
+def test_same_seed_same_exam():
+    """With the same seed, two new browsers get the same exam (tests rely on it); without a seed, the app picks."""
+    def first_exam(config):
+        client = create_app({"SECRET_KEY": "test-key", "TESTING": True, **config}).test_client()
+        client.post("/start/shlemim")
+        return saved(client)["exam"]["form_ids"]
+    assert first_exam({"SEED": 3}) == first_exam({"SEED": 3})
+    assert create_app({"SECRET_KEY": "test-key"}).config["SEED"] is None
 
 
 # ---------------------------------------------------------------------------
@@ -279,11 +554,15 @@ def test_every_card_shows_the_table_of_its_form(client, forms):
 
 
 def test_top_of_the_card(client):
-    """The word, the gizra line under it, and the score, with no ".0"."""
+    """The word, its sentence under it with the word bold, the gizra line, and the score with its label and no ".0"."""
     html = page(client, "/card/V20")
-    assert '<div class="word">אֶשְׁתַּדֵּל</div>' in html
-    assert '<div class="gizra">גזרת שלמים</div>' in html
-    assert '<div class="score" dir="ltr">5 / 10</div>' in html
+    top = re.search(r'<header class="card-top">(.*?)</header>', html, re.S).group(1)
+    assert re.findall(r'class="([\w-]+)"', top) == ["word", "card-sentence", "gizra", "score-box", "score-label", "score"]
+    assert '<div class="word">אֶשְׁתַּדֵּל</div>' in top
+    assert '<p class="card-sentence"><b>אֶשְׁתַּדֵּל</b> להגיע בזמן.</p>' in top
+    assert '<div class="gizra">גזרת השלמים</div>' in top
+    assert '<span class="score-label">ניקוד בשאלה</span>' in top
+    assert '<div class="score" dir="ltr">5 / 10</div>' in top
 
 
 def test_demo_card_has_two_red_tags(client):
@@ -327,16 +606,18 @@ def test_empty_cell_shows_a_dash(client):
 
 
 def test_sentence_bolds_the_form(client):
-    """The sentence box starts with "משפט:", and the form is bold inside the sentence."""
+    """The sentence is under the word, with the form bold inside it, and no box or label under the table."""
     html = page(client, "/card/V21")
-    assert ('<p class="sentence"><span class="label">משפט:</span> מהר, <b>הִתְלַבֵּשׁ</b> '
-            'וצא החוצה אל ההסעה.</p>') in html
+    assert '<p class="card-sentence">מהר, <b>הִתְלַבֵּשׁ</b> וצא החוצה אל ההסעה.</p>' in html
+    assert 'class="sentence"' not in html and "משפט:" not in html
 
 
 def test_note_only_when_the_form_has_one(client):
-    """הִתְלַבֵּשׁ (V21) has a special note under the sentence; אֶשְׁתַּדֵּל (V20) has none."""
+    """הִתְלַבֵּשׁ (V21) has a special note at the bottom of the card; אֶשְׁתַּדֵּל (V20) has none."""
     note = '<p class="note"><span class="label">הערה:</span> צורה זו מתאימה גם לעבר נסתר. משפט ההקשר מכריע.</p>'
-    assert note in page(client, "/card/V21")
+    html = page(client, "/card/V21")
+    assert note in html
+    assert html.index('class="breakdown"') < html.index(note) < html.index("</article>")
     assert 'class="note"' not in page(client, "/card/V20")
 
 
@@ -355,3 +636,33 @@ def test_every_file_the_styles_use_is_served(client):
         assert response.status_code == 200, name
         assert response.data[:4] == b"wOF2", name   # every woff2 file starts with these four bytes
     assert client.get("/static/fonts/OFL.txt").status_code == 200
+    assert client.get("/static/question.js").status_code == 200
+
+
+def css_rule(css: str, selector: str) -> str:
+    """The body of the first rule in the styles with exactly this selector."""
+    return re.search(r"(?:^|\n)" + re.escape(selector) + r" \{([^}]*)\}", css).group(1)
+
+
+def test_design_of_the_messages(client):
+    """The agreed messages: small white boxes as wide as their text, red text, a thin red frame, square corners;
+    and a red frame on a field to fix."""
+    css = page(client, "/static/style.css")
+    assert "align-items: flex-start" in css_rule(css, ".messages")
+    box = css_rule(css, ".msg")
+    for part in ("display: inline-flex", "background: #FFFFFF", "color: var(--red)",
+                 "border: 1px solid var(--red)", "border-radius: 0"):
+        assert part in box, part
+    assert "border-color: var(--red)" in css_rule(css, ".box.err, .box.err:focus")
+    assert "--red: #9B2226" in css_rule(css, ":root")
+
+
+def test_design_of_the_card(client):
+    """The agreed design: equal columns, a thin black line under each column's head, black tags, pale columns."""
+    css = page(client, "/static/style.css")
+    assert "align-items: stretch" in css_rule(css, ".breakdown")
+    assert "border-bottom: 1px solid var(--ink)" in css_rule(css, ".part-head")
+    assert "border-top: 0" in css_rule(css, ".rule:first-child")
+    assert "color: var(--ink)" in css_rule(css, ".tag")
+    assert "background: var(--teal-pale)" in css_rule(css, ".part")
+    assert "--page-bg: #E2EDEE" in css_rule(css, ":root")

@@ -1,0 +1,2 @@
+{# The place of the exam, on the top bar of the question and of its card: the topic, and "שאלה 4 מתוך 10". #}
+<span class="chip">{% if topic %}{{ topic.name }} · {% endif %}שאלה {{ number }} מתוך {{ total }}</span>

@@ -1,0 +1,14 @@
+{# The card after a question of the exam, and the way on: to the next question, or to the end after the last. #}
+{% extends "base.html" %}
+{% block title %}Shoresh – {{ card.word }}{% endblock %}
+{% block chip %}{% include "_chip.html" %}{% endblock %}
+{% block content %}
+  {% include "_card.html" %}
+  <div class="actions">
+    {% if finished %}
+    <a class="button" href="{{ url_for('exam_end') }}">לסיום המבחן ←</a>
+    {% else %}
+    <a class="button" href="{{ url_for('question') }}">לשאלה הבאה ←</a>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -76,7 +76,7 @@ def combination_error(tense: str, person: str) -> str | None:
         problem = f"{TENSE_IN_SENTENCE[tense]} אין פועל ללא גוף"
     else:
         problem = f'{TENSE_IN_SENTENCE[tense]} אין גוף "{person}"'
-    return f"{problem}, כדאי לבדוק שוב את הזמן או את הגוף."
+    return f"{problem}, יש לבדוק שוב את הזמן או את הגוף."
 
 
 def root_text(root: tuple[str, ...]) -> str:

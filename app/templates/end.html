@@ -1,0 +1,9 @@
+{# The end of an exam, until task 5.5 builds the end screen. #}
+{% extends "base.html" %}
+{% block width %}narrow{% endblock %}
+{% block title %}Shoresh – סוף המבחן{% endblock %}
+{% block content %}
+  <h1 class="page-title">המבחן הסתיים</h1>
+  <p class="page-intro">מסך הסיום ייבנה במשימה 5.5.</p>
+  <p><a href="{{ url_for('index') }}">חזרה למסך הכניסה</a></p>
+{% endblock %}

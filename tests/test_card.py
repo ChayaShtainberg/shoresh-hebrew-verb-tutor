@@ -102,11 +102,14 @@ def test_every_field_wrong():
 
 
 @pytest.mark.parametrize("gizrot, line", [
-    (("שלמים",), "גזרת שלמים"),
+    (("שלמים",), "גזרת השלמים"),
+    (("פ״נ",), "גזרת פ״נ"),
+    (('ל"י',), 'גזרת ל"י'),
     (("פ״נ", "ל״י"), "גזרות פ״נ, ל״י"),
+    (("שלמים", "ל׳"), "גזרות השלמים, ל׳"),
 ])
 def test_gizra_line(gizrot, line):
-    """One gizra: "גזרת ...". Two gizrot: "גזרות ..." with a comma between them."""
+    """One gizra: "גזרת ...". Two gizrot: "גזרות ..." with a comma. A word gets ה, and an abbreviation does not."""
     assert gizra_line(gizrot) == line
     assert card_for(replace(MITSTALEMET, gizrot=gizrot)).gizra_line == line
 
