@@ -6,19 +6,12 @@ import re
 import pytest
 from markupsafe import escape
 
-from app import (
-    LIMIT_MESSAGE,
-    MISSING_KEY_MESSAGE,
-    correct_answer,
-    create_app,
-    demo_answer,
-    number,
-    question_data,
-    topic_categories,
-)
+from flask import render_template
+
+from app import LIMIT_MESSAGE, MISSING_KEY_MESSAGE, create_app, number, question_data, topic_categories
 from shoresh.answers import LETTERS_ONLY_MESSAGE, MISSING_FIELDS_MESSAGE, SHORT_ROOT_MESSAGE, combination_messages
 from shoresh.card import build_card
-from shoresh.grading import grade
+from shoresh.grading import Answer, grade
 from shoresh.hebrew import HEBREW_LETTERS
 from shoresh.loader import load_data, load_topics
 from shoresh.models import BINYANIM, PERSONS, TENSES, CategoryColor, Topic, TopicList
@@ -64,6 +57,25 @@ def columns(html: str) -> list:
     return result
 
 
+def correct(form) -> Answer:
+    """The correct answer to the form."""
+    return Answer(form.root, form.binyan, form.tense, form.person)
+
+
+def two_mistakes(form) -> Answer:
+    """An answer with two mistakes, so that a card has red tags too: the root reversed, and the next binyan."""
+    next_binyan = BINYANIM[(BINYANIM.index(form.binyan) + 1) % len(BINYANIM)]
+    return Answer(tuple(reversed(form.root)), next_binyan, form.tense, form.person)
+
+
+def card_page(app, form, answer, number: int = 4, finished: bool = False) -> str:
+    """The card screen of the form after the answer, as the template writes it (question 4 of 10 by default)."""
+    card = build_card(form, grade(form, answer), app.config["CONTENT"].rules)
+    with app.test_request_context():
+        return render_template("exam_card.html", card=card, topic=app.config["TOPICS"].topics[0],
+                               number=number, total=10, finished=finished)
+
+
 def expected_columns(card) -> list:
     """The columns that the card holds, escaped the way the template writes them."""
     return [(str(escape(column.cell)), [(str(escape(rule.text)), rule.star) for rule in column.rules])
@@ -107,19 +119,15 @@ def test_number_has_no_needless_point(value, text):
     assert number(value) == text
 
 
-def test_demo_answer_has_two_mistakes(forms):
-    """The demo answer reverses the root and takes the next binyan; the tense and the person stay correct."""
-    answer = demo_answer(forms["V20"])
+def test_two_mistakes_helper(forms):
+    """The helper of these tests: the root reversed and the next binyan are wrong; the tense and the person are right."""
+    answer = two_mistakes(forms["V20"])
     assert (answer.root, answer.binyan, answer.tense, answer.person) == (("ל", "ד", "ש"), "הפעיל", "עתיד", "מדבר/ת")
-    assert demo_answer(forms["V28"]).binyan == "קל"   # after the last binyan (הופעל) comes the first
+    assert two_mistakes(forms["V28"]).binyan == "קל"   # after the last binyan (הופעל) comes the first
     for form in forms.values():
-        statuses = [result.status.value for result in grade(form, demo_answer(form)).fields]
+        statuses = [result.status.value for result in grade(form, two_mistakes(form)).fields]
         assert statuses == ["wrong", "wrong", "correct", "correct"], form.id
-
-
-def test_correct_answer_gets_every_point(forms):
-    """The correct answer gets 10 points in every form."""
-    assert all(grade(form, correct_answer(form)).total == 10 for form in forms.values())
+    assert all(grade(form, correct(form)).total == 10 for form in forms.values())
 
 
 # ---------------------------------------------------------------------------
@@ -127,43 +135,29 @@ def test_correct_answer_gets_every_point(forms):
 # ---------------------------------------------------------------------------
 
 
-def test_pages_are_hebrew_from_right_to_left(client):
+def test_pages_are_hebrew_from_right_to_left(student, forms):
     """Every page comes from the base template: Hebrew, right to left, sized for phones, with the styles,
-    the top bar with the site's name, and the white sheet."""
-    for path in ("/", "/cards", "/card/V0"):
-        html = page(client, path)
-        assert '<html lang="he" dir="rtl">' in html
+    the top bar with the site's name, and the white sheet. The entry screen is narrow, the exam's screens wide."""
+    pages = {"/": page(student, "/")}
+    student.post("/start/shlemim")
+    pages["/exam/question"] = page(student, "/exam/question")
+    form, number = current(student, forms)
+    student.post("/exam/question", data=answer_of(form, number))
+    pages["/exam/card"] = page(student, "/exam/card")
+    for path, html in pages.items():
+        assert '<html lang="he" dir="rtl">' in html, path
         assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in html
         assert 'href="/static/style.css"' in html
         assert '<span class="brand">Shoresh</span>' in html
         assert '<div class="sheet">' in html
+    assert '<body class="narrow">' in pages["/"]
+    assert '<body class="wide">' in pages["/exam/question"] and '<body class="wide">' in pages["/exam/card"]
 
 
-def test_entry_screen_is_narrower(client):
-    """The entry screen is narrow, and the question, the card and the prototype are wide."""
-    assert '<body class="narrow">' in page(client, "/")
-    assert '<body class="wide">' in page(client, "/card/V0")
-
-
-def test_cards_list_links_to_every_form(client, forms):
-    """The prototype's list (/cards) has one link to the card of every form, with the form itself."""
-    html = page(client, "/cards")
-    assert re.findall(r'href="/card/(V\d+)"', html) == list(forms)
-    assert all(form.voweled in html for form in forms.values())
-
-
-def test_unknown_form_is_not_found(client):
-    """A form id that does not exist gives "404 Not Found"."""
-    assert client.get("/card/V99").status_code == 404
-
-
-def test_links_to_the_other_answer(client):
-    """The demo card links to the correct answer, the correct card back to the demo, and both to the list."""
-    demo = page(client, "/card/V20")
-    correct = page(client, "/card/V20?correct=1")
-    assert 'href="/card/V20?correct=1"' in demo
-    assert 'href="/card/V20"' in correct and "correct=1" not in correct
-    assert 'href="/cards"' in demo and 'href="/cards"' in correct
+def test_prototype_pages_are_gone(client):
+    """The prototype of task 5.1 (/cards, /card/<id>) was removed in task 5.4."""
+    assert client.get("/cards").status_code == 404
+    assert client.get("/card/V20").status_code == 404
 
 
 # ---------------------------------------------------------------------------
@@ -175,7 +169,7 @@ COLORS = tuple(CategoryColor(f"#00000{number}", f"#11111{number}") for number in
 
 def topic(category: str, name: str, blueprint: str, in_focus: bool = True) -> Topic:
     """A topic for the tests of the entry screen."""
-    return Topic(category=category, name=name, example=f"דוגמה ל{name}", blueprint=blueprint, in_focus=in_focus)
+    return Topic(category=category, name=name, blueprint=blueprint, in_focus=in_focus)
 
 
 # Three categories, one topic not in focus. The blueprints do not need files: only the real topics are checked.
@@ -240,10 +234,11 @@ def test_topic_list_starts_closed(client):
 
 
 def test_entry_screen_shows_the_real_topics(client):
-    """Today: one category, יסודות, in the first (darkest) shade, with גזרת השלמים, its example, and no label."""
+    """Today: one category, יסודות, in the first (darkest) shade, with גזרת השלמים alone (no example), and no label."""
     html = page(client, "/")
     assert categories(html) == [("יסודות", "#0E4652", "#0E4652", ["גזרת השלמים"])]
-    assert '<span class="topic-example">כָּתַב, נִכְתַּב</span>' in html
+    assert "topic-example" not in html and "כָּתַב" not in html
+    assert '<button class="topic" type="submit">\n              <span class="topic-name">גזרת השלמים</span>' in html
     assert "לא במיקוד" not in html
 
 
@@ -345,12 +340,16 @@ def test_question_screen(student, forms):
     assert f"<b>{form.voweled}</b>" in re.search(r'<p class="q-sentence">(.*?)</p>', html).group(1)
     assert '<input type="hidden" name="question" value="1">' in html
     assert re.search(r'<input class="box root" id="root" name="root" type="text" value=""', html)
-    assert '<form class="answer" method="post" action="/exam/question" novalidate>' in html
+    assert f'<form class="answer" method="post" action="/exam/question" data-form="{form.id}" novalidate>' in html
     boxes = re.search(r'<div class="messages" id="messages" aria-live="polite">(.*?)</div>', html, re.S).group(1)
     assert re.findall(r'<p class="msg" data-kind="(\w+)" hidden><span class="bang" aria-hidden="true">!</span>'
                       r'<span class="msg-text"></span></p>', boxes) == ["letters", "short", "combination", "missing"]
     assert 'data-kind="server"' not in boxes
     assert '<button class="button" type="submit">הגשה</button>' in html
+    locked = re.search(r'<div class="locked-row" hidden>(.*?)</div>', html, re.S).group(1)
+    assert '<p class="locked-note">כבר ענית על השאלה הזו, ואי אפשר לשנות את התשובה.</p>' in locked
+    assert '<a class="button" href="/exam/card">לכרטיסייה ←</a>' in locked
+    assert 'class="gizra"' not in html and 'class="score' not in html
     assert 'src="/static/question.js"' in html
 
 
@@ -386,11 +385,12 @@ def test_answer_goes_to_the_card(student, forms):
     assert len(saved(student)["exam"]["answers"]) == 1
     html = page(student, "/exam/card")
     assert '<span class="chip">גזרת השלמים · שאלה 1 מתוך 10</span>' in html
-    assert f'<div class="word">{form.voweled}</div>' in html
+    assert f'<div class="q-word">{form.voweled}</div>' in html
     assert re.findall(r'<li class="tag (\w+)">', html) == ["correct", "wrong", "correct", "correct"]
     assert '<div class="score" dir="ltr">7.5 / 10</div>' in html
-    assert '<a class="button" href="/exam/question">לשאלה הבאה ←</a>' in html
-    assert 'class="segments"' not in html
+    assert re.search(r'<div class="card-actions">\s*<a class="button" href="/exam/question">לשאלה הבאה ←</a>', html)
+    assert re.findall(r'<li class="(seg[\w ]*)"></li>', html) == ["seg now"] + ["seg"] * 9
+    assert 'src="/static/card.js"' in html
 
 
 def test_card_is_the_same_after_a_refresh(student, forms):
@@ -411,7 +411,7 @@ def test_card_shows_the_last_answer(student, forms):
     wrong = "קל" if second.binyan != "קל" else "פיעל"
     student.post("/exam/question", data=answer_of(second, number, binyan=wrong))
     html = page(student, "/exam/card")
-    assert f'<div class="word">{second.voweled}</div>' in html
+    assert f'<div class="q-word">{second.voweled}</div>' in html
     assert f'<li class="tag correct">שורש {"-".join(second.root)} ✓</li>' in html
     assert f'<li class="tag wrong">בניין <s>{wrong}</s> ← {second.binyan}</li>' in html
     assert "שאלה 2 מתוך 10" in html
@@ -544,30 +544,46 @@ def test_same_seed_same_exam():
 # ---------------------------------------------------------------------------
 
 
-def test_every_card_shows_the_table_of_its_form(client, forms):
+def test_every_card_shows_the_table_of_its_form(app, forms):
     """For every form, after both answers, the five columns hold exactly the card's cells and rules, in order."""
     rules = load_data().rules
     for form in forms.values():
-        for query, answer in (("", demo_answer(form)), ("?correct=1", correct_answer(form))):
-            html = page(client, f"/card/{form.id}{query}")
+        for answer in (two_mistakes(form), correct(form)):
+            html = card_page(app, form, answer)
             assert columns(html) == expected_columns(build_card(form, grade(form, answer), rules)), form.id
 
 
-def test_top_of_the_card(client):
-    """The word, its sentence under it with the word bold, the gizra line, and the score with its label and no ".0"."""
-    html = page(client, "/card/V20")
-    top = re.search(r'<header class="card-top">(.*?)</header>', html, re.S).group(1)
-    assert re.findall(r'class="([\w-]+)"', top) == ["word", "card-sentence", "gizra", "score-box", "score-label", "score"]
-    assert '<div class="word">אֶשְׁתַּדֵּל</div>' in top
-    assert '<p class="card-sentence"><b>אֶשְׁתַּדֵּל</b> להגיע בזמן.</p>' in top
-    assert '<div class="gizra">גזרת השלמים</div>' in top
-    assert '<span class="score-label">ניקוד בשאלה</span>' in top
-    assert '<div class="score" dir="ltr">5 / 10</div>' in top
+def test_top_of_the_card_is_the_top_of_the_question(app, forms, student):
+    """The card starts with the question's own top (_head.html), so it does not move: the ten segments, the word
+    and its sentence. Only the gizra line (under the sentence) and the score (on the other side) are added."""
+    html = card_page(app, forms["V20"], two_mistakes(forms["V20"]))
+    assert re.findall(r'<li class="(seg[\w ]*)"></li>', html) == ["seg done"] * 3 + ["seg now"] + ["seg"] * 6
+    head = re.search(r'<div class="q-head">(.*?)</div>\s*<article class="card">', html, re.S).group(1)
+    assert re.findall(r'class="([\w-]+)"', head) == ["q-word", "q-sentence", "gizra", "score-box", "score-label", "score"]
+    assert '<div class="q-word">אֶשְׁתַּדֵּל</div>' in head
+    assert '<p class="q-sentence"><b>אֶשְׁתַּדֵּל</b> להגיע בזמן.</p>' in head
+    assert '<div class="gizra">גזרת השלמים</div>' in head
+    assert '<span class="score-label">ניקוד בשאלה</span>' in head
+    assert '<div class="score" dir="ltr">5 / 10</div>' in head
+    # the question screen has the same top, without the gizra and the score
+    student.post("/start/shlemim")
+    question = page(student, "/exam/question")
+    question_head = re.search(r'<div class="q-head">(.*?)</div>\s*<form', question, re.S).group(1)
+    assert re.findall(r'class="([\w-]+)"', question_head) == ["q-word", "q-sentence"]
 
 
-def test_demo_card_has_two_red_tags(client):
+def test_card_has_no_top_of_its_own(app, forms):
+    """The card's body starts with the tags: the old top (card-top, word, card-sentence) is gone."""
+    html = card_page(app, forms["V20"], correct(forms["V20"]))
+    article = re.search(r'<article class="card">(.*?)</article>', html, re.S).group(1)
+    assert article.lstrip().startswith('<ul class="tags">')
+    for old in ("card-top", 'class="word"', "card-sentence"):
+        assert old not in html, old
+
+
+def test_card_with_two_mistakes_has_two_red_tags(app, forms):
     """The root and the binyan are red, with the student's answer struck out; the tense and the person are green."""
-    html = page(client, "/card/V20")
+    html = card_page(app, forms["V20"], two_mistakes(forms["V20"]))
     tags = re.findall(r'<li class="tag (\w+)">(.*?)</li>', html)
     assert tags == [
         ("wrong", "שורש <s>ל-ד-ש</s> ← ש-ד-ל"),
@@ -577,48 +593,58 @@ def test_demo_card_has_two_red_tags(client):
     ]
 
 
-def test_correct_card_is_all_green(client):
+def test_correct_card_is_all_green(app, forms):
     """After the correct answer: four green tags and 10 / 10."""
-    html = page(client, "/card/V20?correct=1")
+    html = card_page(app, forms["V20"], correct(forms["V20"]))
     assert re.findall(r'<li class="tag (\w+)">', html) == ["correct"] * 4
     assert '<li class="tag correct">שורש ש-ד-ל ✓</li>' in html
     assert '<div class="score" dir="ltr">10 / 10</div>' in html
 
 
-def test_star_rule_has_its_frame(client):
+def test_star_rule_has_its_frame(app, forms):
     """The ★ rule of שיכול (T6) is in the column of פ', with the star, and it is the card's only ★ rule."""
-    html = page(client, "/card/V20")
+    html = card_page(app, forms["V20"], two_mistakes(forms["V20"]))
     pe_cell, pe_rules = columns(html)[1]
     assert pe_cell == "שְׁתַּ"
     assert [star for _text, star in pe_rules] == [False, True, False]
     assert html.count('class="rule star"') == 1
 
 
-def test_rule_text_is_escaped(client):
+def test_rule_text_is_escaped(app, forms):
     """Quotes in a rule are written as HTML entities, and the text reads the same in the browser."""
-    html = page(client, "/card/V20")
+    html = card_page(app, forms["V20"], two_mistakes(forms["V20"]))
     assert "<li class=\"rule\">בעתיד יש תמיד תחילית (מוספיות אית&#34;נ)</li>" in html
 
 
-def test_empty_cell_shows_a_dash(client):
+def test_empty_cell_shows_a_dash(app, forms):
     """The suffix of אֶשְׁתַּדֵּל is empty, so its column shows "—"."""
-    assert columns(page(client, "/card/V20"))[4][0] == "—"
+    assert columns(card_page(app, forms["V20"], correct(forms["V20"])))[4][0] == "—"
 
 
-def test_sentence_bolds_the_form(client):
+def test_sentence_bolds_the_form(app, forms):
     """The sentence is under the word, with the form bold inside it, and no box or label under the table."""
-    html = page(client, "/card/V21")
-    assert '<p class="card-sentence">מהר, <b>הִתְלַבֵּשׁ</b> וצא החוצה אל ההסעה.</p>' in html
+    html = card_page(app, forms["V21"], correct(forms["V21"]))
+    assert '<p class="q-sentence">מהר, <b>הִתְלַבֵּשׁ</b> וצא החוצה אל ההסעה.</p>' in html
     assert 'class="sentence"' not in html and "משפט:" not in html
 
 
-def test_note_only_when_the_form_has_one(client):
+def test_note_only_when_the_form_has_one(app, forms):
     """הִתְלַבֵּשׁ (V21) has a special note at the bottom of the card; אֶשְׁתַּדֵּל (V20) has none."""
     note = '<p class="note"><span class="label">הערה:</span> צורה זו מתאימה גם לעבר נסתר. משפט ההקשר מכריע.</p>'
-    html = page(client, "/card/V21")
+    html = card_page(app, forms["V21"], correct(forms["V21"]))
     assert note in html
     assert html.index('class="breakdown"') < html.index(note) < html.index("</article>")
-    assert 'class="note"' not in page(client, "/card/V20")
+    assert 'class="note"' not in card_page(app, forms["V20"], correct(forms["V20"]))
+
+
+def test_button_under_the_card(app, forms):
+    """"לשאלה הבאה" (or "לסיום המבחן" after the last question) is in its strip after the card, with card.js."""
+    html = card_page(app, forms["V20"], correct(forms["V20"]))
+    assert re.search(r'</article>\s*<div class="card-actions">\s*<a class="button" href="/exam/question">לשאלה הבאה ←</a>', html)
+    last = card_page(app, forms["V20"], correct(forms["V20"]), number=10, finished=True)
+    assert '<a class="button" href="/exam/end">לסיום המבחן ←</a>' in last
+    assert re.findall(r'<li class="(seg[\w ]*)"></li>', last) == ["seg done"] * 9 + ["seg now"]
+    assert 'src="/static/card.js"' in html
 
 
 # ---------------------------------------------------------------------------
@@ -637,6 +663,7 @@ def test_every_file_the_styles_use_is_served(client):
         assert response.data[:4] == b"wOF2", name   # every woff2 file starts with these four bytes
     assert client.get("/static/fonts/OFL.txt").status_code == 200
     assert client.get("/static/question.js").status_code == 200
+    assert client.get("/static/card.js").status_code == 200
 
 
 def css_rule(css: str, selector: str) -> str:
@@ -655,6 +682,26 @@ def test_design_of_the_messages(client):
         assert part in box, part
     assert "border-color: var(--red)" in css_rule(css, ".box.err, .box.err:focus")
     assert "--red: #9B2226" in css_rule(css, ":root")
+
+
+def test_design_of_the_fields(client):
+    """The field the student is in: a very light teal background and no thicker frame. A field to fix keeps its
+    red frame of 2 pixels (1 + 1 inside) also while the student is in it."""
+    css = page(client, "/static/style.css")
+    focus = css_rule(css, ".box:focus")
+    assert "background: var(--teal-focus)" in focus and "outline: none" in focus and "border" not in focus
+    assert "--teal-focus: #F1F8F9" in css_rule(css, ":root")
+    assert "box-shadow: inset 0 0 0 1px var(--red)" in css_rule(css, ".box.err, .box.err:focus")
+
+
+def test_design_of_the_button_strip(client):
+    """The strip of "לשאלה הבאה" sticks to the bottom of the screen, white, with a shadow only while it floats."""
+    css = page(client, "/static/style.css")
+    strip = css_rule(css, ".card-actions")
+    for part in ("position: sticky", "bottom: 0", "background: #FFFFFF"):
+        assert part in strip, part
+    assert "box-shadow" not in strip and "border-top" not in strip
+    assert "box-shadow" in css_rule(css, ".card-actions.floating")
 
 
 def test_design_of_the_card(client):

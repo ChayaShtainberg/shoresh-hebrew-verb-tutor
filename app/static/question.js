@@ -20,6 +20,10 @@
    and the tense and the person together, once they go together.
    The form is not sent until every field is complete and the tense has the person.
 
+   Back on a question already answered (with the browser's "back"), the fields show the answer, locked, and
+   instead of "הגשה" there is the way to the card. The answer is kept in the browser's sessionStorage when it
+   is sent, under the form's id (a form is never asked twice in a session).
+
    The letters and the messages come from the server (shoresh.answers), in the page's "question-data". */
 
 "use strict";
@@ -230,6 +234,7 @@
       }
     });
     if (marked.size === 0 && !message) {
+      remember();
       return;
     }
     event.preventDefault();
@@ -243,6 +248,72 @@
       show("missing", data.messages.missing);
     }
     updateFrames();
+  });
+
+  // ---- A question already answered ----
+
+  const KEY = "answered-" + form.dataset.form;
+
+  // Keep the answer that is being sent. Some browsers do not allow sessionStorage; then nothing is kept.
+  function remember() {
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({
+        root: root.value, binyan: binyan.value, tense: tense.value, person: person.value,
+      }));
+    } catch (error) {
+      // Without sessionStorage the page is not locked, and the server still takes no second answer.
+    }
+  }
+
+  function answered() {
+    try {
+      return JSON.parse(sessionStorage.getItem(KEY));
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function forget() {
+    try {
+      sessionStorage.removeItem(KEY);
+    } catch (error) {
+      // Nothing to forget.
+    }
+  }
+
+  // Show the answer that was sent, in fields that cannot be changed, and the way to the card.
+  function lock(values) {
+    root.value = values.root;
+    binyan.value = values.binyan;
+    tense.value = values.tense;
+    person.value = values.person;
+    marked.clear();
+    fields.forEach(function (field) {
+      field.disabled = true;
+      field.classList.remove("err", "empty");
+    });
+    document.querySelectorAll(".msg").forEach(function (message) { message.hidden = true; });
+    form.classList.add("locked");
+    form.querySelector(".actions").hidden = true;
+    form.querySelector(".locked-row").hidden = false;
+  }
+
+  // Whether the page came back with "back" or "forward", from the browser's memory or its cache.
+  function fromHistory(event) {
+    if (event.persisted) {
+      return true;
+    }
+    const entries = performance.getEntriesByType ? performance.getEntriesByType("navigation") : [];
+    return entries.length > 0 && entries[0].type === "back_forward";
+  }
+
+  window.addEventListener("pageshow", function (event) {
+    const values = answered();
+    if (values && fromHistory(event)) {
+      lock(values);
+    } else if (values) {
+      forget();   // the page came from the server, so its question was not answered yet
+    }
   });
 
   updateFrames();

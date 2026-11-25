@@ -430,7 +430,7 @@ def test_real_topics():
     """The real file: the five shades of teal in their order, and one topic, גזרת השלמים, in focus."""
     topics = load_topics()
     assert topics.colors == CHOSEN_COLORS
-    assert topics.topics == (Topic("יסודות", "גזרת השלמים", "כָּתַב, נִכְתַּב", "shlemim", True),)
+    assert topics.topics == (Topic("יסודות", "גזרת השלמים", "shlemim", True),)
 
 
 def write_topics(folder, topics, colors=2, blueprints=("shlemim", "pn")):
@@ -447,7 +447,7 @@ def write_topics(folder, topics, colors=2, blueprints=("shlemim", "pn")):
 
 def item(category, name, blueprint, **more):
     """One topic as it is written in topics.json."""
-    return {"category": category, "name": name, "example": "דוגמה", "blueprint": blueprint, **more}
+    return {"category": category, "name": name, "blueprint": blueprint, **more}
 
 
 def test_topics_are_read_with_in_focus(tmp_path):

@@ -7,6 +7,6 @@
     {"strip": "#7DBDC6", "text": "#4F787E"}
   ],
   "topics": [
-    {"category": "יסודות", "name": "גזרת השלמים", "example": "כָּתַב, נִכְתַּב", "blueprint": "shlemim"}
+    {"category": "יסודות", "name": "גזרת השלמים", "blueprint": "shlemim"}
   ]
 }

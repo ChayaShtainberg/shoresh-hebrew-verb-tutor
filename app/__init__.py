@@ -1,4 +1,4 @@
-"""The Shoresh website, built with Flask: the entry screen, the exam's questions and cards, and a prototype of the card.
+"""The Shoresh website, built with Flask: the entry screen, and the exam's questions and cards.
 
 Run from the project root:
     flask --app app run --debug
@@ -42,10 +42,10 @@ from shoresh.exam import (
     start_exam,
     submit_answer,
 )
-from shoresh.grading import Answer, grade
+from shoresh.grading import grade
 from shoresh.hebrew import HEBREW_LETTERS
 from shoresh.loader import BLUEPRINTS_DIR, load_blueprint, load_data, load_topics
-from shoresh.models import BINYANIM, CategoryColor, Form, Topic, TopicList
+from shoresh.models import CategoryColor, Form, Topic, TopicList
 
 # Shown when SECRET_KEY is missing: the app does not start without it.
 MISSING_KEY_MESSAGE = ("חסר המפתח SECRET_KEY. יש ליצור בתיקיית הפרויקט קובץ .env לפי הקובץ .env.example, "
@@ -77,17 +77,6 @@ def topic_categories(topic_list: TopicList) -> tuple[Category, ...]:
 def number(value: float) -> str:
     """A score without a needless ".0": 10.0 -> "10", 7.5 -> "7.5"."""
     return f"{value:g}"
-
-
-def correct_answer(form: Form) -> Answer:
-    """The correct answer to the form."""
-    return Answer(form.root, form.binyan, form.tense, form.person)
-
-
-def demo_answer(form: Form) -> Answer:
-    """An answer with two mistakes, so that the prototype shows red tags too: the root reversed, and the next binyan."""
-    next_binyan = BINYANIM[(BINYANIM.index(form.binyan) + 1) % len(BINYANIM)]
-    return Answer(tuple(reversed(form.root)), next_binyan, form.tense, form.person)
 
 
 def question_data() -> dict:
@@ -208,21 +197,5 @@ def create_app(test_config: dict | None = None) -> Flask:
         if not is_finished(exam):
             return redirect(url_for("question"))
         return render_template("end.html", topic=exam_topic())
-
-    @app.route("/cards")
-    def cards():
-        """The prototype's list of forms: a link to the card of every form."""
-        return render_template("cards.html", forms=app.config["CONTENT"].forms)
-
-    @app.route("/card/<form_id>")
-    def card(form_id: str):
-        """The card of one form, after the demo answer, or after the correct answer with ?correct=1."""
-        form = find_form(form_id)
-        if form is None:
-            abort(404)
-        correct = request.args.get("correct") == "1"
-        answer = correct_answer(form) if correct else demo_answer(form)
-        return render_template("card.html", card=build_card(form, grade(form, answer), app.config["CONTENT"].rules),
-                               correct=correct)
 
     return app
