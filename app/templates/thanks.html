@@ -1,0 +1,13 @@
+{# The page after "סיום", without the top bar: the logo, thanks, and the way back to the entry screen. #}
+{% extends "base.html" %}
+{% block width %}narrow{% endblock %}
+{% block title %}Shoresh – תודה{% endblock %}
+{% block topbar %}{% endblock %}
+{% block content %}
+<div class="end">
+  <div class="thanks-logo">{% include "_logo.html" %}</div>
+  <h1 class="end-title">תודה שתרגלת!</h1>
+  <p class="end-message">אפשר לסגור את החלון. כדי לתרגל שוב ניתן לחזור לאתר.</p>
+  <div class="end-actions"><a class="button ghost" href="{{ url_for('index') }}">חזרה למסך הכניסה</a></div>
+</div>
+{% endblock %}

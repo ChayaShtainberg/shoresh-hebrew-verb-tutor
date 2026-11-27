@@ -9,6 +9,7 @@ A session remembers two things, for every topic together:
 - how many exams were started in each topic, so that a topic stops after exams_per_session exams.
 Both are updated when an exam starts, not when it ends: an exam that the student leaves in the
 middle still counts, and its forms are not shown again.
+A topic that reached its last exam can start again (restart_topic): only that topic is forgotten.
 """
 
 import random
@@ -72,6 +73,18 @@ def start_exam(session: Session, forms: tuple[Form, ...], rules: tuple[Rule, ...
         exams_by_topic={**session.exams_by_topic, blueprint.topic: exams_taken(session, blueprint.topic) + 1},
     )
     return new_session, Exam(topic=blueprint.topic, form_ids=form_ids)
+
+
+def restart_topic(session: Session, topic: str, forms: tuple[Form, ...]) -> Session:
+    """The session as if the topic had never been studied: its exams are not counted, and its forms may come back.
+
+    The other topics are kept as they were: their exams are still counted, and their forms are still not shown again.
+    """
+    topic_ids = {form.id for form in forms if form.topic == topic}
+    return Session(
+        shown=tuple(form_id for form_id in session.shown if form_id not in topic_ids),
+        exams_by_topic={name: count for name, count in session.exams_by_topic.items() if name != topic},
+    )
 
 
 # ---------------------------------------------------------------------------

@@ -1,5 +1,6 @@
 {# The card after a question of the exam: the same top as the question (with the gizra and the score), the card,
-   and the way on: to the next question, or to the end after the last. card.js adds the shadow while it floats. #}
+   and the way on: to the next question, or to the end after the last. card.js adds the shadow while it floats,
+   and after a full score confetti.js shows the small confetti over the score (data-confetti in _head.html). #}
 {% extends "base.html" %}
 {% block title %}Shoresh – {{ card.word }}{% endblock %}
 {% block chip %}{% include "_chip.html" %}{% endblock %}
@@ -15,4 +16,7 @@
     {% endif %}
   </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='card.js') }}"></script>{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='card.js') }}"></script>
+<script src="{{ url_for('static', filename='confetti.js') }}"></script>
+{% endblock %}
