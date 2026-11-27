@@ -18,6 +18,7 @@ from shoresh.exam import (
     exam_to_dict,
     final_score,
     is_finished,
+    restart_topic,
     session_from_dict,
     session_to_dict,
     start_exam,
@@ -128,6 +129,38 @@ def test_topics_are_counted_apart_with_one_list_of_shown_forms():
     assert session.exams_by_topic == {"שלמים": 1, "פ״נ": 1}
     assert session.shown == first.form_ids + second.form_ids
     assert can_start_exam(session, SMALL)
+
+
+def test_restart_topic_lets_the_topic_start_again():
+    """After the last exam of a topic, restart_topic lets it start again, and its forms may come back."""
+    session, first = start()
+    session, _second = start(session)
+    session = restart_topic(session, "שלמים", FORMS)
+    assert session == Session()
+    assert can_start_exam(session, SMALL)
+    session, again = start(session)
+    assert session.exams_by_topic == {"שלמים": 1}
+    assert again.form_ids == first.form_ids   # the same seed and the same pool: the same forms again
+
+
+def test_restart_topic_keeps_the_other_topics():
+    """restart_topic forgets only its own topic: the other topic keeps its count and its shown forms."""
+    other_forms = tuple(make_form(number, topic="פ״נ") for number in range(10, 20))
+    other = replace(SMALL, topic="פ״נ")
+    session, first = start()
+    session, second = start(session, FORMS + other_forms, blueprint=other)
+    session = restart_topic(session, "שלמים", FORMS + other_forms)
+    assert session.exams_by_topic == {"פ״נ": 1}
+    assert session.shown == second.form_ids
+    assert not set(first.form_ids) & set(session.shown)
+
+
+def test_restart_topic_keeps_the_old_session():
+    """restart_topic returns a new session and leaves the one it got as it was."""
+    old, _exam = start()
+    copy = Session(shown=old.shown, exams_by_topic=dict(old.exams_by_topic))
+    restart_topic(old, "שלמים", FORMS)
+    assert old == copy
 
 
 def test_star_forms_are_found_from_the_rules():

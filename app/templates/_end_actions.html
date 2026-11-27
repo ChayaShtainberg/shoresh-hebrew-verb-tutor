@@ -1,0 +1,7 @@
+{# The three ways on, all of the same size, at the end of an exam and on the limit page. The first is a new
+   exam (`again`, POST to `again_url`); "נושא אחר" goes to the entry screen, and "סיום" to the thanks page. #}
+<div class="end-actions">
+  <form method="post" action="{{ again_url }}"><button class="button" type="submit">{{ again }}</button></form>
+  <a class="button ghost" href="{{ url_for('index') }}">נושא אחר</a>
+  <a class="button ghost" href="{{ url_for('thanks') }}">סיום</a>
+</div>

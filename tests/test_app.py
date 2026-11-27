@@ -8,7 +8,7 @@ from markupsafe import escape
 
 from flask import render_template
 
-from app import LIMIT_MESSAGE, MISSING_KEY_MESSAGE, create_app, number, question_data, topic_categories
+from app import CONFETTI_SCORE, MISSING_KEY_MESSAGE, create_app, limit_message, number, question_data, topic_categories
 from shoresh.answers import LETTERS_ONLY_MESSAGE, MISSING_FIELDS_MESSAGE, SHORT_ROOT_MESSAGE, combination_messages
 from shoresh.card import build_card
 from shoresh.grading import Answer, grade
@@ -68,12 +68,23 @@ def two_mistakes(form) -> Answer:
     return Answer(tuple(reversed(form.root)), next_binyan, form.tense, form.person)
 
 
-def card_page(app, form, answer, number: int = 4, finished: bool = False) -> str:
+def ways_on(html: str) -> list:
+    """The ways on at the end of an exam or on the limit page, as (method, address, text), in order."""
+    actions = re.search(r'<div class="end-actions">(.*?)</div>', html, re.S).group(1)
+    result = []
+    for form_action, button, link, text in re.findall(
+            r'<form method="post" action="([^"]+)"><button class="button" type="submit">(.*?)</button></form>'
+            r'|<a class="button ghost" href="([^"]+)">(.*?)</a>', actions):
+        result.append(("post", form_action, button) if form_action else ("get", link, text))
+    return result
+
+
+def card_page(app, form, answer, number: int = 4, finished: bool = False, perfect: bool = False) -> str:
     """The card screen of the form after the answer, as the template writes it (question 4 of 10 by default)."""
     card = build_card(form, grade(form, answer), app.config["CONTENT"].rules)
     with app.test_request_context():
         return render_template("exam_card.html", card=card, topic=app.config["TOPICS"].topics[0],
-                               number=number, total=10, finished=finished)
+                               number=number, total=10, finished=finished, perfect=perfect)
 
 
 def expected_columns(card) -> list:
@@ -135,9 +146,14 @@ def test_two_mistakes_helper(forms):
 # ---------------------------------------------------------------------------
 
 
+LOGO = ('<span class="logo"><span class="logo-word"><span class="logo-s">S</span>horesh</span>'
+        '<span class="logo-boxes" aria-hidden="true"><i></i><i></i><i></i></span></span>')
+
+
 def test_pages_are_hebrew_from_right_to_left(student, forms):
-    """Every page comes from the base template: Hebrew, right to left, sized for phones, with the styles,
-    the top bar with the site's name, and the white sheet. The entry screen is narrow, the exam's screens wide."""
+    """Every page comes from the base template: Hebrew, right to left, sized for phones, with the styles, the icon,
+    the logo and the white sheet. The entry screen is narrow and has no top bar (its logo is big, in the sheet);
+    the exam's screens are wide, with the logo on the top bar."""
     pages = {"/": page(student, "/")}
     student.post("/start/shlemim")
     pages["/exam/question"] = page(student, "/exam/question")
@@ -148,8 +164,12 @@ def test_pages_are_hebrew_from_right_to_left(student, forms):
         assert '<html lang="he" dir="rtl">' in html, path
         assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in html
         assert 'href="/static/style.css"' in html
-        assert '<span class="brand">Shoresh</span>' in html
+        assert '<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">' in html
+        assert LOGO in html, path
         assert '<div class="sheet">' in html
+    assert '<span class="brand">' + LOGO + '</span>' in pages["/exam/question"]
+    assert '<span class="brand">' + LOGO + '</span>' in pages["/exam/card"]
+    assert 'class="topbar"' not in pages["/"] and '<div class="entry-logo">' + LOGO + '</div>' in pages["/"]
     assert '<body class="narrow">' in pages["/"]
     assert '<body class="wide">' in pages["/exam/question"] and '<body class="wide">' in pages["/exam/card"]
 
@@ -217,12 +237,17 @@ def test_new_category_in_the_middle_moves_the_colors():
 
 
 def test_entry_screen_text(client):
-    """The title (Shoresh is on the top bar), the paragraph about the exam, and "בחירת נושא". No chip of an exam."""
+    """Under the big logo: the title, the paragraph, the three steps in order, and "בחירת נושא". No chip."""
     html = page(client, "/")
     assert '<h1 class="entry-title">תרגול ניתוח הפועל</h1>' in html
     assert 'class="chip"' not in html
-    assert ('<p class="site-intro">במבחן 10 שאלות. בכל שאלה מנתחים פועל: שורש, בניין, זמן וגוף. '
-            'אחרי כל תשובה מופיעה כרטיסייה שמסבירה את הכללים.</p>') in html
+    assert ('<p class="site-intro">תרגול קצר וממוקד לקראת הבגרות: מנתחים פועל, '
+            'ומקבלים הסבר על כל חלק במילה.</p>') in html
+    steps = re.findall(r'<li><span class="step-number">(\d)</span><span class="step-text"><b>(.*?)</b>(.*?)</span></li>',
+                       html)
+    assert steps == [("1", "בוחרים נושא", "מתוך רשימת הנושאים"), ("2", "עונים על 10 שאלות", "שורש, בניין, זמן וגוף"),
+                     ("3", "לומדים מכל תשובה", "כרטיסייה שמסבירה את הכללים")]
+    assert html.index('class="entry-logo"') < html.index("entry-title") < html.index("steps") < html.index("<summary>")
     assert '<summary>בחירת נושא</summary>' in html
 
 
@@ -329,13 +354,15 @@ def test_screens_of_the_exam_need_an_exam(student):
 
 
 def test_question_screen(student, forms):
-    """The chip, ten segments with the first one current, the form, its sentence, and the four empty fields."""
+    """The chip with the number of the question, an empty score row, the form, its sentence, and the four empty
+    fields. No progress bar."""
     student.post("/start/shlemim")
     form, number = current(student, forms)
     html = page(student, "/exam/question")
     assert '<body class="wide">' in html
     assert '<span class="chip">גזרת השלמים · שאלה 1 מתוך 10</span>' in html
-    assert re.findall(r'<li class="(seg[\w ]*)"></li>', html) == ["seg now"] + ["seg"] * 9
+    assert "segments" not in html and 'class="seg' not in html
+    assert re.search(r'<div class="score-row">\s*</div>', html)
     assert f'<div class="q-word">{form.voweled}</div>' in html
     assert f"<b>{form.voweled}</b>" in re.search(r'<p class="q-sentence">(.*?)</p>', html).group(1)
     assert '<input type="hidden" name="question" value="1">' in html
@@ -349,7 +376,7 @@ def test_question_screen(student, forms):
     locked = re.search(r'<div class="locked-row" hidden>(.*?)</div>', html, re.S).group(1)
     assert '<p class="locked-note">כבר ענית על השאלה הזו, ואי אפשר לשנות את התשובה.</p>' in locked
     assert '<a class="button" href="/exam/card">לכרטיסייה ←</a>' in locked
-    assert 'class="gizra"' not in html and 'class="score' not in html
+    assert 'class="gizra"' not in html and 'class="score-box' not in html
     assert 'src="/static/question.js"' in html
 
 
@@ -389,8 +416,9 @@ def test_answer_goes_to_the_card(student, forms):
     assert re.findall(r'<li class="tag (\w+)">', html) == ["correct", "wrong", "correct", "correct"]
     assert '<div class="score" dir="ltr">7.5 / 10</div>' in html
     assert re.search(r'<div class="card-actions">\s*<a class="button" href="/exam/question">לשאלה הבאה ←</a>', html)
-    assert re.findall(r'<li class="(seg[\w ]*)"></li>', html) == ["seg now"] + ["seg"] * 9
-    assert 'src="/static/card.js"' in html
+    assert 'class="seg' not in html
+    assert '<div class="score-box">' in html   # 7.5: no confetti
+    assert 'src="/static/card.js"' in html and 'src="/static/confetti.js"' in html
 
 
 def test_card_is_the_same_after_a_refresh(student, forms):
@@ -463,14 +491,13 @@ def test_answer_that_cannot_be_used(student, forms, change, message):
 
 
 def test_progress_after_answers(student, forms):
-    """At question 4: three segments answered, the fourth current, and the chip says so."""
+    """At question 4 the chip says so, and the hidden field holds the number."""
     student.post("/start/shlemim")
     for _ in range(3):
         form, number = current(student, forms)
         student.post("/exam/question", data=answer_of(form, number))
     html = page(student, "/exam/question")
-    assert re.findall(r'<li class="(seg[\w ]*)"></li>', html) == ["seg done"] * 3 + ["seg now"] + ["seg"] * 6
-    assert "שאלה 4 מתוך 10" in html
+    assert '<span class="chip">גזרת השלמים · שאלה 4 מתוך 10</span>' in html
     assert '<input type="hidden" name="question" value="4">' in html
 
 
@@ -488,8 +515,7 @@ def test_whole_exam_to_the_end(student, forms):
     assert student.get("/exam/question").headers["Location"] == "/exam/end"
     assert student.post("/exam/question", data=answer_of(form, 11)).headers["Location"] == "/exam/card"
     end = page(student, "/exam/end")
-    assert '<h1 class="page-title">המבחן הסתיים</h1>' in end
-    assert "מסך הסיום ייבנה במשימה 5.5." in end
+    assert '<h1 class="end-title">סיום המבחן</h1>' in end
     assert len(saved(student)["exam"]["answers"]) == 10
 
 
@@ -501,7 +527,8 @@ def test_card_before_any_answer_goes_to_the_question(student):
 
 
 def test_three_exams_and_then_the_message(student):
-    """Three exams in a topic, each with new forms; the fourth start shows the message instead, and keeps the exam."""
+    """Three exams in a topic, each with new forms; the fourth start shows the limit page instead, and keeps the
+    exam: its title, the message with the number of exams, and the three ways on, the first a new round."""
     shown = []
     for _ in range(3):
         assert student.post("/start/shlemim").status_code == 302
@@ -511,11 +538,146 @@ def test_three_exams_and_then_the_message(student):
     response = student.post("/start/shlemim")
     assert response.status_code == 200
     html = response.get_data(as_text=True)
-    assert f'<p class="page-intro">{LIMIT_MESSAGE}</p>' in html
-    assert '<h1 class="page-title">גזרת השלמים</h1>' in html
-    assert 'href="/"' in html
+    assert '<span class="chip">גזרת השלמים</span>' in html
+    assert '<h1 class="end-title">נגמרו המבחנים בנושא</h1>' in html
+    assert f'<p class="limit-text">{limit_message(3)}</p>' in html
+    assert ways_on(html) == [("post", "/restart/shlemim", "סבב חדש בנושא זה"), ("get", "/", "נושא אחר"),
+                             ("get", "/thanks", "סיום")]
     assert saved(student) == before
-    assert LIMIT_MESSAGE == "סיימת את כל המבחנים בנושא הזה. כדי להיבחן בו שוב, יש לסגור את הדפדפן ולפתוח את האתר מחדש."
+
+
+def answer_every_question(client, forms, wrong: int = 0):
+    """Answer the ten questions: correct, but with a wrong binyan in the first `wrong` of them (7.5 each)."""
+    for index in range(10):
+        form, number = current(client, forms)
+        change = {"binyan": "קל" if form.binyan != "קל" else "פיעל"} if index < wrong else {}
+        client.post("/exam/question", data=answer_of(form, number, **change))
+
+
+def ring_length(html: str) -> float:
+    """How long the teal arc of the score is, out of the whole ring (326.73)."""
+    return float(re.search(r'<circle class="ring-fill" cx="60" cy="60" r="52" stroke-dasharray="([\d.]+) 326.73"/>',
+                           html).group(1))
+
+
+def test_end_screen(student, forms):
+    """The end screen: the chip, the title, the score in the ring, the message of its range, and the three ways on.
+    Every answer correct: 100, the top message, and the big confetti."""
+    student.post("/start/shlemim")
+    answer_every_question(student, forms)
+    html = page(student, "/exam/end")
+    messages = load_data().messages
+    assert '<span class="chip">גזרת השלמים · סיום המבחן</span>' in html
+    assert '<h1 class="end-title">סיום המבחן</h1>' in html
+    assert '<span class="ring-score">100</span><span class="ring-of">מתוך 100</span>' in html
+    assert ring_length(html) == 326.7
+    assert f'<p class="end-message">{max(messages, key=lambda m: m.from_score).text}</p>' in html
+    assert '<div class="end" data-confetti="big">' in html and 'src="/static/confetti.js"' in html
+    assert ways_on(html) == [("post", "/start/shlemim", "מבחן נוסף בנושא זה"), ("get", "/", "נושא אחר"),
+                             ("get", "/thanks", "סיום")]
+    assert "limit-box" not in html
+
+
+@pytest.mark.parametrize("wrong, score", [(1, "97.5"), (10, "75"), (0, "100")])
+def test_end_screen_score_and_ring(student, forms, wrong, score):
+    """The score out of 100 is the share of all the points, and the arc is as long as the score."""
+    student.post("/start/shlemim")
+    answer_every_question(student, forms, wrong)
+    html = page(student, "/exam/end")
+    assert f'<span class="ring-score">{score}</span>' in html
+    assert ring_length(html) == round(326.73 * float(score) / 100, 1)
+
+
+@pytest.mark.parametrize("two_wrong, score, confetti", [(7, "57.5", False), (6, "60", True)])
+def test_confetti_only_from_60(forms, two_wrong, score, confetti):
+    """The big confetti comes from CONFETTI_SCORE (60) up. Every question has a wrong binyan (7.5), and the first
+    `two_wrong` of them a wrong root too (5): 7 of them give 57.5, without confetti; 6 give exactly 60, with it."""
+    assert CONFETTI_SCORE == 60
+    client = create_app({"SECRET_KEY": "test-key", "TESTING": True, "SEED": 7}).test_client()
+    client.post("/start/shlemim")
+    for index in range(10):
+        form, number = current(client, forms)
+        change = {"binyan": "קל" if form.binyan != "קל" else "פיעל"}
+        if index < two_wrong:
+            change["root"] = "-".join(reversed(form.root))
+        client.post("/exam/question", data=answer_of(form, number, **change))
+    html = page(client, "/exam/end")
+    assert f'<span class="ring-score">{score}</span>' in html
+    assert ('data-confetti="big"' in html) == confetti
+
+
+def test_card_with_full_score_has_the_small_confetti(app, forms):
+    """Only a card with every field correct marks its score for the small confetti."""
+    assert '<div class="score-box" data-confetti="small">' in card_page(app, forms["V20"], correct(forms["V20"]), perfect=True)
+    assert "data-confetti" not in card_page(app, forms["V20"], two_mistakes(forms["V20"]))
+
+
+def test_card_marks_the_confetti_only_after_a_full_score(student, forms):
+    """Through the app: 10/10 gets the small confetti, 7.5 does not."""
+    student.post("/start/shlemim")
+    form, number = current(student, forms)
+    student.post("/exam/question", data=answer_of(form, number))
+    assert 'data-confetti="small"' in page(student, "/exam/card")
+    form, number = current(student, forms)
+    student.post("/exam/question", data=answer_of(form, number, binyan="קל" if form.binyan != "קל" else "פיעל"))
+    assert "data-confetti" not in page(student, "/exam/card")
+
+
+def test_end_screen_after_the_last_exam_offers_a_new_round(student, forms):
+    """At the end of the topic's third exam, the ways on come in a box with the limit message, and the first is
+    a new round."""
+    for _ in range(3):
+        student.post("/start/shlemim")
+        answer_every_question(student, forms)
+    html = page(student, "/exam/end")
+    assert f'<div class="limit-box">\n    <p class="limit-text">{limit_message(3)}</p>' in html
+    assert ways_on(html)[0] == ("post", "/restart/shlemim", "סבב חדש בנושא זה")
+    assert ways_on(html)[1:] == [("get", "/", "נושא אחר"), ("get", "/thanks", "סיום")]
+
+
+def test_limit_message():
+    """The agreed text (version א3), with the number of exams of the topic."""
+    assert limit_message(3) == ("סיימת את 3 המבחנים שיש כרגע בנושא הזה. אפשר להתחיל בו סבב חדש, "
+                                "אבל ייתכן שיחזרו שאלות מהמבחנים הקודמים. השאלות בשאר הנושאים לא ישתנו.")
+    assert limit_message(5).startswith("סיימת את 5 המבחנים")
+
+
+def test_new_round_forgets_only_the_topic(student, forms):
+    """A new round starts an exam in the topic as the first of the session: its forms may come back, its count
+    starts again. Forms of other topics stay shown (here: an id that is not of this topic stays)."""
+    for _ in range(3):
+        student.post("/start/shlemim")
+    with student.session_transaction() as cookie:
+        cookie["session"] = {**cookie["session"], "shown": cookie["session"]["shown"] + ["X1"]}
+    response = student.post("/restart/shlemim")
+    assert (response.status_code, response.headers["Location"]) == (302, "/exam/question")
+    cookie = saved(student)
+    assert cookie["session"]["exams_by_topic"] == {"שלמים": 1}
+    assert cookie["session"]["shown"] == ["X1"] + cookie["exam"]["form_ids"]
+    assert cookie["exam"]["answers"] == []
+
+
+def test_new_round_needs_a_post_and_a_known_topic(student):
+    """Like the start: no plain GET (405), and an unknown topic is not found (404)."""
+    assert student.get("/restart/shlemim").status_code == 405
+    assert student.post("/restart/abc").status_code == 404
+
+
+def test_thanks_page(client):
+    """After "סיום": no top bar, the logo, thanks, and the way back to the entry screen."""
+    html = page(client, "/thanks")
+    assert 'class="topbar"' not in html
+    assert '<div class="thanks-logo">' + LOGO + '</div>' in html
+    assert '<h1 class="end-title">תודה שתרגלת!</h1>' in html
+    assert '<p class="end-message">אפשר לסגור את החלון. כדי לתרגל שוב ניתן לחזור לאתר.</p>' in html
+    assert '<a class="button ghost" href="/">חזרה למסך הכניסה</a>' in html
+
+
+def test_confetti_script_respects_less_motion(client):
+    """confetti.js draws nothing when the system asks for less motion, and reads the place from data-confetti."""
+    script = page(client, "/static/confetti.js")
+    assert 'matchMedia("(prefers-reduced-motion: reduce)")' in script
+    assert 'document.querySelector("[data-confetti]")' in script
 
 
 def test_new_exam_replaces_the_one_in_progress(student, forms):
@@ -554,22 +716,22 @@ def test_every_card_shows_the_table_of_its_form(app, forms):
 
 
 def test_top_of_the_card_is_the_top_of_the_question(app, forms, student):
-    """The card starts with the question's own top (_head.html), so it does not move: the ten segments, the word
-    and its sentence. Only the gizra line (under the sentence) and the score (on the other side) are added."""
+    """The card starts with the question's own top (_head.html), so it does not move: the score row, the word
+    and its sentence. The card fills the row with the score, and adds the gizra line under the sentence."""
     html = card_page(app, forms["V20"], two_mistakes(forms["V20"]))
-    assert re.findall(r'<li class="(seg[\w ]*)"></li>', html) == ["seg done"] * 3 + ["seg now"] + ["seg"] * 6
-    head = re.search(r'<div class="q-head">(.*?)</div>\s*<article class="card">', html, re.S).group(1)
-    assert re.findall(r'class="([\w-]+)"', head) == ["q-word", "q-sentence", "gizra", "score-box", "score-label", "score"]
+    head = re.search(r'<div class="score-row">(.*?)</div>\s*<article class="card">', html, re.S).group(1)
+    assert re.findall(r'class="([\w-]+)"', head) == ["score-box", "score-label", "score", "q-head", "q-word",
+                                                     "q-sentence", "gizra"]
     assert '<div class="q-word">אֶשְׁתַּדֵּל</div>' in head
     assert '<p class="q-sentence"><b>אֶשְׁתַּדֵּל</b> להגיע בזמן.</p>' in head
     assert '<div class="gizra">גזרת השלמים</div>' in head
     assert '<span class="score-label">ניקוד בשאלה</span>' in head
     assert '<div class="score" dir="ltr">5 / 10</div>' in head
-    # the question screen has the same top, without the gizra and the score
+    # the question screen has the same top: the row is there, empty, and there is no gizra
     student.post("/start/shlemim")
     question = page(student, "/exam/question")
-    question_head = re.search(r'<div class="q-head">(.*?)</div>\s*<form', question, re.S).group(1)
-    assert re.findall(r'class="([\w-]+)"', question_head) == ["q-word", "q-sentence"]
+    question_head = re.search(r'<div class="score-row">(.*?)</div>\s*<form', question, re.S).group(1)
+    assert re.findall(r'class="([\w-]+)"', question_head) == ["q-head", "q-word", "q-sentence"]
 
 
 def test_card_has_no_top_of_its_own(app, forms):
@@ -643,7 +805,7 @@ def test_button_under_the_card(app, forms):
     assert re.search(r'</article>\s*<div class="card-actions">\s*<a class="button" href="/exam/question">לשאלה הבאה ←</a>', html)
     last = card_page(app, forms["V20"], correct(forms["V20"]), number=10, finished=True)
     assert '<a class="button" href="/exam/end">לסיום המבחן ←</a>' in last
-    assert re.findall(r'<li class="(seg[\w ]*)"></li>', last) == ["seg done"] * 9 + ["seg now"]
+    assert "שאלה 10 מתוך 10" in last
     assert 'src="/static/card.js"' in html
 
 
@@ -662,8 +824,8 @@ def test_every_file_the_styles_use_is_served(client):
         assert response.status_code == 200, name
         assert response.data[:4] == b"wOF2", name   # every woff2 file starts with these four bytes
     assert client.get("/static/fonts/OFL.txt").status_code == 200
-    assert client.get("/static/question.js").status_code == 200
-    assert client.get("/static/card.js").status_code == 200
+    for name in ("question.js", "card.js", "confetti.js", "favicon.svg"):
+        assert client.get(f"/static/{name}").status_code == 200, name
 
 
 def css_rule(css: str, selector: str) -> str:
@@ -705,11 +867,54 @@ def test_design_of_the_button_strip(client):
 
 
 def test_design_of_the_card(client):
-    """The agreed design: equal columns, a thin black line under each column's head, black tags, pale columns."""
+    """The agreed design: equal columns, a thin teal line under each column's head, teal tags, light teal columns."""
     css = page(client, "/static/style.css")
     assert "align-items: stretch" in css_rule(css, ".breakdown")
     assert "border-bottom: 1px solid var(--ink)" in css_rule(css, ".part-head")
     assert "border-top: 0" in css_rule(css, ".rule:first-child")
     assert "color: var(--ink)" in css_rule(css, ".tag")
-    assert "background: var(--teal-pale)" in css_rule(css, ".part")
-    assert "--page-bg: #E2EDEE" in css_rule(css, ":root")
+    assert "background: var(--teal-light)" in css_rule(css, ".part")
+
+
+def test_one_look_for_every_screen(client):
+    """All the text in the teal of the logo and the buttons, and one light teal for the page, the chip, the
+    columns of the card and the list of topics. The chip has the shape of the tags."""
+    css = page(client, "/static/style.css")
+    root = css_rule(css, ":root")
+    for part in ("--teal: #236473", "--teal-light: #EEF5F6", "--ink: var(--teal)", "--field-line: var(--teal)",
+                 "--placeholder: #6E9DA7"):
+        assert part in root, part
+    assert "background: var(--teal-light)" in css_rule(css, "body")
+    chip = css_rule(css, ".chip")
+    assert "background: var(--teal-light)" in chip and "border-radius: 8px" in chip
+    assert "color: var(--placeholder)" in css_rule(css, ".select select.empty")
+    assert "--muted" not in css and "--page-bg" not in css and "segments" not in css
+
+
+def test_design_of_the_logo(client):
+    """The logo: a big S, and three boxes with rounded corners, two filled and the last one white. In em, so that
+    it grows with its place: 21px on the top bar, 58px on the entry screen."""
+    css = page(client, "/static/style.css")
+    assert "font-size: 1.7em" in css_rule(css, ".logo-s")
+    boxes = css_rule(css, ".logo-boxes i")
+    for part in ("height: 0.42em", "border-radius: 0.11em", "background: var(--teal)", "border: 0.075em solid var(--teal)"):
+        assert part in boxes, part
+    assert "background: #FFFFFF" in css_rule(css, ".logo-boxes i:last-child")
+    assert "direction: ltr" in css_rule(css, ".logo")
+    assert "font-size: 21px" in css_rule(css, ".brand")
+    assert "font-size: 58px" in css_rule(css, ".entry-logo")
+
+
+def test_icon_of_the_site(client):
+    """The icon: a white square with rounded corners and a teal frame, and the S in teal."""
+    svg = page(client, "/static/favicon.svg")
+    assert '<rect x="3.25" y="3.25" width="57.5" height="57.5" rx="8.9" fill="#FFFFFF" stroke="#236473" stroke-width="4.5"/>' in svg
+    assert svg.count('<path fill="#236473"') == 1
+
+
+def test_ways_on_are_all_of_one_size(client):
+    """The three buttons at the end share one row equally, up to 200px each; on a phone they stand one under another."""
+    css = page(client, "/static/style.css")
+    assert "flex: 1 1 0" in css_rule(css, ".end-actions > *") and "max-width: 200px" in css_rule(css, ".end-actions > *")
+    assert "width: 100%" in css_rule(css, ".end-actions .button")
+    assert "flex-direction: column" in css.split("@media (max-width: 700px)")[1]

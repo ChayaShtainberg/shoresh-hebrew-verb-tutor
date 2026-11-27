@@ -1,5 +1,7 @@
-/* Styles of the Shoresh website. Every screen has a white top bar, and under it a white sheet on a light teal
-   page (25.11.2026). One font, Noto Sans Hebrew, for the whole site (24.11.2026). */
+/* Styles of the Shoresh website. Every screen has a white top bar with the logo, and under it a white sheet on a
+   light teal page (25.11.2026); the entry screen and the thanks page have no top bar (27.11.2026).
+   One look for every screen (27.11.2026): all the text in the teal of the logo and the buttons, and one light teal
+   for the page, the chip, the columns of the card and the boxes. One font, Noto Sans Hebrew (24.11.2026). */
 
 /* The font is served from static/fonts, so no outside service is needed. One file per set of letters,
    each with every weight. The browser downloads a file only if the page uses its letters. */
@@ -21,19 +23,14 @@
 
 /* The colors, named once. */
 :root {
-  --ink: #1C1B1A;
-  --rule-ink: #2B2A28;
-  --score-ink: #4A4743;
-  --muted: #75716B;
-  --line: #E7E5E0;
-  --field-line: #C9C5BE;
-  --teal: #236473;            /* the name, the buttons, the current question */
+  --teal: #236473;            /* the logo, all the text, the buttons, the frames of the fields */
   --teal-dark: #1A4C58;       /* a button under the mouse */
-  --teal-done: #8DB3BB;       /* the questions already answered */
-  --teal-soft: #EEF5F6;       /* the chip, and the head of the topic list */
-  --teal-pale: #F5F9FA;       /* the columns of the card */
+  --teal-light: #EEF5F6;      /* around the white sheet, the chip, the columns of the card, the boxes */
   --teal-focus: #F1F8F9;      /* the field the student is in */
-  --page-bg: #E2EDEE;         /* around the white sheet */
+  --placeholder: #6E9DA7;     /* "בחירה" in a list not chosen yet */
+  --line: #D3E5E8;            /* thin lines: under the top bar, between the rules of the card */
+  --ink: var(--teal);
+  --field-line: var(--teal);
   --green-bg: #E3F3E1;
   --red-bg: #FBE3E3;
   --red: #9B2226;             /* the messages, and the frame of a field to fix */
@@ -46,7 +43,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--page-bg);
+  background: var(--teal-light);
   color: var(--ink);
   font-family: "Noto Sans Hebrew", sans-serif;
   font-weight: 400;
@@ -71,21 +68,29 @@ a:hover { color: var(--link-hover); }
   justify-content: space-between;
   gap: 10px;
 }
-.brand { font-size: 21px; font-weight: 700; color: var(--teal); }
+.brand { font-size: 21px; }
+/* The place of the exam, in the shape of the card's tags. */
 .chip {
   font-size: 13px;
   font-weight: 600;
   color: var(--teal);
-  background: var(--teal-soft);
-  border-radius: 999px;
-  padding: 4px 12px;
+  background: var(--teal-light);
+  border-radius: 8px;
+  padding: 5px 12px;
   white-space: nowrap;
 }
 
+/* The logo (_logo.html): the word with a big S, and three boxes under it, the last one empty. Every size is in em,
+   so the logo grows with the font size of the place it is in. It is written from left to right, as English. */
+.logo { display: inline-flex; flex-direction: column; direction: ltr; line-height: 1; vertical-align: middle; color: var(--teal); }
+.logo-word { display: flex; align-items: baseline; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; }
+.logo-s { font-size: 1.7em; line-height: 0.9; }
+.logo-boxes { display: flex; gap: 0.16em; margin-top: 0.14em; }
+.logo-boxes i { flex: 1; height: 0.42em; border: 0.075em solid var(--teal); border-radius: 0.11em; background: var(--teal); }
+.logo-boxes i:last-child { background: #FFFFFF; }
+
 .page { max-width: var(--content-width); margin: 0 auto; padding: 22px 20px 48px; }
 .sheet { background: #FFFFFF; border-radius: 16px; padding: 26px 30px; }
-.page-title { font-size: 26px; font-weight: 600; margin: 0 0 8px; }
-.page-intro { margin: 0 0 20px; line-height: 1.6; color: var(--score-ink); }
 
 /* The main button of a screen ("הגשה", "לשאלה הבאה"), a <button> or a link. */
 .actions { margin-top: 24px; }
@@ -103,11 +108,31 @@ a:hover { color: var(--link-hover); }
   cursor: pointer;
 }
 .button:hover { background: var(--teal-dark); color: #FFFFFF; }
+/* The other ways on, next to the main button: white, with a teal frame. */
+.button.ghost { background: #FFFFFF; color: var(--teal); box-shadow: inset 0 0 0 1.5px var(--teal); }
+.button.ghost:hover { background: var(--teal-light); color: var(--teal); }
 
-/* ---- The entry screen ---- */
+/* ---- The entry screen: the big logo, the title, the three steps, and the list of topics ---- */
 
+.entry { text-align: center; }
+.entry-logo { font-size: 58px; margin: 6px 0 18px; }
 .entry-title { font-size: 26px; font-weight: 700; margin: 0; }
-.site-intro { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--rule-ink); }
+.site-intro { margin: 10px 0 0; font-size: 15px; line-height: 1.6; }
+.steps { list-style: none; max-width: 360px; margin: 22px auto 0; padding: 0; display: flex; flex-direction: column; gap: 10px; text-align: start; }
+.steps li { display: flex; align-items: center; gap: 12px; }
+.step-number {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--teal-light);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.step-text { display: flex; flex-direction: column; font-size: 14px; }
+.step-text b { font-size: 16px; font-weight: 600; }
 
 /* "בחירת נושא" opens and closes the list (<details> does it without JavaScript). */
 .topics { margin-top: 22px; border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; }
@@ -121,7 +146,7 @@ a:hover { color: var(--link-hover); }
   font-size: 18px;
   font-weight: 600;
   border-radius: 12px;
-  background: var(--teal-soft);
+  background: var(--teal-light);
 }
 .topics summary::-webkit-details-marker { display: none; }
 /* The arrow: two sides of a small square, turned to point down, and up when the list is open. */
@@ -162,14 +187,14 @@ a:hover { color: var(--link-hover); }
   padding: 10px 14px;
   cursor: pointer;
 }
-.topic:hover { background: var(--teal-pale); border-color: var(--field-line); }
+.topic:hover { background: var(--teal-light); }
 .topic-name { font-size: 18px; font-weight: 600; flex: 1; min-width: 0; }
 .off-focus {
   font-size: 12px;
   font-weight: 500;
-  background: var(--teal-soft);
+  background: var(--teal-light);
   color: var(--teal);
-  border-radius: 999px;
+  border-radius: 8px;
   padding: 3px 9px;
   white-space: nowrap;
 }
@@ -177,22 +202,18 @@ a:hover { color: var(--link-hover); }
 
 /* ---- The question screen ---- */
 
-/* The progress: one segment per question. Answered ones are lighter, the current one is full teal. */
-.segments { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
-.seg { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
-.seg.done { background: var(--teal-done); }
-.seg.now { background: var(--teal); }
-
 /* The top of the question and of its card, the same in both, so that it does not move between them:
-   the form and its sentence. The card adds the gizra under them, and the score on the other side. */
-.q-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-top: 18px; }
+   a row for the score (on the left of the card; empty and as tall on the question), then the form and its
+   sentence. The card adds the gizra under them. */
+.score-row { display: flex; justify-content: flex-end; min-height: 46px; }
+.q-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
 .q-word { font-size: 46px; font-weight: 500; line-height: 1.25; }
-.q-sentence { margin: 6px 0 0; font-size: 17px; line-height: 1.6; color: var(--rule-ink); }
+.q-sentence { margin: 6px 0 0; font-size: 17px; line-height: 1.6; }
 .q-sentence b { font-weight: 700; }
-.gizra { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.score-box { text-align: center; padding-top: 6px; white-space: nowrap; }
-.score-label { display: block; font-size: 13px; color: var(--muted); }
-.score { font-size: 22px; color: var(--score-ink); }
+.gizra { font-size: 13px; margin-top: 2px; }
+.score-box { text-align: center; white-space: nowrap; }
+.score-label { display: block; font-size: 13px; }
+.score { font-size: 22px; }
 
 /* Four boxes of the same size in one row: the root, and three drop-down lists. */
 .answer { margin: 0; }
@@ -217,7 +238,7 @@ a:hover { color: var(--link-hover); }
 /* A drop-down list without the browser's own arrow, and with the same arrow as "בחירת נושא". */
 .select { position: relative; display: block; }
 .select select { appearance: none; -webkit-appearance: none; padding-inline-end: 34px; cursor: pointer; }
-.select select.empty { color: var(--muted); }
+.select select.empty { color: var(--placeholder); }
 .select option { color: var(--ink); }
 .select::after {
   content: "";
@@ -227,8 +248,8 @@ a:hover { color: var(--link-hover); }
   width: 8px;
   height: 8px;
   margin-top: -6px;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
+  border-right: 2px solid var(--teal);
+  border-bottom: 2px solid var(--teal);
   transform: rotate(45deg);
   pointer-events: none;
 }
@@ -253,11 +274,11 @@ a:hover { color: var(--link-hover); }
 .msg[hidden] { display: none; }
 .bang { font-weight: 800; font-size: 15px; line-height: 1.35; }
 /* A question already answered (after "back"): the fields show the answer, grey, and cannot be changed. */
-.answer.locked .box { background: #F4F4F2; color: var(--score-ink); border-color: #E0DDD8; cursor: not-allowed; opacity: 1; }
+.answer.locked .box { background: #F4F4F2; color: #4A4743; border-color: #E0DDD8; cursor: not-allowed; opacity: 1; }
 .answer.locked .select::after { border-color: #C9C5BE; }
 .locked-row { margin-top: 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .locked-row[hidden] { display: none; }
-.locked-note { margin: 0; font-size: 15px; color: var(--teal); background: var(--teal-soft); padding: 8px 12px; }
+.locked-note { margin: 0; font-size: 15px; color: var(--teal); background: var(--teal-light); border-radius: 8px; padding: 8px 12px; }
 /* A field to fix: a red frame, until it is fixed. */
 .box.err, .box.err:focus { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
 
@@ -265,7 +286,7 @@ a:hover { color: var(--link-hover); }
 
 .card { margin: 0; }
 
-/* The four tags, in black: green when correct, red with the student's answer struck out when wrong. */
+/* The four tags, in teal: green when correct, red with the student's answer struck out when wrong. */
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
 .tag { border-radius: 8px; padding: 6px 12px; font-size: 15px; font-weight: 500; color: var(--ink); }
 .tag.correct { background: var(--green-bg); }
@@ -274,14 +295,14 @@ a:hover { color: var(--link-hover); }
 
 /* The breakdown table: five columns from right to left, all as tall as the tallest. */
 .breakdown { display: flex; gap: 12px; margin-top: 20px; align-items: stretch; }
-.part { flex: 1 1 0; min-width: 0; background: var(--teal-pale); border-radius: 12px; padding: 14px 14px 10px; }
+.part { flex: 1 1 0; min-width: 0; background: var(--teal-light); border-radius: 12px; padding: 14px 14px 10px; }
 .part-head { text-align: center; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
 .part-cell { display: block; font-size: 34px; font-weight: 600; line-height: 1.3; }
-.part-name { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.part-name { display: block; font-size: 13px; margin-top: 2px; }
 .rules { margin: 0; padding: 0; list-style: none; }
-.rule { border-top: 1px solid var(--line); padding: 9px 2px; font-size: 15px; line-height: 1.5; color: var(--rule-ink); }
+.rule { border-top: 1px solid var(--line); padding: 9px 2px; font-size: 15px; line-height: 1.5; }
 .rule:first-child { border-top: 0; }
-.rule.star { border: 1px solid var(--ink); border-radius: 8px; padding: 8px 9px; margin: 6px 0; color: var(--ink); }
+.rule.star { border: 1px solid var(--ink); border-radius: 8px; padding: 8px 9px; margin: 6px 0; }
 
 /* "לשאלה הבאה": on a white strip at the bottom of the screen while the end of the card is not in view,
    and in its own place under the card at the end. A soft shadow above it only while it floats (card.js). */
@@ -299,11 +320,39 @@ a:hover { color: var(--link-hover); }
 .label { font-weight: 600; }
 .note { margin: 14px 0 0; font-size: 15px; line-height: 1.5; }
 
+/* ---- The end screen, the limit page and the thanks page ---- */
+
+.end { text-align: center; }
+.end-title { font-size: 26px; font-weight: 700; margin: 0 0 14px; }
+/* The score in a ring: a light teal circle, and over it a teal arc as long as the score (end.html). */
+.ring { position: relative; width: 150px; height: 150px; margin: 0 auto; }
+.ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 10; }
+.ring-track { stroke: #DCEBED; }
+.ring-fill { stroke: var(--teal); stroke-linecap: round; }
+.ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-score { font-size: 40px; font-weight: 700; line-height: 1.1; }
+.ring-of { font-size: 13px; }
+.end-message { max-width: 520px; margin: 16px auto 0; font-size: 16px; line-height: 1.7; }
+/* The three ways on, in one row, all of the same size. */
+.end-actions { display: flex; gap: 10px; justify-content: center; margin-top: 24px; }
+.end-actions > * { flex: 1 1 0; max-width: 200px; }
+.end-actions form { margin: 0; display: flex; }
+.end-actions .button { width: 100%; padding-inline: 10px; text-align: center; white-space: nowrap; }
+/* After the last exam of a topic: the message and the ways on, in a light teal box. */
+.limit-box { max-width: 560px; margin: 22px auto 0; background: var(--teal-light); border-radius: 8px; padding: 16px 18px; }
+.limit-text { margin: 0; line-height: 1.7; }
+.limit-box .end-actions { margin-top: 16px; }
+.thanks-logo { font-size: 46px; margin: 4px 0 18px; }
+
 /* ---- Phone: two boxes in a row, and the parts of the card one under the other ---- */
 
 @media (max-width: 700px) {
   .topbar-inner { padding: 10px 14px; }
   .brand { font-size: 18px; }
+  .entry-logo { font-size: 44px; }
+  .end-actions { flex-direction: column; }
+  .end-actions > * { flex: none; max-width: none; }
   .chip { font-size: 12px; padding: 3px 10px; }
   .page { padding: 12px 10px 32px; }
   .sheet { padding: 18px 16px; }

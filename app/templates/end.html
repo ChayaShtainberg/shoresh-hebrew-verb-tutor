@@ -1,9 +1,32 @@
-{# The end of an exam, until task 5.5 builds the end screen. #}
+{# The end screen: the score out of 100 in a ring, the message of its range, and the three ways on.
+   After the topic's last exam, the ways on come in a box with the limit message, and the first is a new round.
+   From 60 up, confetti.js shows the big confetti (data-confetti). #}
 {% extends "base.html" %}
 {% block width %}narrow{% endblock %}
-{% block title %}Shoresh – סוף המבחן{% endblock %}
+{% block title %}Shoresh – סיום המבחן{% endblock %}
+{% block chip %}<span class="chip">{{ topic.name }} · סיום המבחן</span>{% endblock %}
 {% block content %}
-  <h1 class="page-title">המבחן הסתיים</h1>
-  <p class="page-intro">מסך הסיום ייבנה במשימה 5.5.</p>
-  <p><a href="{{ url_for('index') }}">חזרה למסך הכניסה</a></p>
+<div class="end"{% if confetti %} data-confetti="big"{% endif %}>
+  <h1 class="end-title">סיום המבחן</h1>
+  {% set circle = 326.73 %}{# the length of the ring: 2 × π × its radius, 52 #}
+  <div class="ring">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="ring-track" cx="60" cy="60" r="52"/>
+      <circle class="ring-fill" cx="60" cy="60" r="52" stroke-dasharray="{{ '%.1f'|format(circle * score / 100) }} {{ circle }}"/>
+    </svg>
+    <div class="ring-text"><span class="ring-score">{{ score|number }}</span><span class="ring-of">מתוך 100</span></div>
+  </div>
+  <p class="end-message">{{ message }}</p>
+  {% if limit %}
+  <div class="limit-box">
+    <p class="limit-text">{{ limit }}</p>
+    {% set again, again_url = "סבב חדש בנושא זה", url_for('restart', blueprint=blueprint) %}
+    {% include "_end_actions.html" %}
+  </div>
+  {% else %}
+  {% set again, again_url = "מבחן נוסף בנושא זה", url_for('start', blueprint=blueprint) %}
+  {% include "_end_actions.html" %}
+  {% endif %}
+</div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='confetti.js') }}"></script>{% endblock %}

@@ -1,20 +1,24 @@
-{# The base of every page: Hebrew from right to left, the font and the styles. At the top a white bar with the
-   site's name, and the place of the exam on the other side. Under it the page, a white sheet on teal. #}
+{# The base of every page: Hebrew from right to left, the font, the styles and the icon. At the top a white bar
+   with the logo, and the place of the exam on the other side. Under it the page, a white sheet on light teal.
+   The entry screen and the thanks page have no top bar: their logo is big, in the middle of the sheet. #}
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Shoresh{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body class="{% block width %}wide{% endblock %}">
+  {% block topbar %}
   <header class="topbar">
     <div class="topbar-inner">
-      <span class="brand">Shoresh</span>
+      <span class="brand">{% include "_logo.html" %}</span>
       {% block chip %}{% endblock %}
     </div>
   </header>
+  {% endblock %}
   <main class="page">
     <div class="sheet">
       {% block content %}{% endblock %}

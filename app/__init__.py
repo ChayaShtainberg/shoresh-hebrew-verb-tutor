@@ -1,4 +1,4 @@
-"""The Shoresh website, built with Flask: the entry screen, and the exam's questions and cards.
+"""The Shoresh website, built with Flask: the entry screen, the exam's questions and cards, and its end.
 
 Run from the project root:
     flask --app app run --debug
@@ -34,9 +34,12 @@ from shoresh.exam import (
     Session,
     can_start_exam,
     current_form_id,
+    end_message,
     exam_from_dict,
     exam_to_dict,
+    final_score,
     is_finished,
+    restart_topic,
     session_from_dict,
     session_to_dict,
     start_exam,
@@ -45,14 +48,20 @@ from shoresh.exam import (
 from shoresh.grading import grade
 from shoresh.hebrew import HEBREW_LETTERS
 from shoresh.loader import BLUEPRINTS_DIR, load_blueprint, load_data, load_topics
-from shoresh.models import CategoryColor, Form, Topic, TopicList
+from shoresh.models import Blueprint, CategoryColor, Form, Topic, TopicList
 
 # Shown when SECRET_KEY is missing: the app does not start without it.
 MISSING_KEY_MESSAGE = ("חסר המפתח SECRET_KEY. יש ליצור בתיקיית הפרויקט קובץ .env לפי הקובץ .env.example, "
                        "ולהפעיל את האתר מחדש.")
 
-# Shown instead of a new exam, after the last exam of a topic in the session.
-LIMIT_MESSAGE = "סיימת את כל המבחנים בנושא הזה. כדי להיבחן בו שוב, יש לסגור את הדפדפן ולפתוח את האתר מחדש."
+# From this score up, the end screen shows the big confetti.
+CONFETTI_SCORE = 60
+
+
+def limit_message(exams: int) -> str:
+    """The message after the last exam of a topic in the session, with the number of its exams."""
+    return (f"סיימת את {exams} המבחנים שיש כרגע בנושא הזה. אפשר להתחיל בו סבב חדש, "
+            "אבל ייתכן שיחזרו שאלות מהמבחנים הקודמים. השאלות בשאר הנושאים לא ישתנו.")
 
 
 @dataclass(frozen=True)
@@ -128,22 +137,37 @@ def create_app(test_config: dict | None = None) -> Flask:
         """The entry screen: a short explanation, and the list of topics that opens."""
         return render_template("index.html", categories=topic_categories(app.config["TOPICS"]))
 
-    @app.route("/start/<blueprint>", methods=["POST"])
-    def start(blueprint: str):
-        """Start an exam in a topic and go to its first question, or explain that the topic has no exams left."""
+    def find_plan(blueprint: str) -> tuple[Topic, Blueprint]:
+        """The topic and the blueprint of this blueprint file. A name that is not a topic's is a 404."""
         topic = find_topic(blueprint)
         if topic is None or not (app.config["BLUEPRINTS_DIR"] / f"{blueprint}.json").exists():
             abort(404)
-        plan = load_blueprint(blueprint, app.config["BLUEPRINTS_DIR"])
-        student = saved_session()
-        if not can_start_exam(student, plan):
-            return render_template("limit.html", topic=topic, message=LIMIT_MESSAGE)
+        return topic, load_blueprint(blueprint, app.config["BLUEPRINTS_DIR"])
+
+    def begin_exam(blueprint: str, plan: Blueprint, student: Session):
+        """Start an exam in the topic, save it in the cookie, and go to its first question."""
         content = app.config["CONTENT"]
         student, exam = start_exam(student, content.forms, content.rules, plan, random.Random(app.config["SEED"]))
         cookie["session"] = session_to_dict(student)
         cookie["exam"] = exam_to_dict(exam)
         cookie["blueprint"] = blueprint
         return redirect(url_for("question"))
+
+    @app.route("/start/<blueprint>", methods=["POST"])
+    def start(blueprint: str):
+        """Start an exam in a topic, or explain that the topic has no exams left and offer a new round."""
+        topic, plan = find_plan(blueprint)
+        student = saved_session()
+        if not can_start_exam(student, plan):
+            return render_template("limit.html", topic=topic, message=limit_message(plan.exams_per_session))
+        return begin_exam(blueprint, plan, student)
+
+    @app.route("/restart/<blueprint>", methods=["POST"])
+    def restart(blueprint: str):
+        """A new round in a topic: forget its exams and its forms (only this topic's), and start an exam."""
+        _topic, plan = find_plan(blueprint)
+        student = restart_topic(saved_session(), plan.topic, app.config["CONTENT"].forms)
+        return begin_exam(blueprint, plan, student)
 
     def show_question(exam: Exam, error: str | None = None, values=None, status: int = 200):
         """The question screen of the exam's current question, with a message and the values sent, if any."""
@@ -186,16 +210,31 @@ def create_app(test_config: dict | None = None) -> Flask:
         form = find_form(exam.form_ids[len(exam.answers) - 1])
         card = build_card(form, grade(form, exam.answers[-1]), content.rules)
         return render_template("exam_card.html", card=card, topic=exam_topic(), number=len(exam.answers),
-                               total=len(exam.form_ids), finished=is_finished(exam))
+                               total=len(exam.form_ids), finished=is_finished(exam),
+                               perfect=card.score == card.max_score)
 
     @app.route("/exam/end")
     def exam_end():
-        """The end of the exam. Until task 5.5 it only says that the exam is over."""
+        """The end screen: the score out of 100, its message, and the ways on. After the topic's last exam
+        it also offers a new round in the topic."""
         exam = saved_exam()
         if exam is None:
             return redirect(url_for("index"))
         if not is_finished(exam):
             return redirect(url_for("question"))
-        return render_template("end.html", topic=exam_topic())
+        content = app.config["CONTENT"]
+        score = round(final_score(exam, content.forms), 1)
+        blueprint = cookie.get("blueprint", "")
+        topic, plan = find_plan(blueprint)
+        last = not can_start_exam(saved_session(), plan)
+        return render_template("end.html", topic=topic, blueprint=blueprint, score=score,
+                               message=end_message(score, content.messages).text,
+                               confetti=score >= CONFETTI_SCORE,
+                               limit=limit_message(plan.exams_per_session) if last else None)
+
+    @app.route("/thanks")
+    def thanks():
+        """The page after "סיום": thanks, and the way back to the entry screen."""
+        return render_template("thanks.html")
 
     return app
