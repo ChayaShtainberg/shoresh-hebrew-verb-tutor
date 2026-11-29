@@ -1,6 +1,9 @@
 {# The base of every page: Hebrew from right to left, the font, the styles and the icon. At the top a white bar
-   with the logo, and the place of the exam on the other side. Under it the page, a white sheet on light teal.
-   The entry screen and the thanks page have no top bar: their logo is big, in the middle of the sheet. #}
+   with the logo, and the place of the exam on the other side; it stays at the top of the screen while scrolling.
+   Under it the page: a white sheet on light teal, as wide as the screen, with the content in a column in its middle.
+   The entry screen and the thanks page have no top bar: their logo is big, in the middle of the sheet.
+   Blocks: "sheet_class" adds a class to the sheet; "after_column" is inside the sheet, under the column (the strip
+   of the card's button); "under_topbar" stays at the top with the bar; "page" replaces the sheet altogether. #}
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -17,12 +20,18 @@
       <span class="brand">{% include "_logo.html" %}</span>
       {% block chip %}{% endblock %}
     </div>
+    {% block under_topbar %}{% endblock %}
   </header>
   {% endblock %}
   <main class="page">
-    <div class="sheet">
-      {% block content %}{% endblock %}
+    {% block page %}
+    <div class="sheet{% block sheet_class %}{% endblock %}">
+      <div class="column">
+        {% block content %}{% endblock %}
+      </div>
+      {% block after_column %}{% endblock %}
     </div>
+    {% endblock %}
   </main>
   {% block scripts %}{% endblock %}
 </body>

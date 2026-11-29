@@ -1,22 +1,32 @@
-{# The card after a question of the exam: the same top as the question (with the gizra and the score), the card,
-   and the way on: to the next question, or to the end after the last. card.js adds the shadow while it floats,
-   and after a full score confetti.js shows the small confetti over the score (data-confetti in _head.html). #}
+{# The card of a question of the exam: the top (with the gizra, the score and "שאלות קודמות"), the card, and the
+   way on, on a strip as wide as the sheet. The card of the question answered last (`latest`) leads to the next
+   question, or to the end after the last one. An earlier card says whose card it is, and leads back to the current
+   question (or to the end, when the exam is finished). card.js adds the shadow while the strip floats, and right
+   after a full score confetti.js shows the small confetti over the score (data-confetti in _head.html). #}
 {% extends "base.html" %}
 {% block title %}Shoresh – {{ card.word }}{% endblock %}
 {% block chip %}{% include "_chip.html" %}{% endblock %}
 {% block content %}
+  {% if not latest %}
+  <p class="past-note">זו הכרטיסייה של שאלה {{ number }}.{% if not finished %} המבחן ממשיך בשאלה {{ next_number }}.{% endif %}</p>
+  {% endif %}
   {% set word = card.word %}{% set sentence = card.sentence %}
   {% include "_head.html" %}
   {% include "_card.html" %}
+{% endblock %}
+{% block after_column %}
   <div class="card-actions">
     {% if finished %}
     <a class="button" href="{{ url_for('exam_end') }}">לסיום המבחן ←</a>
+    {% elif latest %}
+    <a class="button" href="{{ url_for('question', number=next_number) }}">לשאלה הבאה ←</a>
     {% else %}
-    <a class="button" href="{{ url_for('question') }}">לשאלה הבאה ←</a>
+    <a class="button" href="{{ url_for('question', number=next_number) }}">חזרה לשאלה {{ next_number }} ←</a>
     {% endif %}
   </div>
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='card.js') }}"></script>
+<script src="{{ url_for('static', filename='nav.js') }}"></script>
 <script src="{{ url_for('static', filename='confetti.js') }}"></script>
 {% endblock %}

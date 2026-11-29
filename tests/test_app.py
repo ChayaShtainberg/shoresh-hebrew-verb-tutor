@@ -9,7 +9,13 @@ from markupsafe import escape
 from flask import render_template
 
 from app import CONFETTI_SCORE, MISSING_KEY_MESSAGE, create_app, limit_message, number, question_data, topic_categories
-from shoresh.answers import LETTERS_ONLY_MESSAGE, MISSING_FIELDS_MESSAGE, SHORT_ROOT_MESSAGE, combination_messages
+from shoresh.answers import (
+    LETTERS_ONLY_MESSAGE,
+    MISSING_FIELDS_MESSAGE,
+    SHORT_ROOT_MESSAGE,
+    combination_messages,
+    person_only_pairs,
+)
 from shoresh.card import build_card
 from shoresh.grading import Answer, grade
 from shoresh.hebrew import HEBREW_LETTERS
@@ -80,11 +86,13 @@ def ways_on(html: str) -> list:
 
 
 def card_page(app, form, answer, number: int = 4, finished: bool = False, perfect: bool = False) -> str:
-    """The card screen of the form after the answer, as the template writes it (question 4 of 10 by default)."""
+    """The card screen of the form after the answer, as the template writes it: the card of the question answered
+    last (question 4 of 10 by default), without "שאלות קודמות"."""
     card = build_card(form, grade(form, answer), app.config["CONTENT"].rules)
     with app.test_request_context():
         return render_template("exam_card.html", card=card, topic=app.config["TOPICS"].topics[0],
-                               number=number, total=10, finished=finished, perfect=perfect)
+                               number=number, total=10, finished=finished, latest=True, next_number=number + 1,
+                               rows=(), perfect=perfect)
 
 
 def expected_columns(card) -> list:
@@ -156,22 +164,21 @@ def test_pages_are_hebrew_from_right_to_left(student, forms):
     the exam's screens are wide, with the logo on the top bar."""
     pages = {"/": page(student, "/")}
     student.post("/start/shlemim")
-    pages["/exam/question"] = page(student, "/exam/question")
-    form, number = current(student, forms)
-    student.post("/exam/question", data=answer_of(form, number))
-    pages["/exam/card"] = page(student, "/exam/card")
+    pages["question"] = page(student, "/exam/question/1")
+    answer_current(student, forms)
+    pages["card"] = page(student, "/exam/card/1")
     for path, html in pages.items():
         assert '<html lang="he" dir="rtl">' in html, path
         assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in html
         assert 'href="/static/style.css"' in html
         assert '<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">' in html
         assert LOGO in html, path
-        assert '<div class="sheet">' in html
-    assert '<span class="brand">' + LOGO + '</span>' in pages["/exam/question"]
-    assert '<span class="brand">' + LOGO + '</span>' in pages["/exam/card"]
+        assert re.search(r'<div class="sheet[^"]*">\s*<div class="column">', html), path
+    assert '<span class="brand">' + LOGO + '</span>' in pages["question"]
+    assert '<span class="brand">' + LOGO + '</span>' in pages["card"]
     assert 'class="topbar"' not in pages["/"] and '<div class="entry-logo">' + LOGO + '</div>' in pages["/"]
     assert '<body class="narrow">' in pages["/"]
-    assert '<body class="wide">' in pages["/exam/question"] and '<body class="wide">' in pages["/exam/card"]
+    assert '<body class="wide">' in pages["question"] and '<body class="wide">' in pages["card"]
 
 
 def test_prototype_pages_are_gone(client):
@@ -306,11 +313,15 @@ def saved(client) -> dict:
         return dict(cookie)
 
 
-def answer_of(form, number: int, **change) -> dict:
-    """The form fields of the correct answer to question `number`, with the fields in `change` instead."""
-    data = {"question": str(number), "root": "-".join(form.root), "binyan": form.binyan,
-            "tense": form.tense, "person": form.person}
+def answer_of(form, **change) -> dict:
+    """The form fields of the correct answer to the form, with the fields in `change` instead."""
+    data = {"root": "-".join(form.root), "binyan": form.binyan, "tense": form.tense, "person": form.person}
     return {**data, **change}
+
+
+def send(client, form, number: int, **change):
+    """Send the answer (correct, but with the fields in `change`) to question `number`, at its own address."""
+    return client.post(f"/exam/question/{number}", data=answer_of(form, **change))
 
 
 def current(client, forms):
@@ -319,11 +330,23 @@ def current(client, forms):
     return forms[exam["form_ids"][len(exam["answers"])]], len(exam["answers"]) + 1
 
 
+def answer_current(client, forms, **change):
+    """Answer the current question (correct, but with the fields in `change`), and return its form and number."""
+    form, number = current(client, forms)
+    send(client, form, number, **change)
+    return form, number
+
+
+def other_binyan(form) -> str:
+    """A binyan that is not the form's, for a wrong answer (7.5)."""
+    return "קל" if form.binyan != "קל" else "פיעל"
+
+
 def test_start_saves_the_exam_and_goes_to_the_question(student, forms):
-    """Choosing a topic starts an exam of 10 forms of the topic, saves it, and sends the browser to the question."""
+    """Choosing a topic starts an exam of 10 forms of the topic, saves it, and sends the browser to question 1."""
     response = student.post("/start/shlemim")
     assert response.status_code == 302
-    assert response.headers["Location"] == "/exam/question"
+    assert response.headers["Location"] == "/exam/question/1"
     cookie = saved(student)
     assert cookie["blueprint"] == "shlemim"
     assert cookie["exam"]["topic"] == "שלמים" and cookie["exam"]["answers"] == []
@@ -345,45 +368,64 @@ def test_topic_without_a_blueprint_file_is_not_found():
 
 
 def test_screens_of_the_exam_need_an_exam(student):
-    """Without an exam, the question, the card and the end send the browser to the entry screen."""
-    for path in ("/exam/question", "/exam/card", "/exam/end"):
+    """Without an exam, every screen of the exam sends the browser to the entry screen."""
+    for path in ("/exam/question", "/exam/question/1", "/exam/card", "/exam/card/1", "/exam/cards", "/exam/end"):
         response = student.get(path)
         assert (response.status_code, response.headers["Location"]) == (302, "/"), path
-    response = student.post("/exam/question", data={"question": "1"})
+    response = student.post("/exam/question/1", data={})
     assert response.headers["Location"] == "/"
 
 
+def test_short_addresses_lead_to_the_current_page(student, forms):
+    """/exam/question leads to the current question, and /exam/card to the card of the question answered last
+    (to the question while none was answered)."""
+    student.post("/start/shlemim")
+    assert student.get("/exam/question").headers["Location"] == "/exam/question/1"
+    assert student.get("/exam/card").headers["Location"] == "/exam/question"
+    answer_current(student, forms)
+    answer_current(student, forms)
+    assert student.get("/exam/question").headers["Location"] == "/exam/question/3"
+    assert student.get("/exam/card").headers["Location"] == "/exam/card/2"
+
+
+def test_numbers_outside_the_exam_are_not_found(student):
+    """Question 0 or 11 of an exam of 10 is not found, as a question and as a card, with GET and with POST."""
+    student.post("/start/shlemim")
+    for path in ("/exam/question/0", "/exam/question/11", "/exam/card/0", "/exam/card/11"):
+        assert student.get(path).status_code == 404, path
+    assert student.post("/exam/question/11", data={}).status_code == 404
+
+
 def test_question_screen(student, forms):
-    """The chip with the number of the question, an empty score row, the form, its sentence, and the four empty
-    fields. No progress bar."""
+    """The chip with the number of the question, the form, its sentence, and the four empty fields. Question 1 has
+    no "שאלות קודמות", no score row and no progress bar."""
     student.post("/start/shlemim")
     form, number = current(student, forms)
-    html = page(student, "/exam/question")
+    html = page(student, "/exam/question/1")
     assert '<body class="wide">' in html
+    assert '<div class="sheet question-sheet">' in html
     assert '<span class="chip">גזרת השלמים · שאלה 1 מתוך 10</span>' in html
-    assert "segments" not in html and 'class="seg' not in html
-    assert re.search(r'<div class="score-row">\s*</div>', html)
+    assert "segments" not in html and 'class="seg' not in html and "score-row" not in html
     assert f'<div class="q-word">{form.voweled}</div>' in html
     assert f"<b>{form.voweled}</b>" in re.search(r'<p class="q-sentence">(.*?)</p>', html).group(1)
-    assert '<input type="hidden" name="question" value="1">' in html
+    assert 'name="question"' not in html and "data-form" not in html
     assert re.search(r'<input class="box root" id="root" name="root" type="text" value=""', html)
-    assert f'<form class="answer" method="post" action="/exam/question" data-form="{form.id}" novalidate>' in html
+    assert '<form class="answer" method="post" action="/exam/question/1" novalidate>' in html
     boxes = re.search(r'<div class="messages" id="messages" aria-live="polite">(.*?)</div>', html, re.S).group(1)
     assert re.findall(r'<p class="msg" data-kind="(\w+)" hidden><span class="bang" aria-hidden="true">!</span>'
                       r'<span class="msg-text"></span></p>', boxes) == ["letters", "short", "combination", "missing"]
     assert 'data-kind="server"' not in boxes
     assert '<button class="button" type="submit">הגשה</button>' in html
-    locked = re.search(r'<div class="locked-row" hidden>(.*?)</div>', html, re.S).group(1)
-    assert '<p class="locked-note">כבר ענית על השאלה הזו, ואי אפשר לשנות את התשובה.</p>' in locked
-    assert '<a class="button" href="/exam/card">לכרטיסייה ←</a>' in locked
+    assert "locked" not in html and " disabled" not in html
     assert 'class="gizra"' not in html and 'class="score-box' not in html
-    assert 'src="/static/question.js"' in html
+    assert 'class="corner"' not in html and 'class="prev"' not in html
+    assert 'src="/static/question.js"' in html and 'src="/static/nav.js"' in html
 
 
 def test_drop_down_lists(student):
     """Each list starts with "בחירה" (chosen, with no value), and then its options in order."""
     student.post("/start/shlemim")
-    html = page(student, "/exam/question")
+    html = page(student, "/exam/question/1")
     for name, options in (("binyan", BINYANIM), ("tense", TENSES), ("person", PERSONS)):
         select = re.search(rf'<select class="box" id="{name}" name="{name}">(.*?)</select>', html, re.S).group(1)
         assert re.findall(r"<option([^>]*)>(.*?)</option>", select) == [
@@ -391,79 +433,88 @@ def test_drop_down_lists(student):
 
 
 def test_question_data_for_the_page(student):
-    """The page holds, as JSON, the 22 letters, the three messages and the messages of every wrong pair."""
+    """The page holds, as JSON, the 22 letters, the three messages, the messages of every wrong pair, and the
+    pairs that mark only the person."""
     assert question_data() == {
         "letters": "".join(HEBREW_LETTERS),
         "messages": {"letters": LETTERS_ONLY_MESSAGE, "short": SHORT_ROOT_MESSAGE, "missing": MISSING_FIELDS_MESSAGE},
         "combinations": combination_messages(),
+        "personOnly": person_only_pairs(),
     }
     student.post("/start/shlemim")
-    html = page(student, "/exam/question")
+    html = page(student, "/exam/question/1")
     text = re.search(r'<script id="question-data" type="application/json">(.*?)</script>', html, re.S).group(1)
     assert json.loads(text) == question_data()
 
 
 def test_answer_goes_to_the_card(student, forms):
-    """A valid answer is saved, and the browser is sent to the card, which shows it."""
+    """A valid answer is saved, and the browser is sent to the card of that question, which shows it."""
     student.post("/start/shlemim")
     form, number = current(student, forms)
-    response = student.post("/exam/question", data=answer_of(form, 1, binyan="פיעל" if form.binyan != "פיעל" else "קל"))
-    assert (response.status_code, response.headers["Location"]) == (302, "/exam/card")
+    response = send(student, form, 1, binyan=other_binyan(form))
+    assert (response.status_code, response.headers["Location"]) == (302, "/exam/card/1")
     assert len(saved(student)["exam"]["answers"]) == 1
-    html = page(student, "/exam/card")
+    html = page(student, "/exam/card/1")
+    assert '<div class="sheet">' in html
     assert '<span class="chip">גזרת השלמים · שאלה 1 מתוך 10</span>' in html
     assert f'<div class="q-word">{form.voweled}</div>' in html
     assert re.findall(r'<li class="tag (\w+)">', html) == ["correct", "wrong", "correct", "correct"]
     assert '<div class="score" dir="ltr">7.5 / 10</div>' in html
-    assert re.search(r'<div class="card-actions">\s*<a class="button" href="/exam/question">לשאלה הבאה ←</a>', html)
-    assert 'class="seg' not in html
+    assert re.search(r'<div class="card-actions">\s*<a class="button" href="/exam/question/2">לשאלה הבאה ←</a>', html)
+    assert 'class="seg' not in html and 'class="past-note"' not in html
     assert '<div class="score-box">' in html   # 7.5: no confetti
-    assert 'src="/static/card.js"' in html and 'src="/static/confetti.js"' in html
+    assert 'src="/static/card.js"' in html and 'src="/static/confetti.js"' in html and 'src="/static/nav.js"' in html
 
 
 def test_card_is_the_same_after_a_refresh(student, forms):
-    """Opening the card again shows the same card, and does not answer again."""
+    """Opening the card again shows the same card (without the confetti, after the first time), and does not
+    answer again."""
     student.post("/start/shlemim")
-    form, number = current(student, forms)
-    student.post("/exam/question", data=answer_of(form, number))
-    assert page(student, "/exam/card") == page(student, "/exam/card")
+    answer_current(student, forms)
+    first = page(student, "/exam/card/1")
+    assert page(student, "/exam/card/1") == first.replace(' data-confetti="small"', "")
+    assert page(student, "/exam/card/1") == page(student, "/exam/card/1")
     assert len(saved(student)["exam"]["answers"]) == 1
 
 
-def test_card_shows_the_last_answer(student, forms):
-    """After two answers, the card is of the second form, with the second answer (here with a wrong binyan)."""
+def test_card_shows_its_own_answer(student, forms):
+    """After two answers, card 2 is of the second form, with the second answer (here with a wrong binyan)."""
     student.post("/start/shlemim")
-    first, number = current(student, forms)
-    student.post("/exam/question", data=answer_of(first, number))
+    answer_current(student, forms)
     second, number = current(student, forms)
-    wrong = "קל" if second.binyan != "קל" else "פיעל"
-    student.post("/exam/question", data=answer_of(second, number, binyan=wrong))
-    html = page(student, "/exam/card")
+    send(student, second, number, binyan=other_binyan(second))
+    html = page(student, "/exam/card/2")
     assert f'<div class="q-word">{second.voweled}</div>' in html
     assert f'<li class="tag correct">שורש {"-".join(second.root)} ✓</li>' in html
-    assert f'<li class="tag wrong">בניין <s>{wrong}</s> ← {second.binyan}</li>' in html
+    assert f'<li class="tag wrong">בניין <s>{other_binyan(second)}</s> ← {second.binyan}</li>' in html
     assert "שאלה 2 מתוך 10" in html
 
 
 def test_answer_sent_twice_is_taken_once(student, forms):
     """After "back", the same question sent again is not taken: the browser is sent to the card of the answer given."""
     student.post("/start/shlemim")
-    form, number = current(student, forms)
-    student.post("/exam/question", data=answer_of(form, number))
-    response = student.post("/exam/question", data=answer_of(form, number, binyan="קל", root="א-ב-ג"))
-    assert response.headers["Location"] == "/exam/card"
+    form, number = answer_current(student, forms)
+    response = send(student, form, number, binyan="קל", root="א-ב-ג")
+    assert response.headers["Location"] == "/exam/card/1"
     exam = saved(student)["exam"]
     assert len(exam["answers"]) == 1 and exam["answers"][0]["root"] == list(form.root)
 
 
-def test_answer_with_a_wrong_number_is_not_taken(student, forms):
-    """An answer marked with another question (or with none) is not taken, before any answer too."""
+def test_answer_to_a_question_not_reached_is_not_taken(student, forms):
+    """An answer sent to a later question than the current one is not taken: back to the current question."""
     student.post("/start/shlemim")
     form, number = current(student, forms)
-    for data in (answer_of(form, 2), {key: value for key, value in answer_of(form, 1).items() if key != "question"}):
-        response = student.post("/exam/question", data=data)
-        assert response.headers["Location"] == "/exam/question"
+    response = send(student, form, 2)
+    assert response.headers["Location"] == "/exam/question"
     assert saved(student)["exam"]["answers"] == []
+
+
+def test_pages_not_reached_lead_to_the_current_question(student, forms):
+    """A later question, or the card of a question not answered yet, leads to the current question."""
+    student.post("/start/shlemim")
+    answer_current(student, forms)
+    for path in ("/exam/question/3", "/exam/question/10", "/exam/card/2", "/exam/card/10"):
+        assert student.get(path).headers["Location"] == "/exam/question", path
 
 
 @pytest.mark.parametrize("change, message", [
@@ -471,15 +522,16 @@ def test_answer_with_a_wrong_number_is_not_taken(student, forms):
     ({"root": "ש-מ-ר-ב-ג"}, SHORT_ROOT_MESSAGE),
     ({"root": "ש-מ-ם"}, LETTERS_ONLY_MESSAGE),
     ({"person": ""}, MISSING_FIELDS_MESSAGE),
-    ({"tense": "עתיד", "person": "נוכחים"}, 'בעתיד אין גוף "נוכחים", יש לבדוק שוב את הזמן או את הגוף.'),
-], ids=["short", "five", "final", "missing", "combination"])
+    ({"tense": "עתיד", "person": "נוכחים"}, 'בעתיד הצורה זהה לנוכחים ולנוכחות, ולכן יש לבחור "נוכחים/ות".'),
+    ({"tense": "הווה", "person": "נוכח"}, 'בהווה אין גוף "נוכח", יש לבדוק שוב את הזמן או את הגוף.'),
+], ids=["short", "five", "final", "missing", "merged", "combination"])
 def test_answer_that_cannot_be_used(student, forms, change, message):
     """An answer that the page would not send is checked again: the question comes back with the message,
     with what was sent still in the fields, and nothing is saved."""
     student.post("/start/shlemim")
     form, number = current(student, forms)
-    data = answer_of(form, number, **change)
-    response = student.post("/exam/question", data=data)
+    response = send(student, form, number, **change)
+    data = answer_of(form, **change)
     assert response.status_code == 400
     html = response.get_data(as_text=True)
     assert (f'<p class="msg" data-kind="server"><span class="bang" aria-hidden="true">!</span>'
@@ -491,39 +543,189 @@ def test_answer_that_cannot_be_used(student, forms, change, message):
 
 
 def test_progress_after_answers(student, forms):
-    """At question 4 the chip says so, and the hidden field holds the number."""
+    """At question 4 the chip says so, and the form sends to the address of question 4."""
     student.post("/start/shlemim")
     for _ in range(3):
-        form, number = current(student, forms)
-        student.post("/exam/question", data=answer_of(form, number))
-    html = page(student, "/exam/question")
+        answer_current(student, forms)
+    html = page(student, "/exam/question/4")
     assert '<span class="chip">גזרת השלמים · שאלה 4 מתוך 10</span>' in html
-    assert '<input type="hidden" name="question" value="4">' in html
+    assert 'action="/exam/question/4"' in html
 
 
 def test_whole_exam_to_the_end(student, forms):
     """After the tenth answer the card leads to the end, the question leads there too, and no answer is taken."""
     student.post("/start/shlemim")
-    assert student.get("/exam/card").headers["Location"] == "/exam/question"
     assert student.get("/exam/end").headers["Location"] == "/exam/question"
-    for _ in range(10):
+    for expected in range(1, 11):
         form, number = current(student, forms)
-        assert student.post("/exam/question", data=answer_of(form, number)).headers["Location"] == "/exam/card"
-    html = page(student, "/exam/card")
+        assert send(student, form, number).headers["Location"] == f"/exam/card/{expected}"
+    html = page(student, "/exam/card/10")
     assert "שאלה 10 מתוך 10" in html
     assert '<a class="button" href="/exam/end">לסיום המבחן ←</a>' in html
     assert student.get("/exam/question").headers["Location"] == "/exam/end"
-    assert student.post("/exam/question", data=answer_of(form, 11)).headers["Location"] == "/exam/card"
+    assert send(student, form, 10).headers["Location"] == "/exam/card/10"
     end = page(student, "/exam/end")
     assert '<h1 class="end-title">סיום המבחן</h1>' in end
     assert len(saved(student)["exam"]["answers"]) == 10
 
 
-def test_card_before_any_answer_goes_to_the_question(student):
-    """Right after the start there is no card yet, and no end."""
+def test_end_before_any_answer_goes_to_the_question(student):
+    """Right after the start there is no end yet, and no page of all the cards."""
     student.post("/start/shlemim")
-    assert student.get("/exam/card").headers["Location"] == "/exam/question"
     assert student.get("/exam/end").headers["Location"] == "/exam/question"
+    assert student.get("/exam/cards").headers["Location"] == "/exam/question"
+
+
+# ---------------------------------------------------------------------------
+# Going back: answered questions, "שאלות קודמות", and earlier cards
+# ---------------------------------------------------------------------------
+
+
+def test_answered_question_is_locked(student, forms):
+    """An answered question shows the answer given, in fields that cannot be changed, and instead of "הגשה" the
+    note and the way to its card. No messages and no question.js."""
+    student.post("/start/shlemim")
+    form, number = answer_current(student, forms, binyan="פיעל", tense="עתיד", person="נוכחים/ות", root="ש-מ-ר")
+    html = page(student, "/exam/question/1")
+    assert '<form class="answer locked" method="post" action="/exam/question/1" novalidate>' in html
+    assert re.search(r'<input class="box root" id="root" name="root" type="text" value="ש-מ-ר"[^>]* disabled>', html)
+    for name, value in (("binyan", "פיעל"), ("tense", "עתיד"), ("person", "נוכחים/ות")):
+        select = re.search(rf'<select class="box" id="{name}" name="{name}" disabled>(.*?)</select>', html, re.S)
+        assert f"<option selected>{value}</option>" in select.group(1), name
+    assert '<p class="locked-note">שאלה זו כבר נענתה.</p>' in html
+    assert '<div class="locked-link"><a href="/exam/card/1">הצגת הכרטיסייה ←</a></div>' in html
+    assert "הגשה" not in html and 'class="messages"' not in html and "question-data" not in html
+    assert "question.js" not in html and 'src="/static/nav.js"' in html
+    assert '<span class="chip">גזרת השלמים · שאלה 1 מתוך 10</span>' in html
+
+
+def previous(html: str) -> list:
+    """The rows of "שאלות קודמות" as (address, number, form, score), in order."""
+    menu = re.search(r'<details class="prev">(.*?)</details>', html, re.S).group(1)
+    return re.findall(r'<li><a href="([^"]+)"><span class="num">שאלה (\d+)</span><span class="w">(.*?)</span>'
+                      r'<span class="sc">(.*?)</span></a></li>', menu)
+
+
+def test_previous_questions_grow_with_the_exam(student, forms):
+    """"שאלות קודמות" starts on the card of question 1, with question 1 alone. Each question is added once it is
+    opened (without a score until it is answered), and every row leads to its question."""
+    student.post("/start/shlemim")
+    first, _ = current(student, forms)
+    assert '<details class="prev">' not in page(student, "/exam/question/1")
+    answer_current(student, forms)
+    assert previous(page(student, "/exam/card/1")) == [("/exam/question/1", "1", first.voweled, "10/10")]
+    second, _ = current(student, forms)
+    question_2 = page(student, "/exam/question/2")
+    assert previous(question_2) == [("/exam/question/1", "1", first.voweled, "10/10"),
+                                    ("/exam/question/2", "2", second.voweled, "")]
+    answer_current(student, forms, binyan=other_binyan(second))
+    assert previous(page(student, "/exam/card/2")) == [("/exam/question/1", "1", first.voweled, "10/10"),
+                                                       ("/exam/question/2", "2", second.voweled, "7.5/10")]
+    assert '<summary>שאלות קודמות<span class="tri" aria-hidden="true">▼</span></summary>' in question_2
+    assert '<div class="corner">' in question_2
+    assert "open" not in re.search(r'<details class="prev"[^>]*>', question_2).group(0)
+
+
+def test_question_opened_stays_in_the_list(student, forms):
+    """A question that was opened and not answered stays in the list on the earlier pages too (decision 2א)."""
+    student.post("/start/shlemim")
+    answer_current(student, forms)
+    page(student, "/exam/question/2")
+    for path in ("/exam/card/1", "/exam/question/1"):
+        assert [row[1] for row in previous(page(student, path))] == ["1", "2"], path
+
+
+def test_page_not_shown_adds_nothing(student, forms):
+    """A later question that redirects, and the address of the current question that is not opened, add nothing."""
+    student.post("/start/shlemim")
+    answer_current(student, forms)
+    student.get("/exam/question/5")          # leads to the current question, without showing it
+    assert [row[1] for row in previous(page(student, "/exam/card/1"))] == ["1"]
+
+
+def test_new_exam_starts_the_list_again(student, forms):
+    """A new exam forgets the questions opened in the one before."""
+    student.post("/start/shlemim")
+    for _ in range(3):
+        answer_current(student, forms)
+    page(student, "/exam/question/4")
+    student.post("/start/shlemim")
+    assert saved(student)["reached"] == 1
+    answer_current(student, forms)
+    assert [row[1] for row in previous(page(student, "/exam/card/1"))] == ["1"]
+
+
+def test_previous_questions_on_every_page_of_the_exam(student, forms):
+    """At question 3 the list is the same on the question, on an answered question and on the cards."""
+    student.post("/start/shlemim")
+    answer_current(student, forms)
+    answer_current(student, forms)
+    html = page(student, "/exam/question/3")
+    assert [row[1] for row in previous(html)] == ["1", "2", "3"]
+    assert previous(page(student, "/exam/question/1")) == previous(html)
+    assert previous(page(student, "/exam/card/2")) == previous(html)
+
+
+def test_corner_of_the_card(student, forms):
+    """On the card, the corner holds the score, and under it "שאלות קודמות"."""
+    student.post("/start/shlemim")
+    answer_current(student, forms)
+    html = page(student, "/exam/card/1")
+    corner = re.search(r'<div class="corner">(.*?)</details>', html, re.S).group(1)
+    assert corner.index('class="score-box') < corner.index('<details class="prev">')
+    assert '<span class="score-label">ניקוד בשאלה</span>' in corner
+
+
+def test_earlier_card(student, forms):
+    """An earlier card says whose card it is and where the exam goes on, and leads back to the current question.
+    The chip has the number of the card's question."""
+    student.post("/start/shlemim")
+    first, _ = answer_current(student, forms)
+    for _ in range(4):
+        answer_current(student, forms)
+    html = page(student, "/exam/card/1")
+    assert '<p class="past-note">זו הכרטיסייה של שאלה 1. המבחן ממשיך בשאלה 6.</p>' in html
+    assert re.search(r'<div class="card-actions">\s*<a class="button" href="/exam/question/6">חזרה לשאלה 6 ←</a>', html)
+    assert '<span class="chip">גזרת השלמים · שאלה 1 מתוך 10</span>' in html
+    assert f'<div class="q-word">{first.voweled}</div>' in html
+    assert "לשאלה הבאה" not in html
+
+
+def test_earlier_card_after_the_end(student, forms):
+    """After the last question, an earlier card says whose card it is, and leads to the end."""
+    student.post("/start/shlemim")
+    answer_every_question(student, forms)
+    html = page(student, "/exam/card/3")
+    assert '<p class="past-note">זו הכרטיסייה של שאלה 3.</p>' in html
+    assert re.search(r'<div class="card-actions">\s*<a class="button" href="/exam/end">לסיום המבחן ←</a>', html)
+    assert "past-note" not in page(student, "/exam/card/10")
+
+
+def test_confetti_only_right_after_the_answer(student, forms):
+    """The small confetti is marked once, on the card shown right after a full score: not after a refresh, not on
+    an earlier card, and not on the card of another question."""
+    student.post("/start/shlemim")
+    answer_current(student, forms)
+    assert 'data-confetti="small"' in page(student, "/exam/card/1")
+    assert "data-confetti" not in page(student, "/exam/card/1")
+    answer_current(student, forms)
+    assert "data-confetti" not in page(student, "/exam/card/1")   # the answer of question 2 was not shown yet
+    assert "data-confetti" not in page(student, "/exam/card/2")   # and now it is gone
+
+
+def test_new_exam_forgets_the_confetti(student, forms):
+    """A full score answered just before a new exam starts gives no confetti on the new exam's first card."""
+    student.post("/start/shlemim")
+    answer_current(student, forms)
+    student.post("/start/shlemim")
+    assert "fresh" not in saved(student)
+    answer_current(student, forms, binyan=other_binyan(current(student, forms)[0]))
+    assert "data-confetti" not in page(student, "/exam/card/1")
+
+
+# ---------------------------------------------------------------------------
+# The end, and all the cards
+# ---------------------------------------------------------------------------
 
 
 def test_three_exams_and_then_the_message(student):
@@ -549,9 +751,8 @@ def test_three_exams_and_then_the_message(student):
 def answer_every_question(client, forms, wrong: int = 0):
     """Answer the ten questions: correct, but with a wrong binyan in the first `wrong` of them (7.5 each)."""
     for index in range(10):
-        form, number = current(client, forms)
-        change = {"binyan": "קל" if form.binyan != "קל" else "פיעל"} if index < wrong else {}
-        client.post("/exam/question", data=answer_of(form, number, **change))
+        form, _number = current(client, forms)
+        answer_current(client, forms, **({"binyan": other_binyan(form)} if index < wrong else {}))
 
 
 def ring_length(html: str) -> float:
@@ -561,12 +762,13 @@ def ring_length(html: str) -> float:
 
 
 def test_end_screen(student, forms):
-    """The end screen: the chip, the title, the score in the ring, the message of its range, and the three ways on.
-    Every answer correct: 100, the top message, and the big confetti."""
+    """The end screen: the chip, the title, the score in the ring, the message of its range, the three ways on,
+    and the link to all the cards. Every answer correct: 100, the top message, and the big confetti."""
     student.post("/start/shlemim")
     answer_every_question(student, forms)
     html = page(student, "/exam/end")
     messages = load_data().messages
+    assert '<body class="narrow">' in html
     assert '<span class="chip">גזרת השלמים · סיום המבחן</span>' in html
     assert '<h1 class="end-title">סיום המבחן</h1>' in html
     assert '<span class="ring-score">100</span><span class="ring-of">מתוך 100</span>' in html
@@ -575,6 +777,8 @@ def test_end_screen(student, forms):
     assert '<div class="end" data-confetti="big">' in html and 'src="/static/confetti.js"' in html
     assert ways_on(html) == [("post", "/start/shlemim", "מבחן נוסף בנושא זה"), ("get", "/", "נושא אחר"),
                              ("get", "/thanks", "סיום")]
+    assert '<p class="end-link"><a href="/exam/cards">לכל הכרטיסיות של המבחן ←</a></p>' in html
+    assert html.index('class="end-actions"') < html.index('class="end-link"')
     assert "limit-box" not in html
 
 
@@ -596,18 +800,18 @@ def test_confetti_only_from_60(forms, two_wrong, score, confetti):
     client = create_app({"SECRET_KEY": "test-key", "TESTING": True, "SEED": 7}).test_client()
     client.post("/start/shlemim")
     for index in range(10):
-        form, number = current(client, forms)
-        change = {"binyan": "קל" if form.binyan != "קל" else "פיעל"}
+        form, _number = current(client, forms)
+        change = {"binyan": other_binyan(form)}
         if index < two_wrong:
             change["root"] = "-".join(reversed(form.root))
-        client.post("/exam/question", data=answer_of(form, number, **change))
+        answer_current(client, forms, **change)
     html = page(client, "/exam/end")
     assert f'<span class="ring-score">{score}</span>' in html
     assert ('data-confetti="big"' in html) == confetti
 
 
 def test_card_with_full_score_has_the_small_confetti(app, forms):
-    """Only a card with every field correct marks its score for the small confetti."""
+    """Only a card with every field correct, shown right after the answer, marks its score for the small confetti."""
     assert '<div class="score-box" data-confetti="small">' in card_page(app, forms["V20"], correct(forms["V20"]), perfect=True)
     assert "data-confetti" not in card_page(app, forms["V20"], two_mistakes(forms["V20"]))
 
@@ -615,12 +819,42 @@ def test_card_with_full_score_has_the_small_confetti(app, forms):
 def test_card_marks_the_confetti_only_after_a_full_score(student, forms):
     """Through the app: 10/10 gets the small confetti, 7.5 does not."""
     student.post("/start/shlemim")
-    form, number = current(student, forms)
-    student.post("/exam/question", data=answer_of(form, number))
-    assert 'data-confetti="small"' in page(student, "/exam/card")
-    form, number = current(student, forms)
-    student.post("/exam/question", data=answer_of(form, number, binyan="קל" if form.binyan != "קל" else "פיעל"))
-    assert "data-confetti" not in page(student, "/exam/card")
+    answer_current(student, forms)
+    assert 'data-confetti="small"' in page(student, "/exam/card/1")
+    form, _number = current(student, forms)
+    answer_current(student, forms, binyan=other_binyan(form))
+    assert "data-confetti" not in page(student, "/exam/card/2")
+
+
+def test_all_the_cards(student, forms):
+    """After the end, the page of all the cards: the title and "מעבר לשאלה" with the ten questions, then each card
+    on its own sheet with its number and its score, and the way back to the end. No confetti, no "שאלות קודמות"."""
+    student.post("/start/shlemim")
+    answer_every_question(student, forms, wrong=2)
+    ids = saved(student)["exam"]["form_ids"]
+    html = page(student, "/exam/cards")
+    assert '<span class="chip">גזרת השלמים · כל הכרטיסיות</span>' in html
+    assert '<h1 class="review-title">כל הכרטיסיות של המבחן</h1>' in html
+    menu = re.search(r'<details class="prev review-menu">(.*?)</details>', html, re.S).group(1)
+    assert "<summary>מעבר לשאלה" in menu
+    rows = re.findall(r'<li><a href="#card-(\d+)"><span class="num">שאלה (\d+)</span><span class="w">(.*?)</span>'
+                      r'<span class="sc">(.*?)</span></a></li>', menu)
+    assert rows == [(str(n), str(n), forms[ids[n - 1]].voweled, "7.5/10" if n <= 2 else "10/10") for n in range(1, 11)]
+    sheets = re.findall(r'<section class="sheet review-sheet" id="card-(\d+)">\s*<div class="column">\s*'
+                        r'<span class="review-number">שאלה (\d+)</span>', html)
+    assert sheets == [(str(n), str(n)) for n in range(1, 11)]
+    assert html.count('<article class="card">') == 10 and html.count('class="score-box"') == 10
+    assert html.count('<div class="score" dir="ltr">7.5 / 10</div>') == 2
+    assert '<div class="review-foot"><a class="button" href="/exam/end">חזרה לסיום המבחן ←</a></div>' in html
+    assert "data-confetti" not in html and '<details class="prev">' not in html
+    assert 'src="/static/nav.js"' in html
+
+
+def test_all_the_cards_before_the_end(student, forms):
+    """Before the last answer, the page of all the cards leads to the current question."""
+    student.post("/start/shlemim")
+    answer_current(student, forms)
+    assert student.get("/exam/cards").headers["Location"] == "/exam/question"
 
 
 def test_end_screen_after_the_last_exam_offers_a_new_round(student, forms):
@@ -650,7 +884,7 @@ def test_new_round_forgets_only_the_topic(student, forms):
     with student.session_transaction() as cookie:
         cookie["session"] = {**cookie["session"], "shown": cookie["session"]["shown"] + ["X1"]}
     response = student.post("/restart/shlemim")
-    assert (response.status_code, response.headers["Location"]) == (302, "/exam/question")
+    assert (response.status_code, response.headers["Location"]) == (302, "/exam/question/1")
     cookie = saved(student)
     assert cookie["session"]["exams_by_topic"] == {"שלמים": 1}
     assert cookie["session"]["shown"] == ["X1"] + cookie["exam"]["form_ids"]
@@ -683,8 +917,7 @@ def test_confetti_script_respects_less_motion(client):
 def test_new_exam_replaces_the_one_in_progress(student, forms):
     """Choosing a topic again in the middle of an exam starts a new exam from question 1."""
     student.post("/start/shlemim")
-    form, number = current(student, forms)
-    student.post("/exam/question", data=answer_of(form, number))
+    answer_current(student, forms)
     first = saved(student)["exam"]["form_ids"]
     student.post("/start/shlemim")
     exam = saved(student)["exam"]
@@ -715,23 +948,22 @@ def test_every_card_shows_the_table_of_its_form(app, forms):
             assert columns(html) == expected_columns(build_card(form, grade(form, answer), rules)), form.id
 
 
-def test_top_of_the_card_is_the_top_of_the_question(app, forms, student):
-    """The card starts with the question's own top (_head.html), so it does not move: the score row, the word
-    and its sentence. The card fills the row with the score, and adds the gizra line under the sentence."""
+def test_top_of_the_card(app, forms, student):
+    """The card starts with the question's own top (_head.html): the word and its sentence, with the gizra line
+    under them, and in the corner the score. The question has the same top, without the gizra and the corner."""
     html = card_page(app, forms["V20"], two_mistakes(forms["V20"]))
-    head = re.search(r'<div class="score-row">(.*?)</div>\s*<article class="card">', html, re.S).group(1)
-    assert re.findall(r'class="([\w-]+)"', head) == ["score-box", "score-label", "score", "q-head", "q-word",
-                                                     "q-sentence", "gizra"]
+    head = re.search(r'<div class="q-head">(.*?)</div>\s*<article class="card">', html, re.S).group(1)
+    assert re.findall(r'class="([\w-]+)"', head) == ["q-main", "q-word", "q-sentence", "gizra", "corner", "score-box",
+                                                     "score-label", "score"]
     assert '<div class="q-word">אֶשְׁתַּדֵּל</div>' in head
     assert '<p class="q-sentence"><b>אֶשְׁתַּדֵּל</b> להגיע בזמן.</p>' in head
     assert '<div class="gizra">גזרת השלמים</div>' in head
     assert '<span class="score-label">ניקוד בשאלה</span>' in head
     assert '<div class="score" dir="ltr">5 / 10</div>' in head
-    # the question screen has the same top: the row is there, empty, and there is no gizra
     student.post("/start/shlemim")
-    question = page(student, "/exam/question")
-    question_head = re.search(r'<div class="score-row">(.*?)</div>\s*<form', question, re.S).group(1)
-    assert re.findall(r'class="([\w-]+)"', question_head) == ["q-head", "q-word", "q-sentence"]
+    question = page(student, "/exam/question/1")
+    question_head = re.search(r'<div class="q-head">(.*?)</div>\s*<form', question, re.S).group(1)
+    assert re.findall(r'class="([\w-]+)"', question_head) == ["q-main", "q-word", "q-sentence"]
 
 
 def test_card_has_no_top_of_its_own(app, forms):
@@ -800,9 +1032,11 @@ def test_note_only_when_the_form_has_one(app, forms):
 
 
 def test_button_under_the_card(app, forms):
-    """"לשאלה הבאה" (or "לסיום המבחן" after the last question) is in its strip after the card, with card.js."""
+    """"לשאלה הבאה" (or "לסיום המבחן" after the last question) is in its strip, after the card and outside the
+    column, so that the strip is as wide as the sheet. With card.js."""
     html = card_page(app, forms["V20"], correct(forms["V20"]))
-    assert re.search(r'</article>\s*<div class="card-actions">\s*<a class="button" href="/exam/question">לשאלה הבאה ←</a>', html)
+    assert re.search(r'</article>\s*</div>\s*<div class="card-actions">\s*'
+                     r'<a class="button" href="/exam/question/5">לשאלה הבאה ←</a>', html)
     last = card_page(app, forms["V20"], correct(forms["V20"]), number=10, finished=True)
     assert '<a class="button" href="/exam/end">לסיום המבחן ←</a>' in last
     assert "שאלה 10 מתוך 10" in last
@@ -824,7 +1058,7 @@ def test_every_file_the_styles_use_is_served(client):
         assert response.status_code == 200, name
         assert response.data[:4] == b"wOF2", name   # every woff2 file starts with these four bytes
     assert client.get("/static/fonts/OFL.txt").status_code == 200
-    for name in ("question.js", "card.js", "confetti.js", "favicon.svg"):
+    for name in ("question.js", "card.js", "confetti.js", "nav.js", "favicon.svg"):
         assert client.get(f"/static/{name}").status_code == 200, name
 
 
@@ -902,6 +1136,7 @@ def test_design_of_the_logo(client):
     assert "background: #FFFFFF" in css_rule(css, ".logo-boxes i:last-child")
     assert "direction: ltr" in css_rule(css, ".logo")
     assert "font-size: 21px" in css_rule(css, ".brand")
+    assert ".brand { font-size: 16px; }" in css.split("@media (max-width: 700px)")[1]   # smaller on a phone
     assert "font-size: 58px" in css_rule(css, ".entry-logo")
 
 
@@ -918,3 +1153,81 @@ def test_ways_on_are_all_of_one_size(client):
     assert "flex: 1 1 0" in css_rule(css, ".end-actions > *") and "max-width: 200px" in css_rule(css, ".end-actions > *")
     assert "width: 100%" in css_rule(css, ".end-actions .button")
     assert "flex-direction: column" in css.split("@media (max-width: 700px)")[1]
+
+
+def test_design_of_the_frame(client):
+    """The top bar stays at the top while scrolling, as wide as the screen; the white sheet fills the page with
+    24 pixels around it, and the content is a column in its middle: up to 1000 pixels, or 640 on the entry screen
+    and the end, where it is in the middle of the height too."""
+    css = page(client, "/static/style.css")
+    topbar = css_rule(css, ".topbar")
+    assert "position: sticky" in topbar and "top: 0" in topbar
+    assert "max-width" not in css_rule(css, ".topbar-inner") and "padding: 12px 44px" in css_rule(css, ".topbar-inner")
+    assert "padding: 20px 24px 24px" in css_rule(css, ".page") and "flex: 1" in css_rule(css, ".page")
+    assert "flex: 1" in css_rule(css, ".sheet") and "position: relative" in css_rule(css, ".sheet")
+    assert "max-width: var(--column)" in css_rule(css, ".column") and "margin: 0 auto" in css_rule(css, ".column")
+    assert "--column: 1000px" in css_rule(css, ".wide") and "--column: 640px" in css_rule(css, ".narrow")
+    assert "justify-content: center" in css_rule(css, ".narrow .sheet")
+
+
+def test_design_of_the_question_place(client):
+    """The question is centered a little above the middle (45% of the screen), and once question.js pins it, it
+    stays where it is."""
+    css = page(client, "/static/style.css")
+    sheet = css_rule(css, ".question-sheet")
+    assert "justify-content: center" in sheet and "padding-bottom: calc(98px + 10vh)" in sheet
+    assert "justify-content: flex-start" in css_rule(css, ".question-sheet.pinned")
+    script = page(client, "/static/question.js")
+    assert 'sheet.classList.add("pinned")' in script and "sessionStorage" not in script
+
+
+def test_design_of_the_corner(client):
+    """The corner: 30 pixels from the top-left corner of the card's sheet, 50 on the question; the score above
+    "שאלות קודמות", as wide as each other, 22 pixels apart; the score bold and big. Next to the word below 900px."""
+    css = page(client, "/static/style.css")
+    corner = css_rule(css, ".corner")
+    for part in ("position: absolute", "top: 30px", "left: 30px", "align-items: stretch", "gap: 22px"):
+        assert part in corner, part
+    assert "top: 50px; left: 50px" in css_rule(css, ".question-sheet .corner")
+    assert "font-size: 16px; font-weight: 700" in css_rule(css, ".score-label")
+    assert "font-size: 30px; font-weight: 700" in css_rule(css, ".score")
+    assert "position: static" in css.split("@media (max-width: 900px)")[1].split("}")[0]
+
+
+def test_design_of_the_previous_questions(client):
+    """"שאלות קודמות": a light teal box without a frame, with the corners of the fields (10) on the question and of the
+    tags (8) on the card; a thin teal line between the rows of its list, and the row under the mouse in teal."""
+    css = page(client, "/static/style.css")
+    summary = css_rule(css, ".prev summary")
+    assert "background: var(--teal-light)" in summary and "border-radius: 10px" in summary
+    assert "border:" not in summary and "font-size: 17px" in summary
+    assert "border-radius: 8px" in css_rule(css, ".sheet:not(.question-sheet) .prev summary")
+    assert "border-top: 1px solid #BCD6DB" in css_rule(css, ".prev li + li")
+    hover = css_rule(css, ".prev a:hover")
+    assert "background: var(--teal)" in hover and "color: #FFFFFF" in hover
+
+
+def test_design_of_the_chip_and_the_lists(client):
+    """The chip at 19 pixels; the drop-down lists in teal where the browser allows it, opening downwards first."""
+    css = page(client, "/static/style.css")
+    assert "font-size: 19px" in css_rule(css, ".chip")
+    lists = css.split("@supports (appearance: base-select)")[1]
+    assert "appearance: base-select" in lists and "position-try-order: normal" in lists
+    assert "background: var(--teal); color: #FFFFFF" in lists
+
+
+def test_design_of_the_wide_strip(client):
+    """The strip of the card's button is as wide as the sheet, and its button stands at the edge of the column; the
+    strips stay above the corner."""
+    css = page(client, "/static/style.css")
+    strip = css_rule(css, ".card-actions")
+    assert "margin: 24px -30px -32px" in strip
+    assert "padding: 14px calc(30px + max(0px, (100% - var(--column)) / 2)) 18px" in strip
+    assert "z-index: 6" in strip and "z-index: 6" in css_rule(css, ".review-foot")
+
+
+def test_lists_close_with_the_script(client):
+    """nav.js closes the lists on a click outside, on a row, and on Escape."""
+    script = page(client, "/static/nav.js")
+    assert 'document.querySelectorAll("details.prev")' in script
+    assert 'event.key === "Escape"' in script and "list.open = false" in script

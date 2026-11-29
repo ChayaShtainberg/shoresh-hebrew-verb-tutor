@@ -176,7 +176,7 @@ def test_tense_and_person_that_do_not_go_together_are_asked_again():
     answer = ask_answer(typing("כתב", "1", future, str(PERSONS.index("נוכחים") + 1),
                                future, str(PERSONS.index("נוכחים/ות") + 1)), said.append)
     assert answer == Answer(("כ", "ת", "ב"), "קל", "עתיד", "נוכחים/ות")
-    assert 'בעתיד אין גוף "נוכחים", יש לבדוק שוב את הזמן או את הגוף.' in said
+    assert 'בעתיד הצורה זהה לנוכחים ולנוכחות, ולכן יש לבחור "נוכחים/ות".' in said
 
 
 # ---------------------------------------------------------------------------
