@@ -2,7 +2,7 @@
 
 import pytest
 
-from shoresh.grading import Answer, FieldResult, FieldStatus, combination_error, grade
+from shoresh.grading import Answer, FieldResult, FieldStatus, combination_error, grade, is_merged_plural
 from shoresh.models import PERSONS, PERSONS_BY_TENSE, TENSES, Analysis, Form
 
 # ---------------------------------------------------------------------------
@@ -145,14 +145,15 @@ def test_every_other_person_gets_a_message():
 
 
 @pytest.mark.parametrize("tense, person, message", [
-    ("עתיד", "נוכחים", 'בעתיד אין גוף "נוכחים", יש לבדוק שוב את הזמן או את הגוף.'),
-    ("ציווי", "נוכחות", 'בציווי אין גוף "נוכחות", יש לבדוק שוב את הזמן או את הגוף.'),
-    ("הווה", "מדבר/ת", 'בהווה אין גוף "מדבר/ת", יש לבדוק שוב את הזמן או את הגוף.'),
+    ("עתיד", "נוכחים", 'בעתיד הצורה זהה לנוכחים ולנוכחות, ולכן יש לבחור "נוכחים/ות".'),
+    ("ציווי", "נוכחות", 'בציווי הצורה זהה לנוכחים ולנוכחות, ולכן יש לבחור "נוכחים/ות".'),
     ("עבר", "נוכחים/ות", 'בעבר אין גוף "נוכחים/ות", יש לבדוק שוב את הזמן או את הגוף.'),
+    ("הווה", "מדבר/ת", 'בהווה אין גוף "מדבר/ת", יש לבדוק שוב את הזמן או את הגוף.'),
     ("שם הפועל", "נוכח", 'בשם הפועל אין גוף "נוכח", יש לבדוק שוב את הזמן או את הגוף.'),
 ])
 def test_message_names_the_tense_and_the_person(tense, person, message):
-    """The message names the chosen tense and person, and does not say which person to choose."""
+    """The message names the chosen tense and person. Only for נוכחים and נוכחות in the future and the imperative,
+    which have one person for both, does it say which person to choose."""
     assert combination_error(tense, person) == message
 
 
@@ -163,3 +164,13 @@ def test_no_person_has_its_own_message(tense, sentence_form):
     """"אין גוף" with any tense but the infinitive: "בעבר אין פועל ללא גוף"."""
     assert combination_error(tense, "אין גוף") == (
         f"{sentence_form} אין פועל ללא גוף, יש לבדוק שוב את הזמן או את הגוף.")
+
+
+@pytest.mark.parametrize("tense, person, merged", [
+    ("עתיד", "נוכחים", True), ("עתיד", "נוכחות", True), ("ציווי", "נוכחים", True), ("ציווי", "נוכחות", True),
+    ("עבר", "נוכחים", False), ("עתיד", "נוכחים/ות", False), ("עתיד", "נסתרות", False), ("הווה", "נוכחים", False),
+    ("שם הפועל", "נוכחות", False),
+])
+def test_merged_plural(tense, person, merged):
+    """Only נוכחים and נוכחות, in a tense that has נוכחים/ות instead (the future and the imperative), are merged."""
+    assert is_merged_plural(tense, person) == merged

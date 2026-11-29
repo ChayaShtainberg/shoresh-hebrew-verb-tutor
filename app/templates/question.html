@@ -1,26 +1,27 @@
-{# The question screen: the top (_head.html: the form and its sentence), four answer fields, and "הגשה".
-   question.js shapes the root as it is typed, marks the fields to fix, and shows the messages, each in its own
-   small box under the fields. Without it, the server checks the answer and shows its message ("server").
-   Back on a question already answered, question.js locks the fields and shows the way to the card ("locked-row"). #}
+{# The question screen: the top (_head.html: the form, its sentence, and "שאלות קודמות"), four answer fields, and
+   "הגשה". question.js shapes the root as it is typed, marks the fields to fix, and shows the messages, each in its
+   own small box under the fields. Without it, the server checks the answer and shows its message ("server").
+   A question already answered (`locked`) shows the answer given in grey fields that cannot be changed, and instead
+   of "הגשה" the note and the way to its card. #}
 {% extends "base.html" %}
 {% block title %}Shoresh – שאלה {{ number }}{% endblock %}
+{% block sheet_class %} question-sheet{% endblock %}
 {% block chip %}{% include "_chip.html" %}{% endblock %}
 {% block content %}
 {% set word = form.voweled %}
 {% include "_head.html" %}
-<form class="answer" method="post" action="{{ url_for('question') }}" data-form="{{ form.id }}" novalidate>
-  <input type="hidden" name="question" value="{{ number }}">
+<form class="answer{% if locked %} locked{% endif %}" method="post" action="{{ url_for('question', number=number) }}" novalidate>
   <div class="fields">
     <label class="field">
       <span class="field-label">שורש</span>
       <input class="box root" id="root" name="root" type="text" value="{{ values.root }}" dir="rtl" lang="he"
-             autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+             autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"{% if locked %} disabled{% endif %}>
     </label>
     {% for name, label in (("binyan", "בניין"), ("tense", "זמן"), ("person", "גוף")) %}
     <label class="field">
       <span class="field-label">{{ label }}</span>
       <span class="select">
-        <select class="box" id="{{ name }}" name="{{ name }}">
+        <select class="box" id="{{ name }}" name="{{ name }}"{% if locked %} disabled{% endif %}>
           <option value=""{% if not values[name] %} selected{% endif %}>בחירה</option>
           {% for option in choices[name] %}
           <option{% if values[name] == option %} selected{% endif %}>{{ option }}</option>
@@ -30,6 +31,10 @@
     </label>
     {% endfor %}
   </div>
+  {% if locked %}
+  <p class="locked-note">שאלה זו כבר נענתה.</p>
+  <div class="locked-link"><a href="{{ url_for('exam_card', number=number) }}">הצגת הכרטיסייה ←</a></div>
+  {% else %}
   <div class="messages" id="messages" aria-live="polite">
     {% if error %}<p class="msg" data-kind="server"><span class="bang" aria-hidden="true">!</span><span class="msg-text">{{ error }}</span></p>{% endif %}
     {% for kind in ("letters", "short", "combination", "missing") %}
@@ -39,11 +44,11 @@
   <div class="actions">
     <button class="button" type="submit">הגשה</button>
   </div>
-  <div class="locked-row" hidden>
-    <p class="locked-note">כבר ענית על השאלה הזו, ואי אפשר לשנות את התשובה.</p>
-    <a class="button" href="{{ url_for('exam_card') }}">לכרטיסייה ←</a>
-  </div>
+  {% endif %}
 </form>
-<script id="question-data" type="application/json">{{ data|tojson }}</script>
+{% if not locked %}<script id="question-data" type="application/json">{{ data|tojson }}</script>{% endif %}
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='question.js') }}"></script>{% endblock %}
+{% block scripts %}
+{% if not locked %}<script src="{{ url_for('static', filename='question.js') }}"></script>{% endif %}
+<script src="{{ url_for('static', filename='nav.js') }}"></script>
+{% endblock %}

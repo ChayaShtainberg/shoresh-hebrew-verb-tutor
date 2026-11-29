@@ -1,0 +1,35 @@
+{# All the cards of a finished exam, one under the other, each on its own white sheet with its number and its score.
+   At the top, with the top bar, a strip with the title and "מעבר לשאלה", a list that leads to each card on the page;
+   at the bottom of the screen, the way back to the end screen. No confetti here. #}
+{% extends "base.html" %}
+{% block title %}Shoresh – כל הכרטיסיות{% endblock %}
+{% block chip %}<span class="chip">{% if topic %}{{ topic.name }} · {% endif %}כל הכרטיסיות</span>{% endblock %}
+{% block under_topbar %}
+<div class="review-bar">
+  <div class="review-head">
+    <h1 class="review-title">כל הכרטיסיות של המבחן</h1>
+    <details class="prev review-menu">
+      <summary>מעבר לשאלה<span class="tri" aria-hidden="true">▼</span></summary>
+      <ul>
+        {% for item in items %}
+        <li><a href="#card-{{ item.number }}"><span class="num">שאלה {{ item.number }}</span><span class="w">{{ item.card.word }}</span><span class="sc">{{ item.card.score|number }}/{{ item.card.max_score|number }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </details>
+  </div>
+</div>
+{% endblock %}
+{% block page %}
+  {% for item in items %}
+  <section class="sheet review-sheet" id="card-{{ item.number }}">
+    <div class="column">
+      <span class="review-number">שאלה {{ item.number }}</span>
+      {% set card = item.card %}{% set word = card.word %}{% set sentence = card.sentence %}
+      {% include "_head.html" %}
+      {% include "_card.html" %}
+    </div>
+  </section>
+  {% endfor %}
+  <div class="review-foot"><a class="button" href="{{ url_for('exam_end') }}">חזרה לסיום המבחן ←</a></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='nav.js') }}"></script>{% endblock %}

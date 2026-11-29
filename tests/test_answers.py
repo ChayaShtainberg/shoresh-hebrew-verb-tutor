@@ -9,6 +9,7 @@ from shoresh.answers import (
     SHORT_ROOT_MESSAGE,
     InputError,
     combination_messages,
+    person_only_pairs,
     read_answer,
     read_root,
     read_web_root,
@@ -137,10 +138,10 @@ def test_root_is_checked_after_the_fields_are_complete(root, message):
 
 
 def test_tense_without_the_person():
-    """נוכחים in the future is not taken, with the message of combination_error."""
+    """נוכחים in the future is not taken, with the message of combination_error: choose נוכחים/ות."""
     with pytest.raises(InputError) as error:
         read_answer({**GOOD, "tense": "עתיד", "person": "נוכחים"})
-    assert str(error.value) == 'בעתיד אין גוף "נוכחים", יש לבדוק שוב את הזמן או את הגוף.'
+    assert str(error.value) == 'בעתיד הצורה זהה לנוכחים ולנוכחות, ולכן יש לבחור "נוכחים/ות".'
 
 
 def test_every_person_of_every_tense_is_taken():
@@ -165,3 +166,11 @@ def test_combination_messages_cover_every_wrong_pair():
             assert message == combination_error(tense, person)
     assert messages["שם הפועל"]["נסתר"] == 'בשם הפועל אין גוף "נסתר", יש לבדוק שוב את הזמן או את הגוף.'
     assert messages["עבר"]["אין גוף"] == "בעבר אין פועל ללא גוף, יש לבדוק שוב את הזמן או את הגוף."
+
+
+def test_person_only_pairs():
+    """Only נוכחים and נוכחות, and only in the future and the imperative (which have נוכחים/ות), mark the person alone."""
+    assert person_only_pairs() == {"עתיד": ["נוכחים", "נוכחות"], "ציווי": ["נוכחים", "נוכחות"]}
+    for tense, persons in person_only_pairs().items():
+        for person in persons:
+            assert person in combination_messages()[tense]

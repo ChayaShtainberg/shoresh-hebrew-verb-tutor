@@ -9,6 +9,8 @@ tense and person come from the drop-down lists. The interface takes care of that
 It also does not let the student send a person that the chosen tense does not have
 (for example "נוכחים" in the future, where only "נוכחים/ות" exists): it shows the
 message of combination_error under the drop-down lists until the student changes one of them.
+For נוכחים and נוכחות in the future and the imperative, the message says to choose "נוכחים/ות",
+and only the person field is marked (is_merged_plural).
 """
 
 from dataclasses import dataclass
@@ -30,6 +32,12 @@ TENSE_IN_SENTENCE = {
 
 # The person of the infinitive, which no other tense has.
 NO_PERSON = "אין גוף"
+
+# The person that the future and the imperative have instead of נוכחים and נוכחות: one form for both.
+MERGED_PLURAL = "נוכחים/ות"
+
+# The two persons that MERGED_PLURAL stands for.
+MERGED_PERSONS = ("נוכחים", "נוכחות")
 
 
 class FieldStatus(Enum):
@@ -68,10 +76,20 @@ class Grade:
         return sum(result.points for result in self.fields)
 
 
+def is_merged_plural(tense: str, person: str) -> bool:
+    """True for נוכחים or נוכחות in a tense that has one person for both (נוכחים/ות): the future and the imperative.
+
+    Then only the person is wrong, not the tense, so only the person field gets the red frame.
+    """
+    return person in MERGED_PERSONS and MERGED_PLURAL in PERSONS_BY_TENSE[tense]
+
+
 def combination_error(tense: str, person: str) -> str | None:
     """The message shown when the chosen tense has no such person, or None when the two go together."""
     if person in PERSONS_BY_TENSE[tense]:
         return None
+    if is_merged_plural(tense, person):
+        return f'{TENSE_IN_SENTENCE[tense]} הצורה זהה לנוכחים ולנוכחות, ולכן יש לבחור "{MERGED_PLURAL}".'
     if person == NO_PERSON:
         problem = f"{TENSE_IN_SENTENCE[tense]} אין פועל ללא גוף"
     else:

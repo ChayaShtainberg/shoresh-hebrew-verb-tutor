@@ -10,7 +10,7 @@ the page itself may show more than one (see question.js).
 
 from collections.abc import Mapping
 
-from shoresh.grading import Answer, combination_error
+from shoresh.grading import Answer, combination_error, is_merged_plural
 from shoresh.hebrew import FINAL_TO_REGULAR, HEBREW_LETTERS
 from shoresh.models import BINYANIM, PERSONS, PERSONS_BY_TENSE, ROOT_LENGTHS, TENSES
 
@@ -77,3 +77,12 @@ def combination_messages() -> dict[str, dict[str, str]]:
     return {tense: {person: combination_error(tense, person)
                     for person in PERSONS if person not in PERSONS_BY_TENSE[tense]}
             for tense in TENSES}
+
+
+def person_only_pairs() -> dict[str, list[str]]:
+    """For every tense, the persons it does not have whose message marks only the person field (is_merged_plural).
+
+    Only the tenses that have such persons are listed: {"עתיד": ["נוכחים", "נוכחות"], "ציווי": [...]}.
+    """
+    pairs = {tense: [person for person in PERSONS if is_merged_plural(tense, person)] for tense in TENSES}
+    return {tense: persons for tense, persons in pairs.items() if persons}

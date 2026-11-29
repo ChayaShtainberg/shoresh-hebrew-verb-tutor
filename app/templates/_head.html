@@ -1,18 +1,22 @@
-{# The top of the question and of its card, the same in both, so that nothing moves between them:
-   a row for the score, then the form and its sentence with the form bold. The card (when `card` is given)
-   fills the row with the score, and adds the gizra line under the sentence. On the question the row stays empty. #}
-<div class="score-row">
-  {% if card %}
-  <div class="score-box"{% if perfect %} data-confetti="small"{% endif %}>
-    <span class="score-label">ניקוד בשאלה</span>
-    <div class="score" dir="ltr">{{ card.score|number }} / {{ card.max_score|number }}</div>
-  </div>
-  {% endif %}
-</div>
+{# The top of the question and of its card: the form and its sentence with the form bold. The card (when `card`
+   is given) adds the gizra line under the sentence. In the top-left corner of the sheet ("corner"): the score of
+   the card, and under it the list "שאלות קודמות" (when `rows` has rows: from the card of question 1).
+   On a phone the corner stands next to the word instead. #}
 <div class="q-head">
-  <div>
+  <div class="q-main">
     <div class="q-word">{{ word }}</div>
     <p class="q-sentence">{{ sentence.before }}<b>{{ sentence.word }}</b>{{ sentence.after }}</p>
     {% if card %}<div class="gizra">{{ card.gizra_line }}</div>{% endif %}
   </div>
+  {% if card or rows %}
+  <div class="corner">
+    {% if card %}
+    <div class="score-box"{% if perfect %} data-confetti="small"{% endif %}>
+      <span class="score-label">ניקוד בשאלה</span>
+      <div class="score" dir="ltr">{{ card.score|number }} / {{ card.max_score|number }}</div>
+    </div>
+    {% endif %}
+    {% if rows %}{% include "_previous.html" %}{% endif %}
+  </div>
+  {% endif %}
 </div>

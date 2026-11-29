@@ -1,4 +1,5 @@
-/* The question screen: the root field, the red frames of the fields to fix, and the messages.
+/* The question screen: the root field, the red frames of the fields to fix, the messages, and the place of the
+   question on the screen.
 
    The root field takes only the 22 regular letters, up to 4 of them, and shows them with dashes
    between them (ש, ש-מ, ש-מ-ר). Letters are always added at the end, and Backspace removes the last one.
@@ -17,13 +18,14 @@
                   Disappears at the next key or click.
 
    The red frames stay until the field is fixed: the root at 3 letters, an empty list once chosen,
-   and the tense and the person together, once they go together.
+   and the tense and the person together, once they go together. For נוכחים or נוכחות in the future or the
+   imperative only the person is marked ("personOnly"): the tense is right, and the person should be נוכחים/ות.
    The form is not sent until every field is complete and the tense has the person.
 
-   Back on a question already answered (with the browser's "back"), the fields show the answer, locked, and
-   instead of "הגשה" there is the way to the card. The answer is kept in the browser's sessionStorage when it
-   is sent, under the form's id (a form is never asked twice in a session).
+   The style sheet puts the question a little above the middle of the screen. Once the page is ready, this script
+   keeps it there ("pinned"), so that the messages grow downwards and the question does not move.
 
+   A question already answered comes locked from the server, without this script.
    The letters and the messages come from the server (shoresh.answers), in the page's "question-data". */
 
 "use strict";
@@ -80,6 +82,20 @@
     return messages && messages[person.value] ? messages[person.value] : null;
   }
 
+  // Whether the wrong pair is one where only the person is wrong (נוכחים in the future: נוכחים/ות).
+  function personOnly() {
+    const persons = data.personOnly[tense.value];
+    return Boolean(persons && persons.includes(person.value));
+  }
+
+  // The fields that a wrong pair marks: the tense and the person, or the person alone.
+  function pairFields() {
+    if (combinationMessage() === null) {
+      return [];
+    }
+    return personOnly() ? [person] : [tense, person];
+  }
+
   // Give every field the red frame it needs now, and take it away from the fields that were fixed.
   function updateFrames() {
     fields.forEach(function (field) {
@@ -87,10 +103,9 @@
         marked.delete(field);
       }
     });
-    const wrongPair = combinationMessage() !== null;
+    const pair = pairFields();
     fields.forEach(function (field) {
-      const wrong = marked.has(field) || (wrongPair && (field === tense || field === person));
-      field.classList.toggle("err", wrong);
+      field.classList.toggle("err", marked.has(field) || pair.includes(field));
     });
   }
 
@@ -234,7 +249,6 @@
       }
     });
     if (marked.size === 0 && !message) {
-      remember();
       return;
     }
     event.preventDefault();
@@ -250,71 +264,27 @@
     updateFrames();
   });
 
-  // ---- A question already answered ----
+  // ---- The place of the question ----
 
-  const KEY = "answered-" + form.dataset.form;
+  const sheet = document.querySelector(".question-sheet");
+  const column = sheet.querySelector(".column");
 
-  // Keep the answer that is being sent. Some browsers do not allow sessionStorage; then nothing is kept.
-  function remember() {
-    try {
-      sessionStorage.setItem(KEY, JSON.stringify({
-        root: root.value, binyan: binyan.value, tense: tense.value, person: person.value,
-      }));
-    } catch (error) {
-      // Without sessionStorage the page is not locked, and the server still takes no second answer.
-    }
+  // Keep the question where the style sheet put it: its distance from the top of the sheet becomes the sheet's
+  // padding, and the sheet stops centering it. Measured again when the window changes size.
+  function pin() {
+    sheet.classList.remove("pinned");
+    sheet.style.paddingTop = "";
+    const top = column.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+    sheet.style.paddingTop = top + "px";
+    sheet.classList.add("pinned");
   }
 
-  function answered() {
-    try {
-      return JSON.parse(sessionStorage.getItem(KEY));
-    } catch (error) {
-      return null;
-    }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(pin);
+  } else {
+    pin();
   }
-
-  function forget() {
-    try {
-      sessionStorage.removeItem(KEY);
-    } catch (error) {
-      // Nothing to forget.
-    }
-  }
-
-  // Show the answer that was sent, in fields that cannot be changed, and the way to the card.
-  function lock(values) {
-    root.value = values.root;
-    binyan.value = values.binyan;
-    tense.value = values.tense;
-    person.value = values.person;
-    marked.clear();
-    fields.forEach(function (field) {
-      field.disabled = true;
-      field.classList.remove("err", "empty");
-    });
-    document.querySelectorAll(".msg").forEach(function (message) { message.hidden = true; });
-    form.classList.add("locked");
-    form.querySelector(".actions").hidden = true;
-    form.querySelector(".locked-row").hidden = false;
-  }
-
-  // Whether the page came back with "back" or "forward", from the browser's memory or its cache.
-  function fromHistory(event) {
-    if (event.persisted) {
-      return true;
-    }
-    const entries = performance.getEntriesByType ? performance.getEntriesByType("navigation") : [];
-    return entries.length > 0 && entries[0].type === "back_forward";
-  }
-
-  window.addEventListener("pageshow", function (event) {
-    const values = answered();
-    if (values && fromHistory(event)) {
-      lock(values);
-    } else if (values) {
-      forget();   // the page came from the server, so its question was not answered yet
-    }
-  });
+  window.addEventListener("resize", pin);
 
   updateFrames();
 }());

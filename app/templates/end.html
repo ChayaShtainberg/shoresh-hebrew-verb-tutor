@@ -1,5 +1,6 @@
 {# The end screen: the score out of 100 in a ring, the message of its range, and the three ways on.
    After the topic's last exam, the ways on come in a box with the limit message, and the first is a new round.
+   Under them, the link to the page of all the cards of the exam.
    From 60 up, confetti.js shows the big confetti (data-confetti). #}
 {% extends "base.html" %}
 {% block width %}narrow{% endblock %}
@@ -27,6 +28,7 @@
   {% set again, again_url = "מבחן נוסף בנושא זה", url_for('start', blueprint=blueprint) %}
   {% include "_end_actions.html" %}
   {% endif %}
+  <p class="end-link"><a href="{{ url_for('review') }}">לכל הכרטיסיות של המבחן ←</a></p>
 </div>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='confetti.js') }}"></script>{% endblock %}

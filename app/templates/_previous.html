@@ -1,0 +1,11 @@
+{# "שאלות קודמות": a button that opens the list of the exam's questions, from the first to the last one answered or
+   opened, each with its form and its score (none for a question not answered yet). Every row leads to its question.
+   <details> opens and closes it without JavaScript; nav.js also closes it on a click outside or on Escape. #}
+<details class="prev">
+  <summary>שאלות קודמות<span class="tri" aria-hidden="true">▼</span></summary>
+  <ul>
+    {% for row in rows %}
+    <li><a href="{{ url_for('question', number=row.number) }}"><span class="num">שאלה {{ row.number }}</span><span class="w">{{ row.word }}</span><span class="sc">{% if row.score is not none %}{{ row.score|number }}/{{ row.max_score|number }}{% endif %}</span></a></li>
+    {% endfor %}
+  </ul>
+</details>
