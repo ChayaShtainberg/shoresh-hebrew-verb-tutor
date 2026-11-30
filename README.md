@@ -93,6 +93,8 @@ pytest
 
 **לפני שינוי גדול במסכים:** עוברים על רשימת הבדיקה [docs/usability-check.md](docs/usability-check.md).
 
+**בדיקה עם אנשים אחרים:** ההודעה לבודקים והשאלון, ואיך הופכים תשובה לאישו: [docs/user-test.md](docs/user-test.md).
+
 ### עדכון התוכן
 
 אחרי שינוי בקובץ `content/shoresh-content.xlsx`, מריצים:
