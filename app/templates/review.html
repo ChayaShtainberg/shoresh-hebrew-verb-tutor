@@ -30,6 +30,6 @@
     </div>
   </section>
   {% endfor %}
-  <div class="review-foot"><a class="button" href="{{ url_for('exam_end') }}">חזרה לסיום המבחן ←</a></div>
+  <div class="review-foot"><a class="button" href="{{ url_for('exam_end', exam_no=exam_no) }}">חזרה לסיום המבחן ←</a></div>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='nav.js') }}"></script>{% endblock %}

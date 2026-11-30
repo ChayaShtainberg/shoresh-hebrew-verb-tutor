@@ -14,6 +14,9 @@
                   Disappears when the tense or the person is entered.
    - missing:     "הגשה" with an empty field, or a root of one or two letters.
                   Disappears when one of the fields marked as not complete is entered.
+   A field is "entered" when it is pressed (mouse or finger) or reached with the keyboard (focus). The drop-down
+   lists of the site's design (appearance: base-select) give the focus back to the list right after a choice; that
+   focus is not an entering, or it would hide the message that the choice has just shown.
    - server:      a message from the server (only when the answer was sent without this script).
                   Disappears at the next key or click.
 
@@ -189,19 +192,40 @@
 
   // ---- Entering a field: the messages about it disappear ----
 
+  // The list that was just chosen in, until its focus comes back (base-select), or until the next key or press.
+  let chosen = null;
+
+  function enter(field) {
+    if (field === root) {
+      hide("short");
+      setTimeout(caretToEnd, 0);
+    }
+    if (field === tense || field === person) {
+      hide("combination");
+    }
+    if (marked.has(field)) {
+      hide("missing");
+    }
+  }
+
   fields.forEach(function (field) {
-    field.addEventListener("focus", function () {
-      if (field === root) {
-        hide("short");
-        setTimeout(caretToEnd, 0);
-      }
-      if (field === tense || field === person) {
-        hide("combination");
-      }
-      if (marked.has(field)) {
-        hide("missing");
-      }
+    // A list opened with the mouse gets no focus until the choice is made, so pressing it is the entering.
+    field.addEventListener("pointerdown", function () {
+      enter(field);
     });
+    field.addEventListener("focus", function () {
+      if (field === chosen) {
+        chosen = null;           // the focus that a list gets back after a choice
+        return;
+      }
+      enter(field);
+    });
+  });
+
+  ["keydown", "pointerdown"].forEach(function (name) {
+    document.addEventListener(name, function () {
+      chosen = null;
+    }, true);
   });
 
   // Any key or click: the message about the letters, and the server's message, disappear.
@@ -219,6 +243,7 @@
 
   [binyan, tense, person].forEach(function (select) {
     function changed() {
+      chosen = select;
       select.classList.toggle("empty", select.value === "");
       updateFrames();
     }

@@ -8,7 +8,16 @@ from markupsafe import escape
 
 from flask import render_template
 
-from app import CONFETTI_SCORE, MISSING_KEY_MESSAGE, create_app, limit_message, number, question_data, topic_categories
+from app import (
+    CONFETTI_SCORE,
+    MISSING_KEY_MESSAGE,
+    OLD_EXAM_MESSAGE,
+    create_app,
+    limit_message,
+    number,
+    question_data,
+    topic_categories,
+)
 from shoresh.answers import (
     LETTERS_ONLY_MESSAGE,
     MISSING_FIELDS_MESSAGE,
@@ -92,7 +101,7 @@ def card_page(app, form, answer, number: int = 4, finished: bool = False, perfec
     with app.test_request_context():
         return render_template("exam_card.html", card=card, topic=app.config["TOPICS"].topics[0],
                                number=number, total=10, finished=finished, latest=True, next_number=number + 1,
-                               rows=(), perfect=perfect)
+                               back=None, rows=(), exam_no=1, perfect=perfect)
 
 
 def expected_columns(card) -> list:
@@ -164,9 +173,9 @@ def test_pages_are_hebrew_from_right_to_left(student, forms):
     the exam's screens are wide, with the logo on the top bar."""
     pages = {"/": page(student, "/")}
     student.post("/start/shlemim")
-    pages["question"] = page(student, "/exam/question/1")
+    pages["question"] = page(student, "/exam/1/question/1")
     answer_current(student, forms)
-    pages["card"] = page(student, "/exam/card/1")
+    pages["card"] = page(student, "/exam/1/card/1")
     for path, html in pages.items():
         assert '<html lang="he" dir="rtl">' in html, path
         assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in html
@@ -248,12 +257,11 @@ def test_entry_screen_text(client):
     html = page(client, "/")
     assert '<h1 class="entry-title">תרגול ניתוח הפועל</h1>' in html
     assert 'class="chip"' not in html
-    assert ('<p class="site-intro">תרגול קצר וממוקד לקראת הבגרות: מנתחים פועל, '
-            'ומקבלים הסבר על כל חלק במילה.</p>') in html
+    assert '<p class="site-intro">תרגול קצר וממוקד בנושא הפועל:</p>' in html
     steps = re.findall(r'<li><span class="step-number">(\d)</span><span class="step-text"><b>(.*?)</b>(.*?)</span></li>',
                        html)
     assert steps == [("1", "בוחרים נושא", "מתוך רשימת הנושאים"), ("2", "עונים על 10 שאלות", "שורש, בניין, זמן וגוף"),
-                     ("3", "לומדים מכל תשובה", "כרטיסייה שמסבירה את הכללים")]
+                     ("3", "לומדים מכל תשובה", "כרטיסייה שמסבירה את הכללים לאחר כל שאלה")]
     assert html.index('class="entry-logo"') < html.index("entry-title") < html.index("steps") < html.index("<summary>")
     assert '<summary>בחירת נושא</summary>' in html
 
@@ -320,8 +328,9 @@ def answer_of(form, **change) -> dict:
 
 
 def send(client, form, number: int, **change):
-    """Send the answer (correct, but with the fields in `change`) to question `number`, at its own address."""
-    return client.post(f"/exam/question/{number}", data=answer_of(form, **change))
+    """Send the answer (correct, but with the fields in `change`) to question `number` of the exam in progress,
+    at its own address."""
+    return client.post(f"/exam/{saved(client)['number']}/question/{number}", data=answer_of(form, **change))
 
 
 def current(client, forms):
@@ -346,7 +355,7 @@ def test_start_saves_the_exam_and_goes_to_the_question(student, forms):
     """Choosing a topic starts an exam of 10 forms of the topic, saves it, and sends the browser to question 1."""
     response = student.post("/start/shlemim")
     assert response.status_code == 302
-    assert response.headers["Location"] == "/exam/question/1"
+    assert response.headers["Location"] == "/exam/1/question/1"
     cookie = saved(student)
     assert cookie["blueprint"] == "shlemim"
     assert cookie["exam"]["topic"] == "שלמים" and cookie["exam"]["answers"] == []
@@ -369,10 +378,10 @@ def test_topic_without_a_blueprint_file_is_not_found():
 
 def test_screens_of_the_exam_need_an_exam(student):
     """Without an exam, every screen of the exam sends the browser to the entry screen."""
-    for path in ("/exam/question", "/exam/question/1", "/exam/card", "/exam/card/1", "/exam/cards", "/exam/end"):
+    for path in ("/exam/question", "/exam/1/question/1", "/exam/card", "/exam/1/card/1", "/exam/1/cards", "/exam/1/end"):
         response = student.get(path)
         assert (response.status_code, response.headers["Location"]) == (302, "/"), path
-    response = student.post("/exam/question/1", data={})
+    response = student.post("/exam/1/question/1", data={})
     assert response.headers["Location"] == "/"
 
 
@@ -380,20 +389,20 @@ def test_short_addresses_lead_to_the_current_page(student, forms):
     """/exam/question leads to the current question, and /exam/card to the card of the question answered last
     (to the question while none was answered)."""
     student.post("/start/shlemim")
-    assert student.get("/exam/question").headers["Location"] == "/exam/question/1"
+    assert student.get("/exam/question").headers["Location"] == "/exam/1/question/1"
     assert student.get("/exam/card").headers["Location"] == "/exam/question"
     answer_current(student, forms)
     answer_current(student, forms)
-    assert student.get("/exam/question").headers["Location"] == "/exam/question/3"
-    assert student.get("/exam/card").headers["Location"] == "/exam/card/2"
+    assert student.get("/exam/question").headers["Location"] == "/exam/1/question/3"
+    assert student.get("/exam/card").headers["Location"] == "/exam/1/card/2"
 
 
 def test_numbers_outside_the_exam_are_not_found(student):
     """Question 0 or 11 of an exam of 10 is not found, as a question and as a card, with GET and with POST."""
     student.post("/start/shlemim")
-    for path in ("/exam/question/0", "/exam/question/11", "/exam/card/0", "/exam/card/11"):
+    for path in ("/exam/1/question/0", "/exam/1/question/11", "/exam/1/card/0", "/exam/1/card/11"):
         assert student.get(path).status_code == 404, path
-    assert student.post("/exam/question/11", data={}).status_code == 404
+    assert student.post("/exam/1/question/11", data={}).status_code == 404
 
 
 def test_question_screen(student, forms):
@@ -401,16 +410,16 @@ def test_question_screen(student, forms):
     no "שאלות קודמות", no score row and no progress bar."""
     student.post("/start/shlemim")
     form, number = current(student, forms)
-    html = page(student, "/exam/question/1")
+    html = page(student, "/exam/1/question/1")
     assert '<body class="wide">' in html
     assert '<div class="sheet question-sheet">' in html
-    assert '<span class="chip">גזרת השלמים · שאלה 1 מתוך 10</span>' in html
+    assert '<span class="chip">גזרת השלמים · שאלה <span class="chip-number">1</span> מתוך 10</span>' in html
     assert "segments" not in html and 'class="seg' not in html and "score-row" not in html
     assert f'<div class="q-word">{form.voweled}</div>' in html
     assert f"<b>{form.voweled}</b>" in re.search(r'<p class="q-sentence">(.*?)</p>', html).group(1)
     assert 'name="question"' not in html and "data-form" not in html
     assert re.search(r'<input class="box root" id="root" name="root" type="text" value=""', html)
-    assert '<form class="answer" method="post" action="/exam/question/1" novalidate>' in html
+    assert '<form class="answer" method="post" action="/exam/1/question/1" novalidate>' in html
     boxes = re.search(r'<div class="messages" id="messages" aria-live="polite">(.*?)</div>', html, re.S).group(1)
     assert re.findall(r'<p class="msg" data-kind="(\w+)" hidden><span class="bang" aria-hidden="true">!</span>'
                       r'<span class="msg-text"></span></p>', boxes) == ["letters", "short", "combination", "missing"]
@@ -425,7 +434,7 @@ def test_question_screen(student, forms):
 def test_drop_down_lists(student):
     """Each list starts with "בחירה" (chosen, with no value), and then its options in order."""
     student.post("/start/shlemim")
-    html = page(student, "/exam/question/1")
+    html = page(student, "/exam/1/question/1")
     for name, options in (("binyan", BINYANIM), ("tense", TENSES), ("person", PERSONS)):
         select = re.search(rf'<select class="box" id="{name}" name="{name}">(.*?)</select>', html, re.S).group(1)
         assert re.findall(r"<option([^>]*)>(.*?)</option>", select) == [
@@ -442,7 +451,7 @@ def test_question_data_for_the_page(student):
         "personOnly": person_only_pairs(),
     }
     student.post("/start/shlemim")
-    html = page(student, "/exam/question/1")
+    html = page(student, "/exam/1/question/1")
     text = re.search(r'<script id="question-data" type="application/json">(.*?)</script>', html, re.S).group(1)
     assert json.loads(text) == question_data()
 
@@ -452,15 +461,15 @@ def test_answer_goes_to_the_card(student, forms):
     student.post("/start/shlemim")
     form, number = current(student, forms)
     response = send(student, form, 1, binyan=other_binyan(form))
-    assert (response.status_code, response.headers["Location"]) == (302, "/exam/card/1")
+    assert (response.status_code, response.headers["Location"]) == (302, "/exam/1/card/1")
     assert len(saved(student)["exam"]["answers"]) == 1
-    html = page(student, "/exam/card/1")
+    html = page(student, "/exam/1/card/1")
     assert '<div class="sheet">' in html
-    assert '<span class="chip">גזרת השלמים · שאלה 1 מתוך 10</span>' in html
+    assert '<span class="chip">גזרת השלמים · שאלה <span class="chip-number">1</span> מתוך 10</span>' in html
     assert f'<div class="q-word">{form.voweled}</div>' in html
     assert re.findall(r'<li class="tag (\w+)">', html) == ["correct", "wrong", "correct", "correct"]
     assert '<div class="score" dir="ltr">7.5 / 10</div>' in html
-    assert re.search(r'<div class="card-actions">\s*<a class="button" href="/exam/question/2">לשאלה הבאה ←</a>', html)
+    assert re.search(r'<div class="card-actions">\s*<a class="button" href="/exam/1/question/2">לשאלה הבאה ←</a>', html)
     assert 'class="seg' not in html and 'class="past-note"' not in html
     assert '<div class="score-box">' in html   # 7.5: no confetti
     assert 'src="/static/card.js"' in html and 'src="/static/confetti.js"' in html and 'src="/static/nav.js"' in html
@@ -471,9 +480,9 @@ def test_card_is_the_same_after_a_refresh(student, forms):
     answer again."""
     student.post("/start/shlemim")
     answer_current(student, forms)
-    first = page(student, "/exam/card/1")
-    assert page(student, "/exam/card/1") == first.replace(' data-confetti="small"', "")
-    assert page(student, "/exam/card/1") == page(student, "/exam/card/1")
+    first = page(student, "/exam/1/card/1")
+    assert page(student, "/exam/1/card/1") == first.replace(' data-confetti="small"', "")
+    assert page(student, "/exam/1/card/1") == page(student, "/exam/1/card/1")
     assert len(saved(student)["exam"]["answers"]) == 1
 
 
@@ -483,11 +492,11 @@ def test_card_shows_its_own_answer(student, forms):
     answer_current(student, forms)
     second, number = current(student, forms)
     send(student, second, number, binyan=other_binyan(second))
-    html = page(student, "/exam/card/2")
+    html = page(student, "/exam/1/card/2")
     assert f'<div class="q-word">{second.voweled}</div>' in html
     assert f'<li class="tag correct">שורש {"-".join(second.root)} ✓</li>' in html
     assert f'<li class="tag wrong">בניין <s>{other_binyan(second)}</s> ← {second.binyan}</li>' in html
-    assert "שאלה 2 מתוך 10" in html
+    assert 'שאלה <span class="chip-number">2</span> מתוך 10' in html
 
 
 def test_answer_sent_twice_is_taken_once(student, forms):
@@ -495,7 +504,7 @@ def test_answer_sent_twice_is_taken_once(student, forms):
     student.post("/start/shlemim")
     form, number = answer_current(student, forms)
     response = send(student, form, number, binyan="קל", root="א-ב-ג")
-    assert response.headers["Location"] == "/exam/card/1"
+    assert response.headers["Location"] == "/exam/1/card/1"
     exam = saved(student)["exam"]
     assert len(exam["answers"]) == 1 and exam["answers"][0]["root"] == list(form.root)
 
@@ -505,16 +514,21 @@ def test_answer_to_a_question_not_reached_is_not_taken(student, forms):
     student.post("/start/shlemim")
     form, number = current(student, forms)
     response = send(student, form, 2)
-    assert response.headers["Location"] == "/exam/question"
+    assert response.headers["Location"] == "/exam/1/question/1"
     assert saved(student)["exam"]["answers"] == []
 
 
-def test_pages_not_reached_lead_to_the_current_question(student, forms):
-    """A later question, or the card of a question not answered yet, leads to the current question."""
+def test_pages_not_reached_lead_to_the_current_place(student, forms):
+    """A later question, or the card of a question not answered yet, leads to the current place, without a
+    message: the card of question 1 right after its answer, and question 2 once it was opened."""
     student.post("/start/shlemim")
     answer_current(student, forms)
-    for path in ("/exam/question/3", "/exam/question/10", "/exam/card/2", "/exam/card/10"):
-        assert student.get(path).headers["Location"] == "/exam/question", path
+    for path in ("/exam/1/question/3", "/exam/1/question/10", "/exam/1/card/2", "/exam/1/card/10"):
+        assert student.get(path).headers["Location"] == "/exam/1/card/1", path
+    page(student, "/exam/1/question/2")
+    for path in ("/exam/1/question/3", "/exam/1/card/2"):
+        assert student.get(path).headers["Location"] == "/exam/1/question/2", path
+    assert "flash" not in page(student, "/exam/1/question/2")
 
 
 @pytest.mark.parametrize("change, message", [
@@ -547,24 +561,24 @@ def test_progress_after_answers(student, forms):
     student.post("/start/shlemim")
     for _ in range(3):
         answer_current(student, forms)
-    html = page(student, "/exam/question/4")
-    assert '<span class="chip">גזרת השלמים · שאלה 4 מתוך 10</span>' in html
-    assert 'action="/exam/question/4"' in html
+    html = page(student, "/exam/1/question/4")
+    assert '<span class="chip">גזרת השלמים · שאלה <span class="chip-number">4</span> מתוך 10</span>' in html
+    assert 'action="/exam/1/question/4"' in html
 
 
 def test_whole_exam_to_the_end(student, forms):
     """After the tenth answer the card leads to the end, the question leads there too, and no answer is taken."""
     student.post("/start/shlemim")
-    assert student.get("/exam/end").headers["Location"] == "/exam/question"
+    assert student.get("/exam/1/end").headers["Location"] == "/exam/1/question/1"
     for expected in range(1, 11):
         form, number = current(student, forms)
-        assert send(student, form, number).headers["Location"] == f"/exam/card/{expected}"
-    html = page(student, "/exam/card/10")
-    assert "שאלה 10 מתוך 10" in html
-    assert '<a class="button" href="/exam/end">לסיום המבחן ←</a>' in html
-    assert student.get("/exam/question").headers["Location"] == "/exam/end"
-    assert send(student, form, 10).headers["Location"] == "/exam/card/10"
-    end = page(student, "/exam/end")
+        assert send(student, form, number).headers["Location"] == f"/exam/1/card/{expected}"
+    html = page(student, "/exam/1/card/10")
+    assert 'שאלה <span class="chip-number">10</span> מתוך 10' in html
+    assert '<a class="button" href="/exam/1/end">לסיום המבחן ←</a>' in html
+    assert student.get("/exam/question").headers["Location"] == "/exam/1/end"
+    assert send(student, form, 10).headers["Location"] == "/exam/1/card/10"
+    end = page(student, "/exam/1/end")
     assert '<h1 class="end-title">סיום המבחן</h1>' in end
     assert len(saved(student)["exam"]["answers"]) == 10
 
@@ -572,8 +586,8 @@ def test_whole_exam_to_the_end(student, forms):
 def test_end_before_any_answer_goes_to_the_question(student):
     """Right after the start there is no end yet, and no page of all the cards."""
     student.post("/start/shlemim")
-    assert student.get("/exam/end").headers["Location"] == "/exam/question"
-    assert student.get("/exam/cards").headers["Location"] == "/exam/question"
+    assert student.get("/exam/1/end").headers["Location"] == "/exam/1/question/1"
+    assert student.get("/exam/1/cards").headers["Location"] == "/exam/1/question/1"
 
 
 # ---------------------------------------------------------------------------
@@ -586,17 +600,17 @@ def test_answered_question_is_locked(student, forms):
     note and the way to its card. No messages and no question.js."""
     student.post("/start/shlemim")
     form, number = answer_current(student, forms, binyan="פיעל", tense="עתיד", person="נוכחים/ות", root="ש-מ-ר")
-    html = page(student, "/exam/question/1")
-    assert '<form class="answer locked" method="post" action="/exam/question/1" novalidate>' in html
+    html = page(student, "/exam/1/question/1")
+    assert '<form class="answer locked" method="post" action="/exam/1/question/1" novalidate>' in html
     assert re.search(r'<input class="box root" id="root" name="root" type="text" value="ש-מ-ר"[^>]* disabled>', html)
     for name, value in (("binyan", "פיעל"), ("tense", "עתיד"), ("person", "נוכחים/ות")):
         select = re.search(rf'<select class="box" id="{name}" name="{name}" disabled>(.*?)</select>', html, re.S)
         assert f"<option selected>{value}</option>" in select.group(1), name
     assert '<p class="locked-note">שאלה זו כבר נענתה.</p>' in html
-    assert '<div class="locked-link"><a href="/exam/card/1">הצגת הכרטיסייה ←</a></div>' in html
+    assert '<div class="locked-link"><a href="/exam/1/card/1">הצגת הכרטיסייה ←</a></div>' in html
     assert "הגשה" not in html and 'class="messages"' not in html and "question-data" not in html
     assert "question.js" not in html and 'src="/static/nav.js"' in html
-    assert '<span class="chip">גזרת השלמים · שאלה 1 מתוך 10</span>' in html
+    assert '<span class="chip">גזרת השלמים · שאלה <span class="chip-number">1</span> מתוך 10</span>' in html
 
 
 def previous(html: str) -> list:
@@ -611,16 +625,16 @@ def test_previous_questions_grow_with_the_exam(student, forms):
     opened (without a score until it is answered), and every row leads to its question."""
     student.post("/start/shlemim")
     first, _ = current(student, forms)
-    assert '<details class="prev">' not in page(student, "/exam/question/1")
+    assert '<details class="prev">' not in page(student, "/exam/1/question/1")
     answer_current(student, forms)
-    assert previous(page(student, "/exam/card/1")) == [("/exam/question/1", "1", first.voweled, "10/10")]
+    assert previous(page(student, "/exam/1/card/1")) == [("/exam/1/question/1", "1", first.voweled, "10/10")]
     second, _ = current(student, forms)
-    question_2 = page(student, "/exam/question/2")
-    assert previous(question_2) == [("/exam/question/1", "1", first.voweled, "10/10"),
-                                    ("/exam/question/2", "2", second.voweled, "")]
+    question_2 = page(student, "/exam/1/question/2")
+    assert previous(question_2) == [("/exam/1/question/1", "1", first.voweled, "10/10"),
+                                    ("/exam/1/question/2", "2", second.voweled, "")]
     answer_current(student, forms, binyan=other_binyan(second))
-    assert previous(page(student, "/exam/card/2")) == [("/exam/question/1", "1", first.voweled, "10/10"),
-                                                       ("/exam/question/2", "2", second.voweled, "7.5/10")]
+    assert previous(page(student, "/exam/1/card/2")) == [("/exam/1/question/1", "1", first.voweled, "10/10"),
+                                                       ("/exam/1/question/2", "2", second.voweled, "7.5/10")]
     assert '<summary>שאלות קודמות<span class="tri" aria-hidden="true">▼</span></summary>' in question_2
     assert '<div class="corner">' in question_2
     assert "open" not in re.search(r'<details class="prev"[^>]*>', question_2).group(0)
@@ -630,8 +644,8 @@ def test_question_opened_stays_in_the_list(student, forms):
     """A question that was opened and not answered stays in the list on the earlier pages too (decision 2א)."""
     student.post("/start/shlemim")
     answer_current(student, forms)
-    page(student, "/exam/question/2")
-    for path in ("/exam/card/1", "/exam/question/1"):
+    page(student, "/exam/1/question/2")
+    for path in ("/exam/1/card/1", "/exam/1/question/1"):
         assert [row[1] for row in previous(page(student, path))] == ["1", "2"], path
 
 
@@ -639,8 +653,8 @@ def test_page_not_shown_adds_nothing(student, forms):
     """A later question that redirects, and the address of the current question that is not opened, add nothing."""
     student.post("/start/shlemim")
     answer_current(student, forms)
-    student.get("/exam/question/5")          # leads to the current question, without showing it
-    assert [row[1] for row in previous(page(student, "/exam/card/1"))] == ["1"]
+    student.get("/exam/1/question/5")          # leads to the current question, without showing it
+    assert [row[1] for row in previous(page(student, "/exam/1/card/1"))] == ["1"]
 
 
 def test_new_exam_starts_the_list_again(student, forms):
@@ -648,11 +662,11 @@ def test_new_exam_starts_the_list_again(student, forms):
     student.post("/start/shlemim")
     for _ in range(3):
         answer_current(student, forms)
-    page(student, "/exam/question/4")
+    page(student, "/exam/1/question/4")
     student.post("/start/shlemim")
     assert saved(student)["reached"] == 1
     answer_current(student, forms)
-    assert [row[1] for row in previous(page(student, "/exam/card/1"))] == ["1"]
+    assert [row[:2] for row in previous(page(student, "/exam/2/card/1"))] == [("/exam/2/question/1", "1")]
 
 
 def test_previous_questions_on_every_page_of_the_exam(student, forms):
@@ -660,33 +674,34 @@ def test_previous_questions_on_every_page_of_the_exam(student, forms):
     student.post("/start/shlemim")
     answer_current(student, forms)
     answer_current(student, forms)
-    html = page(student, "/exam/question/3")
+    html = page(student, "/exam/1/question/3")
     assert [row[1] for row in previous(html)] == ["1", "2", "3"]
-    assert previous(page(student, "/exam/question/1")) == previous(html)
-    assert previous(page(student, "/exam/card/2")) == previous(html)
+    assert previous(page(student, "/exam/1/question/1")) == previous(html)
+    assert previous(page(student, "/exam/1/card/2")) == previous(html)
 
 
 def test_corner_of_the_card(student, forms):
     """On the card, the corner holds the score, and under it "שאלות קודמות"."""
     student.post("/start/shlemim")
     answer_current(student, forms)
-    html = page(student, "/exam/card/1")
+    html = page(student, "/exam/1/card/1")
     corner = re.search(r'<div class="corner">(.*?)</details>', html, re.S).group(1)
     assert corner.index('class="score-box') < corner.index('<details class="prev">')
     assert '<span class="score-label">ניקוד בשאלה</span>' in corner
 
 
 def test_earlier_card(student, forms):
-    """An earlier card says whose card it is and where the exam goes on, and leads back to the current question.
-    The chip has the number of the card's question."""
+    """An earlier card says whose card it is and where the exam goes on, and leads back to the current place:
+    question 6 once it was opened. The chip has the number of the card's question."""
     student.post("/start/shlemim")
     first, _ = answer_current(student, forms)
     for _ in range(4):
         answer_current(student, forms)
-    html = page(student, "/exam/card/1")
+    page(student, "/exam/1/question/6")
+    html = page(student, "/exam/1/card/1")
     assert '<p class="past-note">זו הכרטיסייה של שאלה 1. המבחן ממשיך בשאלה 6.</p>' in html
-    assert re.search(r'<div class="card-actions">\s*<a class="button" href="/exam/question/6">חזרה לשאלה 6 ←</a>', html)
-    assert '<span class="chip">גזרת השלמים · שאלה 1 מתוך 10</span>' in html
+    assert re.search(r'<div class="card-actions">\s*<a class="button" href="/exam/1/question/6">חזרה לשאלה 6 ←</a>', html)
+    assert '<span class="chip">גזרת השלמים · שאלה <span class="chip-number">1</span> מתוך 10</span>' in html
     assert f'<div class="q-word">{first.voweled}</div>' in html
     assert "לשאלה הבאה" not in html
 
@@ -695,10 +710,138 @@ def test_earlier_card_after_the_end(student, forms):
     """After the last question, an earlier card says whose card it is, and leads to the end."""
     student.post("/start/shlemim")
     answer_every_question(student, forms)
-    html = page(student, "/exam/card/3")
+    html = page(student, "/exam/1/card/3")
     assert '<p class="past-note">זו הכרטיסייה של שאלה 3.</p>' in html
-    assert re.search(r'<div class="card-actions">\s*<a class="button" href="/exam/end">לסיום המבחן ←</a>', html)
-    assert "past-note" not in page(student, "/exam/card/10")
+    assert re.search(r'<div class="card-actions">\s*<a class="button" href="/exam/1/end">לסיום המבחן ←</a>', html)
+    assert "past-note" not in page(student, "/exam/1/card/10")
+
+
+def test_earlier_card_while_the_card_is_the_current_place(student, forms):
+    """Right after the answer to question 5 (question 6 not opened yet), the exam goes on at question 5: an earlier
+    card says so, and its button leads back to the card of question 5."""
+    student.post("/start/shlemim")
+    for _ in range(5):
+        answer_current(student, forms)
+    html = page(student, "/exam/1/card/3")
+    assert '<p class="past-note">זו הכרטיסייה של שאלה 3. המבחן ממשיך בשאלה 5.</p>' in html
+    assert re.search(r'<div class="card-actions">\s*<a class="button" href="/exam/1/card/5">חזרה לשאלה 5 ←</a>', html)
+    assert re.search(r'<a class="button" href="/exam/1/question/6">לשאלה הבאה ←</a>', page(student, "/exam/1/card/5"))
+
+
+def back_strip(html: str) -> str | None:
+    """The strip at the bottom of a locked question, as (address, text), or None."""
+    found = re.search(r'<div class="card-actions back-strip"><a class="button" href="([^"]+)">(.*?)</a></div>', html)
+    return found and found.groups()
+
+
+def test_earlier_locked_question_leads_back(student, forms):
+    """A locked question that is not the current place says where the exam goes on, and its strip leads back
+    there; "הצגת הכרטיסייה" stays. The locked question of the current place has neither."""
+    student.post("/start/shlemim")
+    for _ in range(5):
+        answer_current(student, forms)
+    html = page(student, "/exam/1/question/2")
+    assert '<p class="locked-note">שאלה זו כבר נענתה. המבחן ממשיך בשאלה 5.</p>' in html
+    assert back_strip(html) == ("/exam/1/card/5", "חזרה לשאלה 5 ←")
+    assert '<div class="locked-link"><a href="/exam/1/card/2">הצגת הכרטיסייה ←</a></div>' in html
+    current_place = page(student, "/exam/1/question/5")
+    assert '<p class="locked-note">שאלה זו כבר נענתה.</p>' in current_place and back_strip(current_place) is None
+    page(student, "/exam/1/question/6")
+    assert back_strip(page(student, "/exam/1/question/5")) == ("/exam/1/question/6", "חזרה לשאלה 6 ←")
+    assert back_strip(page(student, "/exam/1/question/6")) is None   # open, not locked
+
+
+def test_locked_question_after_the_end_leads_to_the_end(student, forms):
+    """After the last answer, every locked question leads to the end, without "המבחן ממשיך"."""
+    student.post("/start/shlemim")
+    answer_every_question(student, forms)
+    for number in (3, 10):
+        html = page(student, f"/exam/1/question/{number}")
+        assert '<p class="locked-note">שאלה זו כבר נענתה.</p>' in html, number
+        assert back_strip(html) == ("/exam/1/end", "לסיום המבחן ←"), number
+
+
+def test_the_number_of_the_exam_is_in_the_addresses(student, forms):
+    """Every new exam of the session gets the next number, also in another topic's round: 1, 2, 3."""
+    assert student.post("/start/shlemim").headers["Location"] == "/exam/1/question/1"
+    assert student.post("/start/shlemim").headers["Location"] == "/exam/2/question/1"
+    assert saved(student)["number"] == 2
+    answer_current(student, forms)
+    assert student.get("/exam/question").headers["Location"] == "/exam/2/question/2"
+    assert student.get("/exam/card").headers["Location"] == "/exam/2/card/1"
+    assert '<a class="button" href="/exam/2/question/2">לשאלה הבאה ←</a>' in page(student, "/exam/2/card/1")
+    assert 'action="/exam/2/question/2"' in page(student, "/exam/2/question/2")
+    assert student.post("/start/shlemim").headers["Location"] == "/exam/3/question/1"
+
+
+def test_pages_of_an_earlier_exam_lead_to_the_current_place(student, forms):
+    """After "back" to any page of an earlier exam, the browser is sent to the current place, which says once that
+    the earlier exam is over. A number that no exam had yet is not found."""
+    student.post("/start/shlemim")
+    answer_every_question(student, forms)
+    student.post("/start/shlemim")
+    answer_current(student, forms)
+    note = f'<p class="past-note flash">{OLD_EXAM_MESSAGE}</p>'
+    for path in ("/exam/1/question/3", "/exam/1/card/10", "/exam/1/end", "/exam/1/cards"):
+        assert student.get(path).headers["Location"] == "/exam/2/card/1", path
+        html = page(student, "/exam/2/card/1")
+        assert note in html, path
+        assert html.index(note) < html.index('class="q-head"')
+        assert "flash" not in page(student, "/exam/2/card/1"), path   # once, until the page is left
+    page(student, "/exam/2/question/2")
+    student.post("/exam/1/question/2", data={})
+    assert note in page(student, "/exam/2/question/2")
+    assert saved(student)["exam"]["answers"][1:] == []               # the answer to the old exam was not taken
+    for path in ("/exam/3/question/1", "/exam/3/card/1", "/exam/3/end", "/exam/3/cards"):
+        assert student.get(path).status_code == 404, path
+    assert OLD_EXAM_MESSAGE == "המבחן הקודם הסתיים. המבחן הנוכחי ממשיך כאן."
+
+
+def test_earlier_exam_after_the_current_one_is_finished(student, forms):
+    """When the current exam is finished too, the current place is its end, and the message is shown there."""
+    student.post("/start/shlemim")
+    answer_every_question(student, forms)
+    student.post("/start/shlemim")
+    answer_every_question(student, forms)
+    assert student.get("/exam/1/card/2").headers["Location"] == "/exam/2/end"
+    end = page(student, "/exam/2/end")
+    assert f'<p class="past-note flash">{OLD_EXAM_MESSAGE}</p>' in end
+    assert '<a href="/exam/2/cards">' in end
+    assert '<a class="button" href="/exam/2/end">חזרה לסיום המבחן ←</a>' in page(student, "/exam/2/cards")
+    assert '<a class="button" href="/exam/2/end">לסיום המבחן ←</a>' in page(student, "/exam/2/card/10")
+
+
+def test_pages_of_the_exam_are_not_kept_by_the_browser(student, forms):
+    """Every page and address of the exam says "no-store", so that "back" always asks the server; other pages do
+    not."""
+    student.post("/start/shlemim")
+    answer_current(student, forms)
+    for path in ("/exam/1/question/1", "/exam/1/question/2", "/exam/1/card/1", "/exam/1/end", "/exam/question"):
+        assert student.get(path).headers["Cache-Control"] == "no-store", path
+    assert "Cache-Control" not in student.get("/").headers
+
+
+def test_link_to_all_the_cards_counts_the_questions(app):
+    """The link at the end says how many questions the exam had."""
+    with app.test_request_context():
+        html = render_template("end.html", topic=app.config["TOPICS"].topics[0], blueprint="shlemim", score=80,
+                               exam_no=1, total=8, message="", confetti=False, limit=None)
+    assert '<a href="/exam/1/cards">לצפייה בכרטיסיות של כל 8 השאלות ←</a>' in html
+
+
+def test_big_confetti_only_the_first_time(student, forms):
+    """The end screen marks the big confetti only the first time it is shown: not after a refresh or "back". The
+    next exam has it again."""
+    student.post("/start/shlemim")
+    answer_every_question(student, forms)
+    assert 'data-confetti="big"' in page(student, "/exam/1/end")
+    assert saved(student)["ended"] is True
+    html = page(student, "/exam/1/end")
+    assert "data-confetti" not in html and '<span class="ring-score">100</span>' in html
+    student.post("/start/shlemim")
+    assert "ended" not in saved(student)
+    answer_every_question(student, forms)
+    assert 'data-confetti="big"' in page(student, "/exam/2/end")
 
 
 def test_confetti_only_right_after_the_answer(student, forms):
@@ -706,11 +849,11 @@ def test_confetti_only_right_after_the_answer(student, forms):
     an earlier card, and not on the card of another question."""
     student.post("/start/shlemim")
     answer_current(student, forms)
-    assert 'data-confetti="small"' in page(student, "/exam/card/1")
-    assert "data-confetti" not in page(student, "/exam/card/1")
+    assert 'data-confetti="small"' in page(student, "/exam/1/card/1")
+    assert "data-confetti" not in page(student, "/exam/1/card/1")
     answer_current(student, forms)
-    assert "data-confetti" not in page(student, "/exam/card/1")   # the answer of question 2 was not shown yet
-    assert "data-confetti" not in page(student, "/exam/card/2")   # and now it is gone
+    assert "data-confetti" not in page(student, "/exam/1/card/1")   # the answer of question 2 was not shown yet
+    assert "data-confetti" not in page(student, "/exam/1/card/2")   # and now it is gone
 
 
 def test_new_exam_forgets_the_confetti(student, forms):
@@ -720,7 +863,7 @@ def test_new_exam_forgets_the_confetti(student, forms):
     student.post("/start/shlemim")
     assert "fresh" not in saved(student)
     answer_current(student, forms, binyan=other_binyan(current(student, forms)[0]))
-    assert "data-confetti" not in page(student, "/exam/card/1")
+    assert "data-confetti" not in page(student, "/exam/2/card/1")
 
 
 # ---------------------------------------------------------------------------
@@ -766,7 +909,7 @@ def test_end_screen(student, forms):
     and the link to all the cards. Every answer correct: 100, the top message, and the big confetti."""
     student.post("/start/shlemim")
     answer_every_question(student, forms)
-    html = page(student, "/exam/end")
+    html = page(student, "/exam/1/end")
     messages = load_data().messages
     assert '<body class="narrow">' in html
     assert '<span class="chip">גזרת השלמים · סיום המבחן</span>' in html
@@ -777,7 +920,7 @@ def test_end_screen(student, forms):
     assert '<div class="end" data-confetti="big">' in html and 'src="/static/confetti.js"' in html
     assert ways_on(html) == [("post", "/start/shlemim", "מבחן נוסף בנושא זה"), ("get", "/", "נושא אחר"),
                              ("get", "/thanks", "סיום")]
-    assert '<p class="end-link"><a href="/exam/cards">לכל הכרטיסיות של המבחן ←</a></p>' in html
+    assert '<p class="end-link"><a href="/exam/1/cards">לצפייה בכרטיסיות של כל 10 השאלות ←</a></p>' in html
     assert html.index('class="end-actions"') < html.index('class="end-link"')
     assert "limit-box" not in html
 
@@ -787,7 +930,7 @@ def test_end_screen_score_and_ring(student, forms, wrong, score):
     """The score out of 100 is the share of all the points, and the arc is as long as the score."""
     student.post("/start/shlemim")
     answer_every_question(student, forms, wrong)
-    html = page(student, "/exam/end")
+    html = page(student, "/exam/1/end")
     assert f'<span class="ring-score">{score}</span>' in html
     assert ring_length(html) == round(326.73 * float(score) / 100, 1)
 
@@ -805,7 +948,7 @@ def test_confetti_only_from_60(forms, two_wrong, score, confetti):
         if index < two_wrong:
             change["root"] = "-".join(reversed(form.root))
         answer_current(client, forms, **change)
-    html = page(client, "/exam/end")
+    html = page(client, "/exam/1/end")
     assert f'<span class="ring-score">{score}</span>' in html
     assert ('data-confetti="big"' in html) == confetti
 
@@ -820,10 +963,10 @@ def test_card_marks_the_confetti_only_after_a_full_score(student, forms):
     """Through the app: 10/10 gets the small confetti, 7.5 does not."""
     student.post("/start/shlemim")
     answer_current(student, forms)
-    assert 'data-confetti="small"' in page(student, "/exam/card/1")
+    assert 'data-confetti="small"' in page(student, "/exam/1/card/1")
     form, _number = current(student, forms)
     answer_current(student, forms, binyan=other_binyan(form))
-    assert "data-confetti" not in page(student, "/exam/card/2")
+    assert "data-confetti" not in page(student, "/exam/1/card/2")
 
 
 def test_all_the_cards(student, forms):
@@ -832,7 +975,7 @@ def test_all_the_cards(student, forms):
     student.post("/start/shlemim")
     answer_every_question(student, forms, wrong=2)
     ids = saved(student)["exam"]["form_ids"]
-    html = page(student, "/exam/cards")
+    html = page(student, "/exam/1/cards")
     assert '<span class="chip">גזרת השלמים · כל הכרטיסיות</span>' in html
     assert '<h1 class="review-title">כל הכרטיסיות של המבחן</h1>' in html
     menu = re.search(r'<details class="prev review-menu">(.*?)</details>', html, re.S).group(1)
@@ -845,16 +988,16 @@ def test_all_the_cards(student, forms):
     assert sheets == [(str(n), str(n)) for n in range(1, 11)]
     assert html.count('<article class="card">') == 10 and html.count('class="score-box"') == 10
     assert html.count('<div class="score" dir="ltr">7.5 / 10</div>') == 2
-    assert '<div class="review-foot"><a class="button" href="/exam/end">חזרה לסיום המבחן ←</a></div>' in html
+    assert '<div class="review-foot"><a class="button" href="/exam/1/end">חזרה לסיום המבחן ←</a></div>' in html
     assert "data-confetti" not in html and '<details class="prev">' not in html
     assert 'src="/static/nav.js"' in html
 
 
 def test_all_the_cards_before_the_end(student, forms):
-    """Before the last answer, the page of all the cards leads to the current question."""
+    """Before the last answer, the page of all the cards leads to the current place (here the card of question 1)."""
     student.post("/start/shlemim")
     answer_current(student, forms)
-    assert student.get("/exam/cards").headers["Location"] == "/exam/question"
+    assert student.get("/exam/1/cards").headers["Location"] == "/exam/1/card/1"
 
 
 def test_end_screen_after_the_last_exam_offers_a_new_round(student, forms):
@@ -863,7 +1006,7 @@ def test_end_screen_after_the_last_exam_offers_a_new_round(student, forms):
     for _ in range(3):
         student.post("/start/shlemim")
         answer_every_question(student, forms)
-    html = page(student, "/exam/end")
+    html = page(student, "/exam/3/end")
     assert f'<div class="limit-box">\n    <p class="limit-text">{limit_message(3)}</p>' in html
     assert ways_on(html)[0] == ("post", "/restart/shlemim", "סבב חדש בנושא זה")
     assert ways_on(html)[1:] == [("get", "/", "נושא אחר"), ("get", "/thanks", "סיום")]
@@ -884,7 +1027,7 @@ def test_new_round_forgets_only_the_topic(student, forms):
     with student.session_transaction() as cookie:
         cookie["session"] = {**cookie["session"], "shown": cookie["session"]["shown"] + ["X1"]}
     response = student.post("/restart/shlemim")
-    assert (response.status_code, response.headers["Location"]) == (302, "/exam/question/1")
+    assert (response.status_code, response.headers["Location"]) == (302, "/exam/4/question/1")
     cookie = saved(student)
     assert cookie["session"]["exams_by_topic"] == {"שלמים": 1}
     assert cookie["session"]["shown"] == ["X1"] + cookie["exam"]["form_ids"]
@@ -961,7 +1104,7 @@ def test_top_of_the_card(app, forms, student):
     assert '<span class="score-label">ניקוד בשאלה</span>' in head
     assert '<div class="score" dir="ltr">5 / 10</div>' in head
     student.post("/start/shlemim")
-    question = page(student, "/exam/question/1")
+    question = page(student, "/exam/1/question/1")
     question_head = re.search(r'<div class="q-head">(.*?)</div>\s*<form', question, re.S).group(1)
     assert re.findall(r'class="([\w-]+)"', question_head) == ["q-main", "q-word", "q-sentence"]
 
@@ -1036,10 +1179,10 @@ def test_button_under_the_card(app, forms):
     column, so that the strip is as wide as the sheet. With card.js."""
     html = card_page(app, forms["V20"], correct(forms["V20"]))
     assert re.search(r'</article>\s*</div>\s*<div class="card-actions">\s*'
-                     r'<a class="button" href="/exam/question/5">לשאלה הבאה ←</a>', html)
+                     r'<a class="button" href="/exam/1/question/5">לשאלה הבאה ←</a>', html)
     last = card_page(app, forms["V20"], correct(forms["V20"]), number=10, finished=True)
-    assert '<a class="button" href="/exam/end">לסיום המבחן ←</a>' in last
-    assert "שאלה 10 מתוך 10" in last
+    assert '<a class="button" href="/exam/1/end">לסיום המבחן ←</a>' in last
+    assert 'שאלה <span class="chip-number">10</span> מתוך 10' in last
     assert 'src="/static/card.js"' in html
 
 
@@ -1224,6 +1367,36 @@ def test_design_of_the_wide_strip(client):
     assert "margin: 24px -30px -32px" in strip
     assert "padding: 14px calc(30px + max(0px, (100% - var(--column)) / 2)) 18px" in strip
     assert "z-index: 6" in strip and "z-index: 6" in css_rule(css, ".review-foot")
+
+
+def test_design_of_the_number_in_the_chip(client):
+    """The number of the question in the chip: white, in a full teal circle."""
+    css = page(client, "/static/style.css")
+    circle = css_rule(css, ".chip-number")
+    for part in ("border-radius: 50%", "background: var(--teal)", "color: #FFFFFF", "min-width: 1.6em",
+                 "height: 1.6em", "font-weight: 700"):
+        assert part in circle, part
+
+
+def test_design_of_the_strip_of_a_locked_question(client):
+    """On a locked question, the strip that leads back stands at the bottom of the sheet, inside its padding, with
+    its button at the edge of the column (as on the card); on a phone inside the phone's padding."""
+    css = page(client, "/static/style.css")
+    strip = css_rule(css, ".question-sheet .back-strip")
+    for part in ("position: absolute", "left: 30px", "right: 30px", "bottom: 0", "margin: 0",
+                 "padding: 14px max(0px, (100% - 60px - var(--column)) / 2) 18px"):
+        assert part in strip, part
+    phone = css.split("@media (max-width: 700px)")[1]
+    assert ".question-sheet .back-strip { left: 16px; right: 16px; padding: 12px 0 14px; }" in phone
+
+
+def test_messages_disappear_when_a_field_is_entered(client):
+    """question.js: pressing a field enters it (a list opened with the mouse gets no focus until the choice), and
+    the focus that a list gets back right after a choice does not hide the message that the choice showed."""
+    script = page(client, "/static/question.js")
+    assert 'field.addEventListener("pointerdown"' in script
+    assert "chosen = select;" in script and "if (field === chosen) {" in script
+    assert 'hide("combination")' in script and 'hide("missing")' in script
 
 
 def test_lists_close_with_the_script(client):

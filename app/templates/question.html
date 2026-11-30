@@ -2,7 +2,8 @@
    "הגשה". question.js shapes the root as it is typed, marks the fields to fix, and shows the messages, each in its
    own small box under the fields. Without it, the server checks the answer and shows its message ("server").
    A question already answered (`locked`) shows the answer given in grey fields that cannot be changed, and instead
-   of "הגשה" the note and the way to its card. #}
+   of "הגשה" the note and the way to its card. When it is not the current place (`back`), the note also says where
+   the exam goes on, and a strip at the bottom of the sheet leads back there (or to the end). #}
 {% extends "base.html" %}
 {% block title %}Shoresh – שאלה {{ number }}{% endblock %}
 {% block sheet_class %} question-sheet{% endblock %}
@@ -10,7 +11,7 @@
 {% block content %}
 {% set word = form.voweled %}
 {% include "_head.html" %}
-<form class="answer{% if locked %} locked{% endif %}" method="post" action="{{ url_for('question', number=number) }}" novalidate>
+<form class="answer{% if locked %} locked{% endif %}" method="post" action="{{ url_for('question', exam_no=exam_no, number=number) }}" novalidate>
   <div class="fields">
     <label class="field">
       <span class="field-label">שורש</span>
@@ -32,8 +33,8 @@
     {% endfor %}
   </div>
   {% if locked %}
-  <p class="locked-note">שאלה זו כבר נענתה.</p>
-  <div class="locked-link"><a href="{{ url_for('exam_card', number=number) }}">הצגת הכרטיסייה ←</a></div>
+  <p class="locked-note">שאלה זו כבר נענתה.{% if back and back.number %} המבחן ממשיך בשאלה {{ back.number }}.{% endif %}</p>
+  <div class="locked-link"><a href="{{ url_for('exam_card', exam_no=exam_no, number=number) }}">הצגת הכרטיסייה ←</a></div>
   {% else %}
   <div class="messages" id="messages" aria-live="polite">
     {% if error %}<p class="msg" data-kind="server"><span class="bang" aria-hidden="true">!</span><span class="msg-text">{{ error }}</span></p>{% endif %}
@@ -47,6 +48,9 @@
   {% endif %}
 </form>
 {% if not locked %}<script id="question-data" type="application/json">{{ data|tojson }}</script>{% endif %}
+{% endblock %}
+{% block after_column %}
+{% if back %}<div class="card-actions back-strip"><a class="button" href="{{ back.url }}">{{ back.text }}</a></div>{% endif %}
 {% endblock %}
 {% block scripts %}
 {% if not locked %}<script src="{{ url_for('static', filename='question.js') }}"></script>{% endif %}
