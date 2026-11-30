@@ -1,5 +1,5 @@
 """Tests for README.md: every link and picture that points into the repo leads to a file that exists, and the top of
-the file has the live link and the English summary."""
+the file has the live link and the English summary. Also the message for the testers (docs/user-test.md)."""
 
 import re
 from pathlib import Path
@@ -46,3 +46,15 @@ def test_the_copy_of_the_spec_says_it_is_a_copy():
     spec = (ROOT / "docs" / "spec.md").read_text(encoding="utf-8")
     assert spec.startswith("# Shoresh – אפיון פרויקט")
     assert "**עותק בריפו.**" in spec.split("## ")[0]
+
+
+def test_the_message_for_testers():
+    """docs/user-test.md: the message for the testers has the live link, the sentence about the wait, three tasks
+    and four questions, and the file says how to turn an answer into an issue with the label usability."""
+    text = (ROOT / "docs" / "user-test.md").read_text(encoding="utf-8")
+    message = text.split("```")[1]
+    assert "https://shoresh-hebrew.onrender.com" in message and "עד דקה" in message
+    tasks, questions = message.split("מה לעשות:")[1].split("ואז לענות לי")
+    assert [line[:2] for line in tasks.strip().splitlines()[:3]] == ["1.", "2.", "3."]
+    assert [line[:2] for line in questions.splitlines() if line[:1].isdigit()] == ["1.", "2.", "3.", "4."]
+    assert "`usability`" in text and "לא כותבים שמות של בודקים" in text
