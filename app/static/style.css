@@ -84,6 +84,20 @@ a:hover { color: var(--link-hover); }
   padding: 6px 15px;
   white-space: nowrap;
 }
+/* The number of the question in the chip: white, in a full teal circle, so that it stands out (29.11.2026). */
+.chip-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6em;            /* a circle for one digit, and a little wider for 10 */
+  height: 1.6em;
+  margin: 0 0.15em;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #FFFFFF;
+  font-weight: 700;
+  line-height: 1;
+}
 
 /* The logo (_logo.html): the word with a big S, and three boxes under it, the last one empty. Every size is in em,
    so the logo grows with the font size of the place it is in. It is written from left to right, as English. */
@@ -420,6 +434,17 @@ a:hover { color: var(--link-hover); }
   border-radius: 0 0 16px 16px;
 }
 .card-actions.floating { box-shadow: 0 -6px 12px -6px rgba(0, 0, 0, 0.18); }
+/* On a locked question that is not the current place: the same strip, always at the bottom of the sheet (the
+   question's sheet keeps room for it under the question). It stands inside the sheet's padding (30px), and its
+   button at the edge of the column; the percentages here are of the whole width of the sheet. */
+.question-sheet .back-strip {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  bottom: 0;
+  margin: 0;
+  padding: 14px max(0px, (100% - 60px - var(--column)) / 2) 18px;
+}
 
 /* Under the table: the note, without a box. */
 .label { font-weight: 600; }
@@ -514,6 +539,7 @@ a:hover { color: var(--link-hover); }
   .button { display: block; width: 100%; text-align: center; }
   .q-head { gap: 12px; }
   .card-actions { margin: 24px -16px -18px; padding: 12px 16px 14px; }
+  .question-sheet .back-strip { left: 16px; right: 16px; padding: 12px 0 14px; }
   .score { font-size: 22px; }
   .tags { gap: 6px; margin-top: 14px; }
   .tag { padding: 5px 10px; font-size: 14px; }

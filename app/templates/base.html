@@ -2,6 +2,7 @@
    with the logo, and the place of the exam on the other side; it stays at the top of the screen while scrolling.
    Under it the page: a white sheet on light teal, as wide as the screen, with the content in a column in its middle.
    The entry screen and the thanks page have no top bar: their logo is big, in the middle of the sheet.
+   A message saved with flash() (after "back" to an earlier exam) is shown once, at the top of the column.
    Blocks: "sheet_class" adds a class to the sheet; "after_column" is inside the sheet, under the column (the strip
    of the card's button); "under_topbar" stays at the top with the bar; "page" replaces the sheet altogether. #}
 <!DOCTYPE html>
@@ -27,6 +28,7 @@
     {% block page %}
     <div class="sheet{% block sheet_class %}{% endblock %}">
       <div class="column">
+        {% for message in get_flashed_messages() %}<p class="past-note flash">{{ message }}</p>{% endfor %}
         {% block content %}{% endblock %}
       </div>
       {% block after_column %}{% endblock %}

@@ -11,18 +11,27 @@ The exam is kept in Flask's session (a signed cookie), as the plain dicts of sho
 - "exam": the exam in progress, with the answers given so far;
 - "blueprint": the topic of that exam, as the name of its blueprint file (e.g. "shlemim");
 - "fresh": the number of the question answered just now, until its card is shown once (for the small confetti);
-- "reached": the highest question of the exam that was opened, for the list "שאלות קודמות".
+- "reached": the highest question of the exam that was opened, for the list "שאלות קודמות" and for the place
+  where the exam goes on;
+- "number": the number of the exam in the session (1, 2, 3...), which is part of every address of the exam;
+- "ended": True once the end screen of the exam was shown (for the big confetti, only the first time).
 
-Every question and every card has its own address (/exam/question/4, /exam/card/4), so a refresh shows the same
-page and the browser's "back" works inside the exam. A question already answered is shown locked, with the answer
-given. The address of a question or a card that the exam has not reached yet leads to the current question.
+Every question and every card has its own address, with the number of the exam (/exam/2/question/4,
+/exam/2/card/4), so a refresh shows the same page and the browser's "back" works inside the exam. The pages of the
+exam are sent with "Cache-Control: no-store": the browser does not keep them, and "back" always asks the server.
+A question already answered is shown locked, with the answer given.
+
+"The current place" is where the student stopped: the highest question that was opened ("reached"), or its card
+once it was answered, or the end once the exam is finished. The address of a question or a card that the exam has
+not reached yet leads there, without a word. An address of an earlier exam leads there too, with a message, once
+(flash). A site cannot stop "back", but this way it never shows an earlier exam.
 """
 
 import os
 import random
 from dataclasses import dataclass
 
-from flask import Flask, abort, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, url_for
 from flask import session as cookie
 
 from shoresh.answers import (
@@ -63,6 +72,9 @@ MISSING_KEY_MESSAGE = ("חסר המפתח SECRET_KEY. יש ליצור בתיקי
 # From this score up, the end screen shows the big confetti.
 CONFETTI_SCORE = 60
 
+# Shown once at the current place, after "back" (or a saved address) led to a page of an earlier exam.
+OLD_EXAM_MESSAGE = "המבחן הקודם הסתיים. המבחן הנוכחי ממשיך כאן."
+
 
 def limit_message(exams: int) -> str:
     """The message after the last exam of a topic in the session, with the number of its exams."""
@@ -85,6 +97,15 @@ class QuestionRow:
     word: str                    # the form, voweled
     score: float | None          # None for the current question, not answered yet
     max_score: float | None
+
+
+@dataclass(frozen=True)
+class WayBack:
+    """The way from an earlier page of the exam to the current place: the number of the question where the exam
+    goes on (None once it is finished, when the way leads to the end), the address, and the text of the button."""
+    number: int | None
+    url: str
+    text: str
 
 
 @dataclass(frozen=True)
@@ -188,6 +209,52 @@ def create_app(test_config: dict | None = None) -> Flask:
         if not 1 <= question <= len(exam.form_ids):
             abort(404)
 
+    def exam_number() -> int:
+        """The number of the exam in progress in the session (1 for the first exam)."""
+        return cookie.get("number", 1)
+
+    def place_number(exam: Exam) -> int:
+        """The question where the exam goes on: the highest one that was opened."""
+        return max(cookie.get("reached", 1), len(exam.answers))
+
+    def place_url(exam: Exam) -> str:
+        """The address of the current place: the end once the exam is finished, the card of the highest question
+        opened once it was answered, and otherwise that question."""
+        if is_finished(exam):
+            return url_for("exam_end", exam_no=exam_number())
+        place = place_number(exam)
+        if place <= len(exam.answers):
+            return url_for("exam_card", exam_no=exam_number(), number=place)
+        return url_for("question", exam_no=exam_number(), number=place)
+
+    def way_back(exam: Exam) -> WayBack:
+        """The way from an earlier page to the current place, or to the end once the exam is finished."""
+        if is_finished(exam):
+            return WayBack(None, place_url(exam), "לסיום המבחן ←")
+        place = place_number(exam)
+        return WayBack(place, place_url(exam), f"חזרה לשאלה {place} ←")
+
+    def open_exam(exam_no: int) -> Exam:
+        """The exam in progress, for a page of exam number `exam_no`. Without an exam, the page leads to the entry
+        screen. A page of an earlier exam leads to the current place, with a message; a number that no exam had
+        yet is not found."""
+        exam = saved_exam()
+        if exam is None:
+            abort(redirect(url_for("index")))
+        if exam_no < exam_number():
+            flash(OLD_EXAM_MESSAGE)
+            abort(redirect(place_url(exam)))
+        if exam_no > exam_number():
+            abort(404)
+        return exam
+
+    @app.after_request
+    def no_store(response):
+        """The pages of the exam are not kept by the browser, so that "back" always asks the server."""
+        if request.path.startswith("/exam"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     @app.route("/")
     def index():
         """The entry screen: a short explanation, and the list of topics that opens."""
@@ -208,8 +275,10 @@ def create_app(test_config: dict | None = None) -> Flask:
         cookie["exam"] = exam_to_dict(exam)
         cookie["blueprint"] = blueprint
         cookie.pop("fresh", None)
+        cookie.pop("ended", None)
         cookie["reached"] = 1
-        return redirect(url_for("question", number=1))
+        cookie["number"] = cookie.get("number", 0) + 1
+        return redirect(url_for("question", exam_no=cookie["number"], number=1))
 
     @app.route("/start/<blueprint>", methods=["POST"])
     def start(blueprint: str):
@@ -229,17 +298,21 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     def show_question(exam: Exam, question: int, error: str | None = None, values=None, status: int = 200):
         """The question screen of one question: open, with a message and the values sent, if any; or locked, with
-        the answer given, when it was already answered. Opening the current question adds it to "שאלות קודמות"."""
+        the answer given, when it was already answered. Opening the current question adds it to "שאלות קודמות".
+        A locked question that is not the current place also shows the way back to it (`back`)."""
         form = find_form(exam.form_ids[question - 1])
         locked = question <= len(exam.answers)
+        back = None
         if locked:
             values = answer_values(exam.answers[question - 1])
+            if is_finished(exam) or question != place_number(exam):
+                back = way_back(exam)
         else:
             cookie["reached"] = question
         page = render_template(
             "question.html", topic=exam_topic(), form=form, sentence=split_sentence(form.context, form.voweled),
-            number=question, total=len(exam.form_ids), choices=CHOICES, locked=locked, rows=previous_rows(exam),
-            data=question_data(), error=error, values=values or {})
+            number=question, total=len(exam.form_ids), choices=CHOICES, locked=locked, back=back,
+            rows=previous_rows(exam), exam_no=exam_number(), data=question_data(), error=error, values=values or {})
         return page, status
 
     @app.route("/exam/question")
@@ -249,32 +322,31 @@ def create_app(test_config: dict | None = None) -> Flask:
         if exam is None:
             return redirect(url_for("index"))
         if is_finished(exam):
-            return redirect(url_for("exam_end"))
-        return redirect(url_for("question", number=len(exam.answers) + 1))
+            return redirect(url_for("exam_end", exam_no=exam_number()))
+        return redirect(url_for("question", exam_no=exam_number(), number=len(exam.answers) + 1))
 
-    @app.route("/exam/question/<int:number>", methods=["GET", "POST"])
-    def question(number: int):
+    @app.route("/exam/<int:exam_no>/question/<int:number>", methods=["GET", "POST"])
+    def question(exam_no: int, number: int):
         """Show a question (GET), or take the answer to the current question and go to its card (POST)."""
-        exam = saved_exam()
-        if exam is None:
-            return redirect(url_for("index"))
+        exam = open_exam(exam_no)
         check_number(exam, number)
         answered = len(exam.answers)
         if request.method == "GET":
             if number > answered + 1:
-                return redirect(url_for("question_now"))
+                return redirect(place_url(exam))
             return show_question(exam, number)
         # An answer to a question already answered (after "back", or sent twice) is not taken, nor one to a
         # question that the exam has not reached yet.
         if number != answered + 1:
-            return redirect(url_for("exam_card", number=number) if number <= answered else url_for("question_now"))
+            return redirect(url_for("exam_card", exam_no=exam_no, number=number) if number <= answered
+                            else place_url(exam))
         try:
             answer = read_answer(request.form)
         except InputError as error:
             return show_question(exam, number, str(error), request.form, status=400)
         cookie["exam"] = exam_to_dict(submit_answer(exam, answer))
         cookie["fresh"] = number
-        return redirect(url_for("exam_card", number=number))
+        return redirect(url_for("exam_card", exam_no=exam_no, number=number))
 
     @app.route("/exam/card")
     def card_now():
@@ -284,54 +356,50 @@ def create_app(test_config: dict | None = None) -> Flask:
             return redirect(url_for("index"))
         if not exam.answers:
             return redirect(url_for("question_now"))
-        return redirect(url_for("exam_card", number=len(exam.answers)))
+        return redirect(url_for("exam_card", exam_no=exam_number(), number=len(exam.answers)))
 
-    @app.route("/exam/card/<int:number>")
-    def exam_card(number: int):
+    @app.route("/exam/<int:exam_no>/card/<int:number>")
+    def exam_card(exam_no: int, number: int):
         """The card of an answered question, with the way on. The card of the question answered last leads to the
-        next question (or to the end); an earlier card says so, and leads back to the current question."""
-        exam = saved_exam()
-        if exam is None:
-            return redirect(url_for("index"))
+        next question (or to the end); an earlier card says so, and leads back to the current place."""
+        exam = open_exam(exam_no)
         check_number(exam, number)
         answered = len(exam.answers)
         if number > answered:
-            return redirect(url_for("question_now"))
+            return redirect(place_url(exam))
         card = card_of(exam, number)
         fresh = cookie.pop("fresh", None) == number
         return render_template("exam_card.html", card=card, topic=exam_topic(), number=number,
                                total=len(exam.form_ids), finished=is_finished(exam), latest=number == answered,
-                               next_number=answered + 1, rows=previous_rows(exam),
-                               perfect=fresh and card.score == card.max_score)
+                               next_number=answered + 1, back=way_back(exam), rows=previous_rows(exam),
+                               exam_no=exam_no, perfect=fresh and card.score == card.max_score)
 
-    @app.route("/exam/cards")
-    def review():
+    @app.route("/exam/<int:exam_no>/cards")
+    def review(exam_no: int):
         """All the cards of the exam, one under the other. Only after the exam is finished."""
-        exam = saved_exam()
-        if exam is None:
-            return redirect(url_for("index"))
+        exam = open_exam(exam_no)
         if not is_finished(exam):
-            return redirect(url_for("question_now"))
+            return redirect(place_url(exam))
         items = tuple(ReviewItem(question, card_of(exam, question)) for question in range(1, len(exam.form_ids) + 1))
-        return render_template("review.html", topic=exam_topic(), items=items)
+        return render_template("review.html", topic=exam_topic(), items=items, exam_no=exam_no)
 
-    @app.route("/exam/end")
-    def exam_end():
+    @app.route("/exam/<int:exam_no>/end")
+    def exam_end(exam_no: int):
         """The end screen: the score out of 100, its message, and the ways on. After the topic's last exam
-        it also offers a new round in the topic."""
-        exam = saved_exam()
-        if exam is None:
-            return redirect(url_for("index"))
+        it also offers a new round in the topic. The big confetti comes only the first time it is shown."""
+        exam = open_exam(exam_no)
         if not is_finished(exam):
-            return redirect(url_for("question_now"))
+            return redirect(place_url(exam))
         content = app.config["CONTENT"]
         score = round(final_score(exam, content.forms), 1)
         blueprint = cookie.get("blueprint", "")
         topic, plan = find_plan(blueprint)
         last = not can_start_exam(saved_session(), plan)
-        return render_template("end.html", topic=topic, blueprint=blueprint, score=score,
-                               message=end_message(score, content.messages).text,
-                               confetti=score >= CONFETTI_SCORE,
+        first_time = not cookie.get("ended", False)
+        cookie["ended"] = True
+        return render_template("end.html", topic=topic, blueprint=blueprint, score=score, exam_no=exam_no,
+                               total=len(exam.form_ids), message=end_message(score, content.messages).text,
+                               confetti=first_time and score >= CONFETTI_SCORE,
                                limit=limit_message(plan.exams_per_session) if last else None)
 
     @app.route("/thanks")
