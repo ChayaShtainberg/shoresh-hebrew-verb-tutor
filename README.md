@@ -3,6 +3,10 @@ Practice tool for Hebrew verb analysis and conjugation (Bagrut level). LangGraph
 
 Shoresh – מאמן הפועל לבגרות בלשון
 
+**האתר החי:** https://shoresh-hebrew.onrender.com
+
+האתר רץ בתוכנית החינמית של Render: אחרי 15 דקות בלי כניסות הוא "נרדם", ומי שנכנס אחר כך מחכה כדקה עד שהוא נפתח.
+
 ## מפת דרכים
 
 | # | שלב | תלוי ב- | סטטוס |
@@ -12,8 +16,8 @@ Shoresh – מאמן הפועל לבגרות בלשון
 | 2 | תוכן: נושא שלמים | 1 | ✅ |
 | 3 | טעינת התוכן ובדיקות תקינות | 0 | ✅ |
 | 4 | ליבת המערכת | 3 | ✅ |
-| 5 | ממשק משתמש | 4 | 🔄 |
-| 6 | פריסה ו-README | 5 | ⏳ |
+| 5 | ממשק משתמש | 4 | ✅ |
+| 6 | פריסה ו-README | 5 | 🔄 |
 | 7 | שאלות יצירה | 6 | ⏳ |
 | 8 | סיכום AI | 6 | ⏳ |
 | 9 | הרחבת נושאים | 6 | ⏳ |
@@ -86,3 +90,29 @@ pytest
 ```
 
 אחת הבדיקות מוודאת שקבצי ה-JSON בתיקייה `data/` תואמים לאקסל. אם היא נכשלת, שכחתם להריץ את `python -m shoresh.loader` אחרי שינוי באקסל.
+
+**לפני שינוי גדול במסכים:** עוברים על רשימת הבדיקה `docs/usability-check.md`.
+
+## פריסה ב-Render
+
+האתר מתעדכן לבד אחרי כל מיזוג ל-`main`. אם הבנייה נכשלת, הגרסה הקודמת ממשיכה לרוץ. ההגדרות של השירות ב-Render:
+
+| הגדרה | ערך |
+|---|---|
+| Name | `shoresh-hebrew` |
+| Language | Python 3 (הגרסה נקבעת בקובץ `.python-version`: 3.14) |
+| Branch | `main` |
+| Region | Frankfurt |
+| Build Command | `pip install -r requirements.txt && pip install -e .` |
+| Start Command | `gunicorn "app:create_app()"` |
+| Instance Type | Free |
+| Auto-Deploy | On Commit |
+
+משתני הסביבה ב-Render:
+
+| משתנה | ערך |
+|---|---|
+| `SECRET_KEY` | מפתח אקראי שנוצר ב-Render ("Generate"). שונה מהמפתח שבקובץ `.env` |
+| `SECURE_COOKIES` | `1`: העוגייה של המבחן נשלחת רק בחיבור מאובטח (HTTPS). במחשב המשתנה לא מוגדר |
+
+`gunicorn` לא רץ ב-Windows, ולכן במחשב ממשיכים להריץ את האתר עם `flask --app app run --debug`.

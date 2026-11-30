@@ -2,6 +2,7 @@
 
 import json
 import re
+from pathlib import Path
 
 import pytest
 from markupsafe import escape
@@ -128,6 +129,31 @@ def test_secret_key_comes_from_the_environment(monkeypatch):
     """The key is read from the environment, where flask run puts the line of .env."""
     monkeypatch.setenv("SECRET_KEY", "from-env")
     assert create_app().config["SECRET_KEY"] == "from-env"
+
+
+def test_secure_cookies_only_where_asked(monkeypatch):
+    """Where SECURE_COOKIES is "1" (on Render), the session cookie is marked Secure: the browser sends it over
+    HTTPS only. Without it (the computer, the tests), or with another value, it is not."""
+    monkeypatch.setenv("SECRET_KEY", "from-env")
+    monkeypatch.delenv("SECURE_COOKIES", raising=False)
+    assert create_app().config["SESSION_COOKIE_SECURE"] is False
+    monkeypatch.setenv("SECURE_COOKIES", "0")
+    assert create_app().config["SESSION_COOKIE_SECURE"] is False
+    monkeypatch.setenv("SECURE_COOKIES", "1")
+    site = create_app({"TESTING": True})
+    assert site.config["SESSION_COOKIE_SECURE"] is True
+    cookie = site.test_client().post("/start/shlemim").headers["Set-Cookie"]
+    assert cookie.startswith("session=") and "; Secure" in cookie
+
+
+def test_files_for_render():
+    """What Render reads from the repo: Python 3.14 (.python-version), and the packages of requirements.txt, with
+    gunicorn (the server on Render) and without the packages that the code does not use."""
+    root = Path(__file__).resolve().parents[1]
+    assert (root / ".python-version").read_text().strip() == "3.14"
+    packages = {line.split("==")[0] for line in (root / "requirements.txt").read_text(encoding="utf-8-sig").split()}
+    assert {"Flask", "gunicorn", "openpyxl", "python-bidi", "python-dotenv"} <= packages
+    assert not packages & {"pandas", "numpy", "python-dateutil", "tzdata"}
 
 
 def test_content_is_loaded_once(app):
