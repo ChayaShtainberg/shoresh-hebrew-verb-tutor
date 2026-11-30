@@ -5,6 +5,8 @@ Run from the project root:
 
 The content and the topics are read once, when the app is created. SECRET_KEY comes from the environment:
 `flask run` reads it from the .env file (with python-dotenv), and on Render it is set in the settings.
+On Render the site runs with gunicorn ("app:create_app()"), and SECURE_COOKIES=1 is set there too: the browser then
+sends the session cookie only over HTTPS. On the computer (http://127.0.0.1) and in the tests it is not set.
 
 The exam is kept in Flask's session (a signed cookie), as the plain dicts of shoresh.exam:
 - "session": the forms shown so far and the exams started in each topic, for every topic together;
@@ -151,6 +153,8 @@ def create_app(test_config: dict | None = None) -> Flask:
     """Create the app: its settings, the content, the topics, and its pages. Tests pass their own settings."""
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
+    # Only where SECURE_COOKIES is "1" (on Render): the session cookie is sent over HTTPS only.
+    app.config["SESSION_COOKIE_SECURE"] = os.environ.get("SECURE_COOKIES") == "1"
     app.config["BLUEPRINTS_DIR"] = BLUEPRINTS_DIR
     app.config["SEED"] = None           # None: a different exam every time. Tests set a number.
     if test_config:
