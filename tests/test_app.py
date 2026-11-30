@@ -596,8 +596,9 @@ def test_end_before_any_answer_goes_to_the_question(student):
 
 
 def test_answered_question_is_locked(student, forms):
-    """An answered question shows the answer given, in fields that cannot be changed, and instead of "הגשה" the
-    note and the way to its card. No messages and no question.js."""
+    """An answered question shows the answer given, in fields that cannot be changed: above the form (and above the
+    word, as on an earlier card) the note, and instead of "הגשה" the way to its card. No messages and no
+    question.js. An open question has no note."""
     student.post("/start/shlemim")
     form, number = answer_current(student, forms, binyan="פיעל", tense="עתיד", person="נוכחים/ות", root="ש-מ-ר")
     html = page(student, "/exam/1/question/1")
@@ -606,8 +607,10 @@ def test_answered_question_is_locked(student, forms):
     for name, value in (("binyan", "פיעל"), ("tense", "עתיד"), ("person", "נוכחים/ות")):
         select = re.search(rf'<select class="box" id="{name}" name="{name}" disabled>(.*?)</select>', html, re.S)
         assert f"<option selected>{value}</option>" in select.group(1), name
-    assert '<p class="locked-note">שאלה זו כבר נענתה.</p>' in html
+    note = '<p class="past-note">שאלה זו כבר נענתה.</p>'
+    assert note in html and html.index(note) < html.index('<div class="q-head">')
     assert '<div class="locked-link"><a href="/exam/1/card/1">הצגת הכרטיסייה ←</a></div>' in html
+    assert "past-note" not in page(student, "/exam/1/question/2")
     assert "הגשה" not in html and 'class="messages"' not in html and "question-data" not in html
     assert "question.js" not in html and 'src="/static/nav.js"' in html
     assert '<span class="chip">גזרת השלמים · שאלה <span class="chip-number">1</span> מתוך 10</span>' in html
@@ -741,11 +744,11 @@ def test_earlier_locked_question_leads_back(student, forms):
     for _ in range(5):
         answer_current(student, forms)
     html = page(student, "/exam/1/question/2")
-    assert '<p class="locked-note">שאלה זו כבר נענתה. המבחן ממשיך בשאלה 5.</p>' in html
+    assert '<p class="past-note">שאלה זו כבר נענתה. המבחן ממשיך בשאלה 5.</p>' in html
     assert back_strip(html) == ("/exam/1/card/5", "חזרה לשאלה 5 ←")
     assert '<div class="locked-link"><a href="/exam/1/card/2">הצגת הכרטיסייה ←</a></div>' in html
     current_place = page(student, "/exam/1/question/5")
-    assert '<p class="locked-note">שאלה זו כבר נענתה.</p>' in current_place and back_strip(current_place) is None
+    assert '<p class="past-note">שאלה זו כבר נענתה.</p>' in current_place and back_strip(current_place) is None
     page(student, "/exam/1/question/6")
     assert back_strip(page(student, "/exam/1/question/5")) == ("/exam/1/question/6", "חזרה לשאלה 6 ←")
     assert back_strip(page(student, "/exam/1/question/6")) is None   # open, not locked
@@ -757,7 +760,7 @@ def test_locked_question_after_the_end_leads_to_the_end(student, forms):
     answer_every_question(student, forms)
     for number in (3, 10):
         html = page(student, f"/exam/1/question/{number}")
-        assert '<p class="locked-note">שאלה זו כבר נענתה.</p>' in html, number
+        assert '<p class="past-note">שאלה זו כבר נענתה.</p>' in html, number
         assert back_strip(html) == ("/exam/1/end", "לסיום המבחן ←"), number
 
 
@@ -1326,7 +1329,9 @@ def test_design_of_the_question_place(client):
 
 def test_design_of_the_corner(client):
     """The corner: 30 pixels from the top-left corner of the card's sheet, 50 on the question; the score above
-    "שאלות קודמות", as wide as each other, 22 pixels apart; the score bold and big. Next to the word below 900px."""
+    "שאלות קודמות", as wide as each other, 22 pixels apart; the score bold and big. Below 900px, on the card next to
+    the word; on the question still in the corner (30 pixels, on a phone 18 and 16), with room kept above the
+    question for it."""
     css = page(client, "/static/style.css")
     corner = css_rule(css, ".corner")
     for part in ("position: absolute", "top: 30px", "left: 30px", "align-items: stretch", "gap: 22px"):
@@ -1334,7 +1339,13 @@ def test_design_of_the_corner(client):
     assert "top: 50px; left: 50px" in css_rule(css, ".question-sheet .corner")
     assert "font-size: 16px; font-weight: 700" in css_rule(css, ".score-label")
     assert "font-size: 30px; font-weight: 700" in css_rule(css, ".score")
-    assert "position: static" in css.split("@media (max-width: 900px)")[1].split("}")[0]
+    between = css.split("@media (max-width: 900px)")[1].split("\n}")[0]
+    assert ".corner { position: static; }" in between
+    assert ".question-sheet .corner { position: absolute; top: 30px; left: 30px; }" in between
+    assert ".question-sheet { padding-top: 92px; }" in between
+    phone = css.split("@media (max-width: 700px)")[1]
+    assert ".question-sheet { padding-top: 74px; padding-bottom: calc(70px + 10vh); }" in phone
+    assert ".question-sheet .corner { top: 18px; left: 16px; }" in phone
 
 
 def test_design_of_the_previous_questions(client):
