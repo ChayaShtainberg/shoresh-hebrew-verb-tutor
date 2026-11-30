@@ -393,7 +393,6 @@ a:hover { color: var(--link-hover); }
    teal note, and a little lower, on the left, the link to its card. */
 .answer.locked .box { background: #F4F4F2; color: #4A4743; border-color: #E0DDD8; cursor: not-allowed; opacity: 1; }
 .answer.locked .select::after { border-color: #C9C5BE; }
-.locked-note { display: inline-block; margin: 24px 0 0; font-size: 15px; color: var(--teal); background: var(--teal-light); border-radius: 8px; padding: 8px 14px; }
 .locked-link { margin-top: 22px; display: flex; justify-content: flex-end; }
 .locked-link a { font-weight: 600; text-decoration: none; border-bottom: 1.5px solid currentColor; padding-bottom: 1px; }
 /* A field to fix: a red frame, until it is fixed. */
@@ -506,10 +505,14 @@ a:hover { color: var(--link-hover); }
   box-shadow: 0 -6px 12px -6px rgba(0, 0, 0, 0.18);
 }
 
-/* ---- Between a phone and a wide screen: the corner stands next to the word, not in the corner of the sheet ---- */
+/* ---- Between a phone and a wide screen: on the card, the corner stands next to the word, not in the corner of the
+   sheet. On the question it stays in the corner (30 pixels, 18 and 16 on a phone), and the sheet keeps room above
+   the question for it, since the question is low (30.11.2026). ---- */
 
 @media (max-width: 900px) {
-  .corner, .question-sheet .corner { position: static; }
+  .corner { position: static; }
+  .question-sheet .corner { position: absolute; top: 30px; left: 30px; }
+  .question-sheet { padding-top: 92px; }
 }
 
 /* ---- Phone: two boxes in a row, and the parts of the card one under the other ---- */
@@ -523,7 +526,8 @@ a:hover { color: var(--link-hover); }
   .chip { font-size: 14px; padding: 4px 10px; }
   .page { padding: 12px 10px; }
   .sheet { padding: 18px 16px; }
-  .question-sheet { padding-bottom: calc(70px + 10vh); }
+  .question-sheet { padding-top: 74px; padding-bottom: calc(70px + 10vh); }
+  .question-sheet .corner { top: 18px; left: 16px; }
   .corner { gap: 12px; }
   .score-label { font-size: 13px; }
   .prev summary { font-size: 15px; padding: 7px 12px; }

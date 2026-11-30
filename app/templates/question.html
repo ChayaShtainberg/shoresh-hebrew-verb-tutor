@@ -1,15 +1,17 @@
 {# The question screen: the top (_head.html: the form, its sentence, and "שאלות קודמות"), four answer fields, and
    "הגשה". question.js shapes the root as it is typed, marks the fields to fix, and shows the messages, each in its
    own small box under the fields. Without it, the server checks the answer and shows its message ("server").
-   A question already answered (`locked`) shows the answer given in grey fields that cannot be changed, and instead
-   of "הגשה" the note and the way to its card. When it is not the current place (`back`), the note also says where
-   the exam goes on, and a strip at the bottom of the sheet leads back there (or to the end). #}
+   A question already answered (`locked`) shows the answer given in grey fields that cannot be changed: above the
+   form the note "שאלה זו כבר נענתה." (as on an earlier card), and instead of "הגשה" the way to its card. When it is
+   not the current place (`back`), the note also says where the exam goes on, and a strip at the bottom of the sheet
+   leads back there (or to the end). #}
 {% extends "base.html" %}
 {% block title %}Shoresh – שאלה {{ number }}{% endblock %}
 {% block sheet_class %} question-sheet{% endblock %}
 {% block chip %}{% include "_chip.html" %}{% endblock %}
 {% block content %}
 {% set word = form.voweled %}
+{% if locked %}<p class="past-note">שאלה זו כבר נענתה.{% if back and back.number %} המבחן ממשיך בשאלה {{ back.number }}.{% endif %}</p>{% endif %}
 {% include "_head.html" %}
 <form class="answer{% if locked %} locked{% endif %}" method="post" action="{{ url_for('question', exam_no=exam_no, number=number) }}" novalidate>
   <div class="fields">
@@ -33,7 +35,6 @@
     {% endfor %}
   </div>
   {% if locked %}
-  <p class="locked-note">שאלה זו כבר נענתה.{% if back and back.number %} המבחן ממשיך בשאלה {{ back.number }}.{% endif %}</p>
   <div class="locked-link"><a href="{{ url_for('exam_card', exam_no=exam_no, number=number) }}">הצגת הכרטיסייה ←</a></div>
   {% else %}
   <div class="messages" id="messages" aria-live="polite">
